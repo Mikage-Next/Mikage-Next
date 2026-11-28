@@ -112,6 +112,10 @@ add_executable(metal-layer-tests MetalLayerTests.cpp BitmapOverwriteTests.cpp Tr
     "${CORE}/plugins/extrans/ripple.cpp" "${CORE}/plugins/extrans/turn.cpp"
     "${CORE}/plugins/extrans/turntrans_table.cpp" "${CORE}/plugins/extrans/rotatebase.cpp"
     "${CORE}/plugins/extrans/rotatetrans.cpp"
+    "${CORE}/plugins/extNagano/scanline.cpp" "${CORE}/plugins/extNagano/rgbfade.cpp"
+    "${CORE}/plugins/extNagano/zoomfade.cpp" "${CORE}/plugins/extNagano/imagewipe.cpp"
+    "${CORE}/plugins/extNagano/blurfade.cpp" "${CORE}/plugins/extNagano/spin.cpp"
+    "${CORE}/plugins/extNagano/multiripple.cpp" "${CORE}/plugins/extNagano/book.cpp"
     P1BShaderTests.cpp
     P1AGammaTests.cpp
     "${GENERATED_TRIANGLE_BRIDGE}" "${GENERATED_AFFINE_MATH}"
@@ -126,7 +130,7 @@ foreach(dir archive main media/font media/image media/movie media/sound msg rend
     target_include_directories(metal-layer-tests PRIVATE "${CORE}/core/${dir}")
 endforeach()
 target_include_directories(metal-layer-tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}"
-    "${CORE}/tjs2" "${CORE}/environ" "${CORE}/plugins" "${CORE}/plugins/extrans")
+    "${CORE}/tjs2" "${CORE}/environ" "${CORE}/plugins" "${CORE}/plugins/extrans" "${CORE}/plugins/extNagano")
 target_compile_definitions(metal-layer-tests PRIVATE TJS_NO_REGEXP=1 _ONLYCONSOLE=1)
 if(WIN32)
     target_include_directories(metal-layer-tests PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../EmotePerformance/NodeStubs")

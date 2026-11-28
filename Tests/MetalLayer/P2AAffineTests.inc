@@ -7,7 +7,8 @@ static void P2AAffineBlends(iTVPRenderBackend* backend) {
         "PsMulBlend","PsMulBlend_HDA","PsOverlayBlend","PsOverlayBlend_HDA",
         "PsHardLightBlend","PsHardLightBlend_HDA","PsScreenBlend","PsColorDodge5Blend",
         "PsAlphaBlend","PsAddBlend","PsSubBlend","PsSoftLightBlend","PsColorDodgeBlend",
-        "PsColorBurnBlend","PsLightenBlend","PsDarkenBlend","PsDiffBlend","PsDiff5Blend","PsExclusionBlend"};
+        "PsColorBurnBlend","PsLightenBlend","PsDarkenBlend","PsDiffBlend","PsDiff5Blend","PsExclusionBlend",
+        "AddBlend","SubBlend","MulBlend","MulBlend_HDA","ColorDodgeBlend","DarkenBlend","LightenBlend","ScreenBlend"};
     constexpr int w=19,h=15;
     // One rectangle, rotated/fractional, shear, and reflected nonrectangular quad.
     const double matrices[][6]={{1,0,0,1,0,0},{0.8,0.6,-0.6,0.8,7.3,-1.7},
