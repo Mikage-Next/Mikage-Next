@@ -117,24 +117,29 @@ final class NativeBGISession: NSObject, KRKRSession {
             ? configuration.entryPoint.lastPathComponent : ""
 
         // The game's own font (font.ttf) draws its text, PingFang what it
-        // lacks; Chinese patches re-code their text into codes only their
-        // font draws. Should the engine refuse it, start with PingFang, with
-        // Hiragino Sans for the symbols PingFang lacks.
+        // lacks and Hiragino Sans what both lack; Chinese patches re-code
+        // their text into codes only their font draws. Should the engine
+        // refuse that, start with PingFang and Hiragino Sans, then PingFang
+        // alone.
         let gameFont = GameScanner.bgiGameFont(in: gameDirectory)
-        var attempts: [(path: String, face: UInt32, fallback: (path: String, face: UInt32)?)] = []
-        if let gameFont { attempts.append((gameFont.path, 0, font)) }
-        attempts.append((font?.path ?? "", font?.face ?? 0, fonts.dropFirst().first))
-        if fonts.count > 1 { attempts.append((font?.path ?? "", font?.face ?? 0, nil)) }
+        var attempts: [(path: String, face: UInt32, fallbacks: [(path: String, face: UInt32)])] = []
+        if let gameFont { attempts.append((gameFont.path, 0, fonts)) }
+        attempts.append((font?.path ?? "", font?.face ?? 0, Array(fonts.dropFirst())))
+        if fonts.count > 1 { attempts.append((font?.path ?? "", font?.face ?? 0, [])) }
 
         var created: UInt64 = 0
         var status: Int32 = -1
         for attempt in attempts {
             AppDiagnostics.shared.event("bridge", "ethornell.create", [
                 "font": attempt.path, "face": String(attempt.face),
-                "fallbackFont": attempt.fallback?.path ?? "", "gbk": String(gbk), "launcher": launcher,
+                "fallbackFonts": attempt.fallbacks.map(\.path).joined(separator: " | "),
+                "gbk": String(gbk), "launcher": launcher,
             ])
             _ = ethornell_mikage_set_launcher(launcher)
-            _ = ethornell_mikage_set_fallback_font(attempt.fallback?.path ?? "", attempt.fallback?.face ?? 0)
+            _ = ethornell_mikage_set_fallback_font("", 0)
+            for fallback in attempt.fallbacks {
+                _ = ethornell_mikage_add_fallback_font(fallback.path, fallback.face)
+            }
             status = withStringV1(gameDirectory.path) { resource in
                 withStringV1(userRoot.path) { user in
                     withStringV1(attempt.path) { fontPath in
