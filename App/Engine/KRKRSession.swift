@@ -582,6 +582,7 @@ final class NativeKRKRSession: NSObject, KRKRSession {
                     ("ringBytes", diagnosticStats.metalRingBytes),
                     ("commandBuffers", diagnosticStats.metalSubmits),
                     ("emoteLayerDirectDraws", diagnosticStats.emoteLayerDirectDraws),
+                    ("emoteUnchangedDrawsSkipped", diagnosticStats.emoteUnchangedDrawsSkipped),
                     ("emoteLayerGPUCopies", diagnosticStats.emoteLayerGPUCopies),
                     ("emoteLayerGPUCopyBytes", diagnosticStats.emoteLayerGPUCopyBytes),
                     ("emoteCaptureGPUCopies", diagnosticStats.emoteCaptureGPUCopies),
