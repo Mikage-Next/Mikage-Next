@@ -1,6 +1,7 @@
 #include "tjsCommHead.h"
 #include "tjsArray.h"
 #include "tjsDictionary.h"
+#include "tjsLazyContainer.h"
 #include "psbfile/PSBData.h"
 #include "emoteplayer/emoteresourcecache.h"
 #include "../../Engine/KRKRRuntime/Source/cpp/core/render/LayerWorkDiagnostics.h"

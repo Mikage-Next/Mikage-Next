@@ -18,6 +18,7 @@ def function(source, signature):
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--source", required=True, type=Path)
 parser.add_argument("--output", required=True, type=Path)
+parser.add_argument("--resource-output", required=True, type=Path)
 args = parser.parse_args()
 source = args.source.read_text(encoding="utf-8")
 signatures = [
@@ -32,6 +33,17 @@ signatures = [
     "bool emotefile::parseObject(",
     "bool emotefile::parseList(",
 ]
+# The lazy script tree (EmoteLazyTrees + EmoteTreeSource) sits right before
+# root(), which uses it.
+lazy_start = source.index("static bool EmoteLazyTrees")
+lazy_end = source.index("tTJSVariant emotefile::root()", lazy_start)
+parts = [function(source, s) for s in signatures]
+parts.insert(1, source[lazy_start:lazy_end])
 args.output.write_text("// Generated from emotefile.cpp; do not edit.\n" +
-                       "\n\n".join(function(source, s) for s in signatures) + "\n",
+                       "\n\n".join(parts) + "\n",
                        encoding="utf-8")
+# The decoded bytes and their read-only stream, which the lazy tree shares.
+resource_start = source.index("struct EmoteDecodedResource")
+resource_end = source.index("using EmoteDecodedCache", resource_start)
+args.resource_output.write_text("// Generated from emotefile.cpp; do not edit.\n" +
+                                source[resource_start:resource_end], encoding="utf-8")

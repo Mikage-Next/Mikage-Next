@@ -7,13 +7,15 @@ find_package(Python3 REQUIRED COMPONENTS Interpreter)
 find_package(ZLIB REQUIRED)
 set(READER "${CORE}/plugins/emoteplayer/emotefile.cpp")
 set(GENERATED_READER "${CMAKE_CURRENT_BINARY_DIR}/ProductionReader.inc")
-add_custom_command(OUTPUT "${GENERATED_READER}"
+set(GENERATED_TREE_RESOURCE "${CMAKE_CURRENT_BINARY_DIR}/ProductionTreeResource.inc")
+add_custom_command(OUTPUT "${GENERATED_READER}" "${GENERATED_TREE_RESOURCE}"
     COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/extract-production.py"
             --source "${READER}" --output "${GENERATED_READER}"
+            --resource-output "${GENERATED_TREE_RESOURCE}"
     DEPENDS "${READER}" "${CMAKE_CURRENT_LIST_DIR}/extract-production.py"
     VERBATIM)
 file(GLOB TJS_SOURCES CONFIGURE_DEPENDS "${CORE}/tjs2/*.cpp")
-add_executable(emote-metadata-tests EmoteMetadataTests.cpp "${GENERATED_READER}"
+add_executable(emote-metadata-tests EmoteMetadataTests.cpp "${GENERATED_READER}" "${GENERATED_TREE_RESOURCE}"
     "${CORE}/plugins/psbfile/PSBData.cpp" ${TJS_SOURCES})
 include("${CMAKE_CURRENT_LIST_DIR}/../TJSBytecodeHash.cmake")
 mikage_add_tjs_bytecode_hash(emote-metadata-tests "${CORE}")
