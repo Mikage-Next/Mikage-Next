@@ -166,7 +166,8 @@ final class AppModel: ObservableObject {
             .bgi: NativeBGISession(),
             .yuris: NativeYurisSession(),
             .cmvs: NativeCMVSSession(),
-            .softpal: NativeSoftPALSession()
+            .softpal: NativeSoftPALSession(),
+            .silky: NativeSilkySession()
         ])
         self.tokens = tokens ?? KeychainTokenStore()
 
@@ -362,7 +363,8 @@ final class AppModel: ObservableObject {
             skippedMovies: SkippedMovies.runtimeList(enabled: settings.skipPatchVideos),
             engine: game.engine,
             loadSlot: takePendingLoadSlot(),
-            textEncoding: repository.textEncoding(for: game)
+            textEncoding: repository.textEncoding(for: game),
+            gameLanguage: repository.gameLanguage(for: game)
         )
     }
 
@@ -610,6 +612,30 @@ final class AppModel: ObservableObject {
         } catch {
             alert = String(localized: "Couldn’t change the text encoding: \(error.localizedDescription)")
         }
+    }
+
+    /// The language a Silky game is played in; nil follows the device's
+    /// languages among those the game folder offers.
+    func gameLanguage(for game: GameRecord) -> GameLanguage? {
+        repository.gameLanguage(for: game)
+    }
+
+    /// `language` nil goes back to choosing automatically.
+    func chooseGameLanguage(_ language: GameLanguage?, for game: GameRecord) {
+        AppDiagnostics.shared.event("library", "language.choose", ["folder": game.folderName, "language": language?.rawValue ?? "auto"])
+        do {
+            let updated = try repository.chooseGameLanguage(language, for: game)
+            if let index = games.firstIndex(where: { $0.id == game.id }) {
+                games[index] = updated
+            }
+        } catch {
+            alert = String(localized: "Couldn’t change the language: \(error.localizedDescription)")
+        }
+    }
+
+    /// The game's folder, for the pages that read it themselves.
+    func gameDirectory(for game: GameRecord) -> URL? {
+        try? repository.directory(for: game)
     }
 
     /// Encodes and writes off the main thread: a picked photo can be several

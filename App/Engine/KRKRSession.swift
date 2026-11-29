@@ -44,6 +44,8 @@ struct KRKRLaunchConfiguration {
     /// The script encoding of an FVP, BGI or YU-RIS game; nil lets the YU-RIS
     /// runtime tell it from the scripts.
     var textEncoding: GameTextEncoding? = .shiftJIS
+    /// The language of a Silky game; nil follows the device's languages.
+    var gameLanguage: GameLanguage? = nil
 }
 
 enum KRKRSessionState: Equatable {

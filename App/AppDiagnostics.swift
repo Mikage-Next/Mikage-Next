@@ -11,6 +11,7 @@ import EthornellRuntime
 import YurisRuntime
 import CMVSRuntime
 import SoftPALRuntime
+import SilkyRuntime
 import VNCore
 
 final class AppDiagnostics: @unchecked Sendable {
@@ -49,6 +50,7 @@ final class AppDiagnostics: @unchecked Sendable {
         yuris_set_log_callback(nil, nil, 0)
         cmvs_set_log_callback(nil, nil, 0)
         sena_mobile_set_log_callback(nil, nil, 0)
+        silky_set_log_callback(nil, nil, 0)
         try log.setEnabled(enabled)
         lock.lock(); recording = enabled; suppressScriptDump = false; lock.unlock()
         if enabled {
@@ -73,6 +75,10 @@ final class AppDiagnostics: @unchecked Sendable {
             // SoftPAL INFO has the opened game, encoding and language; WARN
             // the script commands and system calls the runtime stubs.
             sena_mobile_set_log_callback(mikageSoftPALDiagnosticLogCallback, nil, 3)
+            // Silky INFO has the game and language opened; WARN each engine
+            // call the runtime doesn't carry out yet, which compatibility
+            // reports need.
+            silky_set_log_callback(mikageSilkyDiagnosticLogCallback, nil, 3)
             recordEnvironment()
             windows("recording.enabled.windows")
         }
@@ -283,4 +289,12 @@ private func mikageSoftPALDiagnosticLogCallback(
     guard let message else { return }
     let target = target.map { String(cString: $0) } ?? ""
     AppDiagnostics.shared.runtime(source: "SOFTPAL." + target, level: level, message: String(cString: message))
+}
+
+private func mikageSilkyDiagnosticLogCallback(
+    _ level: Int32, _ target: UnsafePointer<CChar>?, _ message: UnsafePointer<CChar>?, _ context: UnsafeMutableRawPointer?
+) {
+    guard let message else { return }
+    let target = target.map { String(cString: $0) } ?? ""
+    AppDiagnostics.shared.runtime(source: "Silky." + target, level: level, message: String(cString: message))
 }

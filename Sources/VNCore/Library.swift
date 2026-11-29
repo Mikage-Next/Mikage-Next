@@ -14,6 +14,7 @@ public enum EngineID: String, Codable, CaseIterable, Identifiable, Sendable {
     case yuris
     case cmvs
     case softpal
+    case silky
 
     public var id: String { rawValue }
 
@@ -29,6 +30,7 @@ public enum EngineID: String, Codable, CaseIterable, Identifiable, Sendable {
         case .yuris: return "yuris"
         case .cmvs: return "cmvs"
         case .softpal: return "softpal"
+        case .silky: return "silky"
         }
     }
 
@@ -44,6 +46,7 @@ public enum EngineID: String, Codable, CaseIterable, Identifiable, Sendable {
         case .yuris: return "YU-RIS"
         case .cmvs: return "CMVS"
         case .softpal: return "SoftPAL"
+        case .silky: return "Silky"
         }
     }
 
@@ -83,9 +86,32 @@ public enum GameTextEncoding: String, Codable, CaseIterable, Sendable {
     }
 
     /// The encodings `engine` can read: BGI (ethornell-rs) and CMVS
-    /// (MikageCMVS) know Shift-JIS and GBK only.
+    /// (MikageCMVS) know Shift-JIS and GBK only. Silky has no choice: its
+    /// scripts are Unicode, and the language is picked instead
+    /// (`GameLanguage`).
     public static func choices(for engine: EngineID) -> [GameTextEncoding] {
-        [.bgi, .cmvs, .softpal].contains(engine) ? [.shiftJIS, .gbk] : allCases
+        if engine == .silky { return [] }
+        return [.bgi, .cmvs, .softpal].contains(engine) ? [.shiftJIS, .gbk] : allCases
+    }
+}
+
+/// The language a Silky game is played in. The games carry several (English,
+/// Chinese, Japanese) and a fan translation folder next to the archives adds
+/// one; nil on the game's record follows the device's languages.
+public enum GameLanguage: String, Codable, CaseIterable, Sendable {
+    case english = "en"
+    case simplifiedChinese = "zh-Hans"
+    case traditionalChinese = "zh-Hant"
+    case japanese = "ja"
+
+    /// The language's own name, the same whatever the app's language is.
+    public var displayName: String {
+        switch self {
+        case .english: return "English"
+        case .simplifiedChinese: return "简体中文"
+        case .traditionalChinese: return "繁體中文"
+        case .japanese: return "日本語"
+        }
     }
 }
 
@@ -259,10 +285,10 @@ public struct LibraryRepository: Sendable {
         guard !fm.fileExists(atPath: flatLayoutMarkerURL.path) else { return }
         var records = try load()
         var renamed = false
-        // FVP, BGI, YU-RIS, CMVS and SoftPAL came after the flat layout and
+        // FVP, BGI, YU-RIS, CMVS, SoftPAL and Silky came after the flat layout and
         // never had a folder of their own; a game folder named fvp, bgi,
-        // yuris, cmvs or softpal is just a game.
-        for engine in EngineID.allCases where ![.fvp, .bgi, .yuris, .cmvs, .softpal].contains(engine) {
+        // yuris, cmvs, softpal or silky is just a game.
+        for engine in EngineID.allCases where ![.fvp, .bgi, .yuris, .cmvs, .softpal, .silky].contains(engine) {
             let folder = documentsRoot.appendingPathComponent(engine.documentsDirectoryName, isDirectory: true)
             var isDirectory = ObjCBool(false)
             guard fm.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else { continue }
@@ -818,6 +844,22 @@ public struct LibraryRepository: Sendable {
         }
     }
 
+    /// Plays `game` in `language` from now on, or in the device's language
+    /// again when it is nil.
+    @discardableResult
+    public func chooseGameLanguage(_ language: GameLanguage?, for game: GameRecord) throws -> GameRecord {
+        try mutate { records in
+            guard let index = records.firstIndex(where: { $0.id == game.id }) else { throw LibraryError.recordNotFound }
+            records[index].gameLanguage = language
+            return records[index]
+        }
+    }
+
+    /// The language the player picked for `game`, or nil for Automatic.
+    public func gameLanguage(for game: GameRecord) -> GameLanguage? {
+        game.engine == .silky ? game.gameLanguage : nil
+    }
+
     /// The encoding `game`'s script is read with, or nil when the runtime
     /// tells from the scripts themselves (YU-RIS: a patch's file names often
     /// don't say it is Chinese).
@@ -826,7 +868,7 @@ public struct LibraryRepository: Sendable {
             return chosen
         }
         switch game.engine {
-        case .yuris, .cmvs, .softpal:
+        case .yuris, .cmvs, .softpal, .silky:
             return nil
         case .bgi:
             let launcher = game.launchTargetKind == .archive ? game.launchTarget : nil
@@ -921,6 +963,7 @@ public struct LibraryRepository: Sendable {
             launchTarget: scanned.launchTarget,
             chosenStartup: scanned.chosenStartup,
             textEncoding: metadata.textEncoding,
+            gameLanguage: metadata.gameLanguage,
             byteCount: scanned.byteCount,
             addedAt: metadata.addedAt,
             lastPlayedAt: metadata.lastPlayedAt,
@@ -951,6 +994,9 @@ public struct GameRecord: Codable, Identifiable, Equatable, Sendable {
     /// decides automatically (see `GameScanner.fvpAutomaticEncoding` and
     /// `bgiAutomaticEncoding`).
     public var textEncoding: GameTextEncoding?
+    /// The language the player picked for a Silky game; nil follows the
+    /// device's languages among those the game folder offers.
+    public var gameLanguage: GameLanguage?
     public var byteCount: Int64
     public var addedAt: Date
     public var lastPlayedAt: Date?
@@ -979,6 +1025,7 @@ public struct GameRecord: Codable, Identifiable, Equatable, Sendable {
         launchTarget: String? = nil,
         chosenStartup: String? = nil,
         textEncoding: GameTextEncoding? = nil,
+        gameLanguage: GameLanguage? = nil,
         byteCount: Int64 = 0,
         addedAt: Date = Date(),
         lastPlayedAt: Date? = nil,
@@ -999,6 +1046,7 @@ public struct GameRecord: Codable, Identifiable, Equatable, Sendable {
         self.launchTarget = launchTarget
         self.chosenStartup = chosenStartup
         self.textEncoding = textEncoding
+        self.gameLanguage = gameLanguage
         self.byteCount = byteCount
         self.addedAt = addedAt
         self.lastPlayedAt = lastPlayedAt
@@ -1024,6 +1072,7 @@ public struct GameRecord: Codable, Identifiable, Equatable, Sendable {
         launchTarget = try container.decodeIfPresent(String.self, forKey: .launchTarget)
         chosenStartup = try container.decodeIfPresent(String.self, forKey: .chosenStartup)
         textEncoding = try? container.decodeIfPresent(GameTextEncoding.self, forKey: .textEncoding)
+        gameLanguage = try? container.decodeIfPresent(GameLanguage.self, forKey: .gameLanguage)
         byteCount = try container.decode(Int64.self, forKey: .byteCount)
         addedAt = try container.decode(Date.self, forKey: .addedAt)
         lastPlayedAt = try container.decodeIfPresent(Date.self, forKey: .lastPlayedAt)
@@ -1170,6 +1219,8 @@ public enum GameScanner {
                 availability = .invalid(String(localized: "No CMVS data found (data/pack/start.ps3)"))
             case .softpal:
                 availability = .invalid(String(localized: "No SoftPAL data found (data.pac)"))
+            case .silky:
+                availability = .invalid(String(localized: "No Silky data found (script.arc)"))
             default:
                 availability = .invalid(String(localized: "No valid startup.tjs or XP3 found"))
             }
@@ -1272,6 +1323,11 @@ public enum GameScanner {
             // MikageSoftPAL opens the game folder (data.pac and the other
             // PAC archives) and reads a patch there itself.
             guard try isSoftPALGame(in: directory) else { return [] }
+            return [StartupFile(.directory, ".")]
+        case .silky:
+            // MikageSilky opens the game folder (the .arc archives and the
+            // file listing them) and picks up a translation folder itself.
+            guard try isSilkyGame(in: directory) else { return [] }
             return [StartupFile(.directory, ".")]
         case .kirikiri:
             break
@@ -1588,6 +1644,7 @@ public enum GameScanner {
         if try isYurisGame(in: directory) { matches.append(.yuris) }
         if try isCMVSGame(in: directory) { matches.append(.cmvs) }
         if try isSoftPALGame(in: directory) { matches.append(.softpal) }
+        if try isSilkyGame(in: directory) { matches.append(.silky) }
 
         return matches
     }
@@ -1694,6 +1751,25 @@ public enum GameScanner {
               let file = try? FileHandle(forReadingFrom: data) else { return false }
         defer { try? file.close() }
         return try file.read(upToCount: 4) == Data("PAC ".utf8)
+    }
+
+    /// A Silky Engine game keeps its scripts and images in .arc archives
+    /// (script.arc, ...) listed by Patch.xml or FileInfo.xml, or by
+    /// updateInfo.json or systeminfo.json in later builds; a folder with only
+    /// script.arc is told by the game's executable. BGI keeps its data in
+    /// .arc archives too, and system.arc is its marker: a folder with one is
+    /// never a Silky game.
+    private static func isSilkyGame(in directory: URL) throws -> Bool {
+        let entries = try rootFiles(in: directory)
+        let names = Set(entries.map { normalized($0.lastPathComponent) })
+        guard !names.contains(normalized("system.arc")) else { return false }
+        let hasArchive = names.contains { $0.hasSuffix(".arc") }
+        guard hasArchive else { return false }
+        let listings = ["Patch.xml", "FileInfo.xml", "updateInfo.json", "systeminfo.json"].map(normalized)
+        if listings.contains(where: names.contains) { return true }
+        let executables = ["fuyukuru.exe", "kimaten.exe", "kimaten2.exe", "apeiria.exe", "casablanca.exe",
+                           "doukyuusei.exe", "nanairo.exe", "doujin.exe"].map(normalized)
+        return names.contains(normalized("script.arc")) && executables.contains(where: names.contains)
     }
 
     private static func isSiglusGame(in directory: URL) throws -> Bool {

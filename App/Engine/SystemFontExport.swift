@@ -28,6 +28,28 @@ enum SystemFontExport {
         return exportedFontFile(name).map { [($0.path, "")] } ?? []
     }
 
+    /// A file with one face for the system face with this PostScript name,
+    /// for runtimes that load only the first face of a file (silky-rs): the
+    /// system file itself when the app can read it, it holds a single face
+    /// (does not start with "ttcf") and its outlines are TrueType or CFF,
+    /// else the copy rebuilt through CoreText. Nil when the face is missing.
+    static func singleFaceFile(_ name: String) -> String? {
+        let font = CTFontCreateWithName(name as CFString, 16, nil)
+        guard CTFontCopyPostScriptName(font) as String == name else {
+            AppDiagnostics.shared.event("bridge", "font.missing", ["name": name])
+            return nil
+        }
+        if let url = CTFontCopyAttribute(font, kCTFontURLAttribute) as? URL,
+           FileManager.default.isReadableFile(atPath: url.path),
+           hasStandardOutlines(font),
+           let handle = try? FileHandle(forReadingFrom: url) {
+            let head = (try? handle.read(upToCount: 4)) ?? Data()
+            try? handle.close()
+            if head.count == 4 && head != Data("ttcf".utf8) { return url.path }
+        }
+        return exportedFontFile(name)?.path
+    }
+
     private static func hasStandardOutlines(_ font: CTFont) -> Bool {
         guard let available = CTFontCopyAvailableTables(font, []) else { return false }
         // The array holds the tags themselves, not CFNumbers.
@@ -40,7 +62,7 @@ enum SystemFontExport {
 
     /// A TrueType copy of a system face, its outlines, advances and
     /// character map taken from CoreText. Kept in Caches per system version.
-    private static func exportedFontFile(_ name: String) -> URL? {
+    static func exportedFontFile(_ name: String) -> URL? {
         let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         let directory = caches.appendingPathComponent("Mikage/Fonts", isDirectory: true)
         let system = ProcessInfo.processInfo.operatingSystemVersionString

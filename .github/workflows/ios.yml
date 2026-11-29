@@ -64,6 +64,9 @@ jobs:
       - name: Record SoftPAL runtime revision
         id: softpal-revision
         run: echo "rev=$(git rev-parse HEAD:Engine/SoftPALRuntime/Source)" >> "$GITHUB_OUTPUT"
+      - name: Record Silky runtime revision
+        id: silky-revision
+        run: echo "rev=$(git rev-parse HEAD:Engine/SilkyRuntime/Source)" >> "$GITHUB_OUTPUT"
       - name: Install project generator
         run: brew install xcodegen sdl3 ccache
       # The native runtime tests below (Metal Layer comparison, Emote, TJS,
@@ -687,6 +690,46 @@ jobs:
         with:
           path: build/SoftPALRuntime.xcframework
           key: ${{ steps.cache-softpal-runtime.outputs.cache-primary-key }}
+      # Silky: the MikageSilky runtime (Rust, wgpu on Metal) as a dynamic
+      # framework of its own. It links the shared FFmpeg.xcframework for its
+      # movies, so it builds after that step and its key follows its inputs.
+      - name: Restore Silky runtime framework
+        id: cache-silky-runtime
+        uses: actions/cache/restore@v4
+        with:
+          path: build/SilkyRuntime.xcframework
+          key: silky-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-silky-ios.sh', 'scripts/build-ffmpeg-ios.sh', 'Engine/FFmpeg/**') }}-${{ steps.silky-revision.outputs.rev }}
+      - name: Install Rust for Silky
+        if: steps.cache-silky-runtime.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
+          rustup default stable
+          rustc --version
+      - name: Cache Silky Rust builds
+        if: steps.cache-silky-runtime.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            build/silky/target
+          key: silky-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/SilkyRuntime/Source/Cargo.lock') }}-${{ steps.silky-revision.outputs.rev }}
+          restore-keys: |
+            silky-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/SilkyRuntime/Source/Cargo.lock') }}-
+            silky-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
+      - name: Build Silky runtime framework
+        if: steps.cache-silky-runtime.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p build
+          set -o pipefail
+          bash scripts/build-silky-ios.sh 2>&1 | tee build/silky-runtime-build.log
+      - name: Save Silky runtime framework
+        if: steps.cache-silky-runtime.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: build/SilkyRuntime.xcframework
+          key: ${{ steps.cache-silky-runtime.outputs.cache-primary-key }}
       # libarchive (with liblzma) reads ZIP, RAR and 7z archives in the app. It
       # only depends on the two pinned release tarballs, this script and the
       # toolchain.

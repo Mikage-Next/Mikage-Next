@@ -2,6 +2,7 @@ import SwiftUI
 import PhotosUI
 import ImageIO
 import VNCore
+import SilkyRuntime
 
 /// A game's page: banner and cover, each service's community rating, play,
 /// the player's status and rating, local progress with each service's sync state, and the details fetched
@@ -28,6 +29,8 @@ struct GameDetailView: View {
     /// The files this game can start from; the picker shows only when there
     /// is more than one.
     @State private var startupChoices: [StartupFile] = []
+    /// The languages a Silky game's folder offers, for its language picker.
+    @State private var silkyLanguages: [GameLanguage] = []
 
     private var current: GameRecord { model.record(game.id) ?? game }
     private var metadata: LinkedMetadata? { current.link?.metadata }
@@ -581,6 +584,15 @@ struct GameDetailView: View {
             if current.engine == .fvp || current.engine == .bgi || current.engine == .yuris || current.engine == .cmvs || current.engine == .softpal {
                 DetailRow(label: "Text encoding") { encodingMenu }
             }
+            if current.engine == .silky {
+                DetailRow(label: "Language") { languageMenu }
+                Text("A translation folder such as kimaten2_chs adds Simplified Chinese.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+            }
             DetailRow("Size", value: AppModel.librarySize(current.byteCount))
             DetailRow("Launches", value: String(localized: "\(current.launchCount) times"))
             if !current.availability.canLaunch {
@@ -589,6 +601,15 @@ struct GameDetailView: View {
         }
         .task(id: current.folderName) {
             startupChoices = model.startupChoices(current)
+        }
+        .task(id: current.folderName) {
+            guard current.engine == .silky, let directory = model.gameDirectory(for: current) else {
+                silkyLanguages = []
+                return
+            }
+            let path = directory.path
+            let mask = await Task.detached(priority: .userInitiated) { silky_game_languages(path) }.value
+            silkyLanguages = GameLanguage.silkyOffered(mask: mask)
         }
     }
 
@@ -643,6 +664,35 @@ struct GameDetailView: View {
                     } else {
                         Text(verbatim: encoding.displayName)
                     }
+                } else {
+                    Text("Automatic")
+                }
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.footnote)
+            }
+            .lineLimit(1)
+        }
+    }
+
+    /// A Silky game carries several languages, and a translation folder adds
+    /// one. Automatic follows the device's languages among those the folder
+    /// offers, else the game's first.
+    private var languageMenu: some View {
+        Menu {
+            Picker("Language", selection: Binding(
+                get: { current.gameLanguage?.rawValue ?? "" },
+                set: { model.chooseGameLanguage(GameLanguage(rawValue: $0), for: current) }
+            )) {
+                Text("Automatic").tag("")
+                // The picked language stays listed even if its folder is gone.
+                ForEach(GameLanguage.allCases.filter { silkyLanguages.contains($0) || $0 == current.gameLanguage }, id: \.rawValue) { language in
+                    Text(verbatim: language.displayName).tag(language.rawValue)
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                if let language = current.gameLanguage {
+                    Text(verbatim: language.displayName)
                 } else {
                     Text("Automatic")
                 }

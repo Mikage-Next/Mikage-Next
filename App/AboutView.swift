@@ -243,6 +243,7 @@ enum AboutCredits {
         item("YU-RIS", "MikageYURIS", "GPL-3.0+", "https://github.com/Mikage-Next/MikageYURIS/blob/HEAD/LICENSE"),
         item("CMVS", "MikageCMVS", "MIT / Apache-2.0", "https://github.com/Mikage-Next/MikageCMVS/blob/HEAD/LICENSE-MIT"),
         item("SoftPAL", "MikageSoftPAL", "MPL-2.0", "https://github.com/Mikage-Next/MikageSoftPAL/blob/HEAD/LICENSE-MPL-2.0"),
+        item("Silky", "silky-rs (MikageSilky)", "GPL-3.0+", "https://github.com/itsCheney/silky-rs"),
     ]
 
     static let libraries: [Item] = [
@@ -252,6 +253,7 @@ enum AboutCredits {
         item("FreeType", "FreeType", "FTL", "https://freetype.org/license.html"),
         item("libarchive", "libarchive", "BSD-2-Clause", "https://github.com/libarchive/libarchive/blob/master/COPYING"),
         item("XZ Utils", "liblzma", "0BSD", "https://github.com/tukaani-project/xz/blob/master/COPYING.0BSD"),
+        item("Eluna", "Eluna (xmoezzz)", "MPL-2.0", "https://github.com/xmoezzz/eluna"),
     ]
 
     static var licenseCount: Int { 1 + engines.count + libraries.count }

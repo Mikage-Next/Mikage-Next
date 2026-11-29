@@ -42,3 +42,7 @@
 	path = Engine/SoftPALRuntime/Source
 	url = https://github.com/Mikage-Next/MikageSoftPAL.git
 	branch = mikage
+[submodule "Engine/SilkyRuntime/Source"]
+	path = Engine/SilkyRuntime/Source
+	url = https://github.com/Mikage-Next/MikageSilky.git
+	branch = mikage

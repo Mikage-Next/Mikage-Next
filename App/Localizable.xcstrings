@@ -1554,6 +1554,70 @@
         }
       }
     },
+    "Silky failed to start." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky の起動に失敗しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky 启动失败。"
+          }
+        }
+      }
+    },
+    "Silky failed to start: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky の起動に失敗しました：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky 启动失败：%@"
+          }
+        }
+      }
+    },
+    "Silky stopped." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky が停止しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky 已停止。"
+          }
+        }
+      }
+    },
+    "Silky stopped: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky が停止しました：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky 已停止：%@"
+          }
+        }
+      }
+    },
     "Can Free" : {
       "localizations" : {
         "ja" : {
@@ -1966,6 +2030,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法更改文本编码：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t change the language: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語を変更できませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更改语言：%@"
           }
         }
       }
@@ -5237,6 +5317,24 @@
         }
       }
     },
+    "No Silky data found (script.arc)" : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky のデータ（script.arc）が見つかりません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到 Silky 数据（script.arc）"
+          }
+        }
+      }
+    },
     "No YU-RIS data found (.ypf archives or ysbin)" : {
       "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
       "extractionState" : "manual",
@@ -6701,6 +6799,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文本编码"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
+        }
+      }
+    },
+    "A translation folder such as kimaten2_chs adds Simplified Chinese." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kimaten2_chs のような翻訳フォルダを置くと、簡体字中国語が加わります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kimaten2_chs 这样的翻译文件夹会加入简体中文。"
           }
         }
       }
@@ -10657,34 +10787,34 @@
         }
       }
     },
-    "Ten Engines, One Library" : {
+    "Eleven Engines, One Library" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10 のエンジン、ひとつのライブラリ"
+            "value" : "11 のエンジン、ひとつのライブラリ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "十种引擎，一个游戏库"
+            "value" : "十一种引擎，一个游戏库"
           }
         }
       }
     },
-    "KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS and SoftPAL games run natively." : {
+    "KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL and Silky games run natively." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL のゲームがネイティブで動きます。"
+            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky のゲームがネイティブで動きます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS 和 SoftPAL 游戏均可原生运行。"
+            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL 和 Silky 游戏均可原生运行。"
           }
         }
       }
