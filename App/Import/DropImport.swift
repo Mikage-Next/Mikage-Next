@@ -404,6 +404,16 @@ final class WindowDropHandler: NSObject, UIDropInteractionDelegate {
 
     init(model: AppModel) {
         self.model = model
+        super.init()
+        // Leaving Mikage mid-drag doesn't always end the session here.
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(clearPreview),
+            name: UIApplication.willResignActiveNotification, object: nil
+        )
+    }
+
+    @objc private func clearPreview() {
+        model?.dropPreview = nil
     }
 
     private var accepting: Bool {

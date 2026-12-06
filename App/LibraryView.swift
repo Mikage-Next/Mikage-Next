@@ -30,6 +30,9 @@ struct RootView: View {
             }
             .onChange(of: scenePhase) { phase in
                 AppDiagnostics.shared.event("app", "scenePhase.changed", ["phase": String(describing: phase)])
+                // A drag that left with Mikage (to the Home Screen or another
+                // app) may never report that it ended.
+                if phase != .active { model.dropPreview = nil }
                 if phase == .active {
                     Task {
                         await model.refreshLibrary(showErrors: false)
