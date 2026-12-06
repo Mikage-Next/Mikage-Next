@@ -74,7 +74,8 @@ final class TyranoGameTests: XCTestCase {
         try write("arc", to: "system.arc", in: folder)
         try write("// engine", to: "tyrano/libs.js", in: folder)
         XCTAssertNil(try TyranoGame.locate(in: folder))
-        XCTAssertEqual(try GameScanner.detectEngines(in: folder), [])
+        // system.arc makes it a BGI folder; it must not also count as TyranoScript.
+        XCTAssertFalse(try GameScanner.detectEngines(in: folder).contains(.tyrano))
         XCTAssertEqual(try GameScanner.startupCandidates(in: folder, engine: .tyrano), [])
     }
 
@@ -274,14 +275,15 @@ final class TyranoGameTests: XCTestCase {
         XCTAssertEqual(try TyranoGame.locate(in: folder), .zip(relativePath: "Game.exe"))
 
         let root = try TyranoGame.prepare(gameDirectory: folder)
-        XCTAssertEqual(root.lastPathComponent, "game")
+        // The zip's top folder is dropped while unpacking.
+        XCTAssertEqual(root.lastPathComponent, "web")
         XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("index.html")), index)
         XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("tyrano/libs.js")), libs)
         XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("data/system/Config.tjs")), config)
         #if canImport(Compression)
         XCTAssertEqual(try Data(contentsOf: root.appendingPathComponent("data/scenario/first.ks")), script)
         #endif
-        // The reused unpacking still returns the prefixed folder.
+        // A second launch reuses the unpacked folder.
         XCTAssertEqual(try TyranoGame.prepare(gameDirectory: folder).standardizedFileURL, root.standardizedFileURL)
     }
 
@@ -290,13 +292,13 @@ final class TyranoGameTests: XCTestCase {
         let zip = makeZip([
             (name: "tyrano/libs.js", data: Data("x".utf8), deflate: false),
             (name: "data/system/Config.tjs", data: Data(configText.utf8), deflate: false),
-            (name: "../evil", data: Data("x".utf8), deflate: false)
+            (name: "../escaped", data: Data("x".utf8), deflate: false)
         ], junk: 0)
         try zip.write(to: folder.appendingPathComponent("package.nw"))
         XCTAssertEqual(try TyranoGame.locate(in: folder), .zip(relativePath: "package.nw"))
         XCTAssertThrowsError(try TyranoGame.prepare(gameDirectory: folder)) { error in
-            XCTAssertEqual(error as? TyranoGameError, .unsafePath("../evil"))
+            XCTAssertEqual(error as? TyranoGameError, .unsafePath("../escaped"))
         }
-        XCTAssertFalse(FileManager.default.fileExists(atPath: sandbox.appendingPathComponent("evil").path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: sandbox.appendingPathComponent("escaped").path))
     }
 }

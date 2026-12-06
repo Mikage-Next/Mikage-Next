@@ -149,7 +149,7 @@ public enum TyranoGame {
         if let data = try? Data(contentsOf: markerURL),
            let stored = try? JSONDecoder().decode(SourceMarker.self, from: data),
            stored.sameSource(as: marker), isDirectory(web) {
-            return url(stored.prefix ?? "", in: web)
+            return web
         }
 
         try fm.createDirectory(at: work, withIntermediateDirectories: true)
@@ -177,7 +177,7 @@ public enum TyranoGame {
         }
         try JSONEncoder().encode(marker).write(to: markerURL, options: .atomic)
         tracker.callback?(1)
-        return url(marker.prefix ?? "", in: web)
+        return web
     }
 
     /// Identifies the file a cached unpacking came from.
