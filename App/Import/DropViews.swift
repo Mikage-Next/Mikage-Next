@@ -254,20 +254,15 @@ struct DropReviewView: View {
 
 // MARK: - Library cards
 
-/// The cards under Recently Added while games are added: the archive being
-/// extracted, folders being copied, and what waits.
-struct ImportCardGrid: View {
+/// The cards placed among the Recently Added games while games are added:
+/// the archive being extracted, folders being copied, and what waits. Each
+/// is one cell of the grid around them.
+struct ImportCards: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.horizontalSizeClass) private var sizeClass
-
-    private var columns: [GridItem] {
-        if model.settings.listLayout { return [GridItem(.flexible())] }
-        return [GridItem(.adaptive(minimum: sizeClass == .regular ? 180 : 150), spacing: 12)]
-    }
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 12) {
-            if let extraction = model.extraction {
+        LiveImport(progress: model.importProgress) { progress in
+            if let extraction = progress.extraction {
                 Button {
                     model.showExtractionSheet = true
                 } label: {
@@ -277,7 +272,7 @@ struct ImportCardGrid: View {
                 .accessibilityLabel(Text("Extracting \(extraction.archiveName), \(Int(extraction.fraction * 100))%"))
             }
             ForEach(model.folderCopies) { copy in
-                FolderCopyCard(copy: copy)
+                FolderCopyCard(copy: copy, done: progress.copied[copy.id] ?? 0)
                     .contextMenu {
                         if !copy.started {
                             Button("Don’t Add", role: .destructive) {
@@ -296,6 +291,9 @@ struct ImportCardGrid: View {
 /// A folder from a drop being copied, or waiting its turn.
 struct FolderCopyCard: View {
     let copy: FolderCopy
+    let done: Int64
+
+    private var fraction: Double { copy.fraction(done: done) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -327,7 +325,7 @@ struct FolderCopyCard: View {
             ZStack {
                 Rectangle()
                     .fill(Color.accentColor.opacity(0.18))
-                    .frame(width: proxy.size.width * copy.fraction)
+                    .frame(width: proxy.size.width * fraction)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
                     .strokeBorder(Color.accentColor.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
@@ -335,7 +333,7 @@ struct FolderCopyCard: View {
                 VStack(spacing: 4) {
                     Image(systemName: "folder").font(.title2).foregroundStyle(.tint)
                     if copy.started {
-                        Text(verbatim: "\(Int(copy.fraction * 100))%")
+                        Text(verbatim: "\(Int(fraction * 100))%")
                             .font(.subheadline.weight(.semibold).monospacedDigit())
                     }
                 }

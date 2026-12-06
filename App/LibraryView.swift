@@ -152,6 +152,13 @@ struct LibraryView: View {
     /// Games added in the last week and not played yet, newest first. They
     /// stay above the rest until they're played or a week has passed. When
     /// every game is new, as on a first scan, there is nothing to set apart.
+    /// How many of `recent` go before the cards of games being added.
+    private func importCardsIndex(in recent: [GameRecord]) -> Int {
+        guard model.extraction == nil, model.queuedArchiveNames.isEmpty,
+              let newest = model.folderCopies.map(\.addedAt).max() else { return 0 }
+        return recent.prefix { $0.addedAt > newest }.count
+    }
+
     private var recentlyAdded: [GameRecord] {
         let cutoff = Date().addingTimeInterval(-7 * 24 * 60 * 60)
         let playable = playableGames
@@ -423,11 +430,11 @@ struct LibraryView: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            if adding > 0 {
-                ImportCardGrid()
-            }
-            if !recent.isEmpty {
-                GameGrid(games: recent)
+            if !recent.isEmpty || adding > 0 {
+                // The cards sit where their games will land: after the games
+                // picked before them, before older ones. Archives get their
+                // date when done, so their cards lead.
+                GameGrid(games: recent, importCardsAt: adding > 0 ? importCardsIndex(in: recent) : nil)
                     .padding(.bottom, 12)
             }
         }
@@ -805,6 +812,11 @@ struct GameGrid: View {
     @State private var deleteRequest: GameRecord?
     @ObservedObject private var covers = CoverCache.shared
     let games: [GameRecord]
+    /// Where the cards of games being added go among `games`, if anywhere.
+    var importCardsAt: Int? = nil
+
+    private var gamesBefore: ArraySlice<GameRecord> { games.prefix(importCardsAt ?? games.count) }
+    private var gamesAfter: ArraySlice<GameRecord> { games.dropFirst(importCardsAt ?? games.count) }
 
     private var columns: [GridItem] {
         if model.settings.listLayout {
@@ -873,7 +885,11 @@ struct GameGrid: View {
     private var cards: some View {
         if masonry {
             MasonryLayout(minimumColumnWidth: minimumCardWidth, spacing: 12) {
-                ForEach(games) { game in
+                ForEach(gamesBefore) { game in
+                    card(for: game, coverAspect: masonryAspect(game))
+                }
+                if importCardsAt != nil { ImportCards() }
+                ForEach(gamesAfter) { game in
                     card(for: game, coverAspect: masonryAspect(game))
                 }
             }
@@ -882,7 +898,11 @@ struct GameGrid: View {
             }
         } else {
             LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(games) { game in
+                ForEach(gamesBefore) { game in
+                    card(for: game, coverAspect: nil)
+                }
+                if importCardsAt != nil { ImportCards() }
+                ForEach(gamesAfter) { game in
                     card(for: game, coverAspect: nil)
                 }
             }

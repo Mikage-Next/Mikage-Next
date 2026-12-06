@@ -59,8 +59,14 @@ final class AppModel: ObservableObject {
 
     /// The Import Archive sheet.
     @Published var archiveCheck: ArchiveCheck?
-    /// The archive being extracted, shown as a card in the library.
-    @Published var extraction: ArchiveExtraction?
+    /// The archive being extracted, shown as a card in the library. Its
+    /// byte counts are not kept up to date here: the views read them from
+    /// `importProgress`, so progress doesn't redraw the whole app.
+    @Published var extraction: ArchiveExtraction? {
+        didSet { importProgress.mirror(extraction) }
+    }
+    /// Live byte counts of the extraction and the folder copies.
+    let importProgress = ImportProgress()
     @Published var showExtractionSheet = false
     /// The archive whose file list is being read.
     @Published var archiveReading: String?

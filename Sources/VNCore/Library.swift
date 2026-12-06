@@ -524,11 +524,13 @@ public struct LibraryRepository: Sendable {
     /// Moves a finished staging folder into the library as `folderName`, with
     /// the same checks as `importFolder`. On failure the staging folder is
     /// left for the caller to remove.
-    public func adoptStagedFolder(_ staging: URL, folderName: String, engine: EngineID) throws {
+    /// `addedAt` orders the games under Recently Added; games added together
+    /// pass descending dates to keep the order they were picked in.
+    public func adoptStagedFolder(_ staging: URL, folderName: String, engine: EngineID, addedAt: Date = Date()) throws {
         try ensureStructure()
         let name = try checkedFolderName(folderName)
         try validateImportTree(staging)
-        try place(staging, as: name, engine: engine)
+        try place(staging, as: name, engine: engine, addedAt: addedAt)
     }
 
     /// `name`, or `name 2`, `name 3`... when a folder of that name is already
@@ -554,12 +556,12 @@ public struct LibraryRepository: Sendable {
 
     /// Moves `staged` to Documents as `folderName` and records the game with
     /// the engine chosen at import, which the scan keeps for this folder.
-    private func place(_ staged: URL, as folderName: String, engine: EngineID) throws {
+    private func place(_ staged: URL, as folderName: String, engine: EngineID, addedAt: Date = Date()) throws {
         let destination = gamesRoot.appendingPathComponent(folderName, isDirectory: true)
         try FileManager.default.moveItem(at: staged, to: destination)
         try mutate { records in
             guard !records.contains(where: { key(folderName: $0.folderName) == key(folderName: folderName) }) else { return }
-            records.append(GameRecord(title: folderName, engine: engine, folderName: folderName, availability: .missing))
+            records.append(GameRecord(title: folderName, engine: engine, folderName: folderName, addedAt: addedAt, availability: .missing))
         }
     }
 

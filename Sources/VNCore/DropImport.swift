@@ -161,6 +161,7 @@ extension LibraryRepository {
         _ source: URL,
         folderName: String,
         engine: EngineID,
+        addedAt: Date = Date(),
         progress: (_ copiedBytes: Int64) -> Bool
     ) throws {
         let staging = try makeStagingDirectory()
@@ -189,6 +190,6 @@ extension LibraryRepository {
             }
             if !progress(copied) { throw CocoaError(.userCancelled) }
         }
-        try adoptStagedFolder(staging, folderName: folderName, engine: engine)
+        try adoptStagedFolder(staging, folderName: folderName, engine: engine, addedAt: addedAt)
     }
 }

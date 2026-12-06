@@ -41,12 +41,54 @@ struct FolderCopy: Identifiable, Equatable {
     var folderName: String
     var engine: EngineID
     var totalBytes: Int64
-    var doneBytes: Int64 = 0
+    /// Orders the game under Recently Added once it is in: games added
+    /// together keep the order they were picked in.
+    var addedAt: Date
+    /// The folder is a copy iOS handed over for the drop, so it is moved in
+    /// rather than copied again.
+    var movable = false
     var started = false
 
-    var fraction: Double {
-        totalBytes > 0 ? min(max(Double(doneBytes) / Double(totalBytes), 0), 1) : 0
+    func fraction(done: Int64) -> Double {
+        totalBytes > 0 ? min(max(Double(done) / Double(totalBytes), 0), 1) : 0
     }
+}
+
+/// Progress that changes many times a second, kept apart from `AppModel`
+/// so that only the progress views redraw, not every view of the model.
+@MainActor
+final class ImportProgress: ObservableObject {
+    /// The extraction with live byte counts.
+    @Published private(set) var extraction: ArchiveExtraction?
+    /// Bytes copied so far, by folder copy.
+    @Published var copied: [UUID: Int64] = [:]
+
+    /// Takes a change of `AppModel.extraction`, keeping the live counts when
+    /// it is the same extraction.
+    func mirror(_ new: ArchiveExtraction?) {
+        guard var new else { extraction = nil; return }
+        if let live = extraction, live.startedAt == new.startedAt, live.doneBytes > new.doneBytes {
+            new.doneBytes = live.doneBytes
+            new.currentName = live.currentName
+        }
+        extraction = new
+    }
+
+    /// New byte counts for the running extraction.
+    func update(done: Int64, current: String) {
+        guard var live = extraction, done >= live.doneBytes else { return }
+        live.doneBytes = done
+        live.currentName = current
+        extraction = live
+    }
+}
+
+/// Redraws `content` as `progress` changes; the views around it don't.
+struct LiveImport<Content: View>: View {
+    @ObservedObject var progress: ImportProgress
+    @ViewBuilder let content: (ImportProgress) -> Content
+
+    var body: some View { content(progress) }
 }
 
 /// What the drop import keeps that the views don't show.
@@ -243,9 +285,21 @@ extension AppModel {
         guard let review = dropReview, review.undecided.isEmpty, !review.sorting else { return }
         dropReview = nil
         let names = dropFolderNames(review)
-        let copies = review.chosenGames.compactMap { game -> FolderCopy? in
+        // The first game picked gets the newest date, so Recently Added
+        // lists the games in the order they were dropped.
+        let batchStart = Date()
+        let inboxes = dropState.inboxes.map { $0.resolvingSymlinksInPath().path + "/" }
+        let copies = review.chosenGames.enumerated().compactMap { offset, game -> FolderCopy? in
             guard let engine = review.engine(of: game), let name = names[game.id] else { return nil }
-            return FolderCopy(source: game.url, folderName: name, engine: engine, totalBytes: game.byteCount)
+            let path = game.url.resolvingSymlinksInPath().path
+            return FolderCopy(
+                source: game.url,
+                folderName: name,
+                engine: engine,
+                totalBytes: game.byteCount,
+                addedAt: batchStart.addingTimeInterval(-Double(offset)),
+                movable: inboxes.contains { path.hasPrefix($0) }
+            )
         }
         AppDiagnostics.shared.event("library", "drop.add", ["folders": String(copies.count), "archives": String(review.contents.complete.count)])
         folderCopies += copies
@@ -271,16 +325,26 @@ extension AppModel {
             folderCopies[index].started = true
             let copy = folderCopies[index]
             let id = copy.id
-            let relay = ExtractionRelay { [weak self] done, _ in
-                Task { @MainActor in
-                    guard let self, let i = self.folderCopies.firstIndex(where: { $0.id == id }) else { return }
-                    self.folderCopies[i].doneBytes = done
-                }
+            let progress = importProgress
+            let relay = ExtractionRelay { done, _ in
+                Task { @MainActor in progress.copied[id] = done }
             }
             dropState.copyRelay = relay
-            let result: Result<Void, Error> = await Task.detached(priority: .userInitiated) {
+            // Utility priority keeps the disk work from crowding out the UI.
+            let result: Result<Void, Error> = await Task.detached(priority: .utility) {
                 do {
-                    try repository.copyGameFolder(copy.source, folderName: copy.folderName, engine: copy.engine) { done in
+                    if copy.movable {
+                        // A copy iOS made for the drop: moving it in is
+                        // instant, and a second copy would double the space.
+                        do {
+                            try repository.adoptStagedFolder(copy.source, folderName: copy.folderName, engine: copy.engine, addedAt: copy.addedAt)
+                            return .success(())
+                        } catch {
+                            // Falls back to copying, which reports the reason
+                            // if it fails too.
+                        }
+                    }
+                    try repository.copyGameFolder(copy.source, folderName: copy.folderName, engine: copy.engine, addedAt: copy.addedAt) { done in
                         relay.report(done, "")
                     }
                     return .success(())
@@ -290,6 +354,7 @@ extension AppModel {
             }.value
             dropState.copyRelay = nil
             folderCopies.removeAll { $0.id == id }
+            importProgress.copied[id] = nil
             switch result {
             case .success:
                 AppDiagnostics.shared.event("library", "drop.copied", ["folder": copy.folderName, "engine": copy.engine.rawValue])
@@ -305,6 +370,7 @@ extension AppModel {
             }
         }
         folderCopies.removeAll()
+        importProgress.copied = [:]
         dropState.copyWorker = nil
         let copied = dropState.copied
         dropState.copied = []

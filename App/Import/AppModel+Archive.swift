@@ -796,10 +796,9 @@ extension AppModel {
     }
 
     private func applyExtractionProgress(_ done: Int64, _ current: String) {
-        guard var running = extraction, done >= running.doneBytes else { return }
-        running.doneBytes = done
-        running.currentName = current
-        extraction = running
+        // Only the progress views follow this, not the whole model.
+        guard extraction != nil else { return }
+        importProgress.update(done: done, current: current)
         if #available(iOS 26.0, *), let task = archiveState.background as? ExtractionBackgroundTask {
             task.update(doneBytes: done)
         }

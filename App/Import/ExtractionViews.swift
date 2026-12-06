@@ -103,8 +103,8 @@ struct ExtractionSheet: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
-        Group {
-            if let extraction = model.extraction {
+        LiveImport(progress: model.importProgress) { progress in
+            if let extraction = progress.extraction {
                 content(extraction)
             } else {
                 Color.clear

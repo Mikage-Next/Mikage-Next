@@ -81,6 +81,20 @@ final class DropImportTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: url("Game/Scene.pck").path), "the original stays")
     }
 
+    func testCopiedGamesKeepTheDateTheyWereGiven() throws {
+        try make(["A/Scene.pck", "B/Scene.pck"])
+        let documents = sandbox.appendingPathComponent("Documents", isDirectory: true)
+        try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
+        let repository = LibraryRepository(documentsRoot: documents, metadataRoot: sandbox.appendingPathComponent("meta"))
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        // B finishes first but was picked second.
+        try repository.copyGameFolder(url("B"), folderName: "B", engine: .siglus, addedAt: start.addingTimeInterval(-1)) { _ in true }
+        try repository.copyGameFolder(url("A"), folderName: "A", engine: .siglus, addedAt: start) { _ in true }
+        let records = try repository.load()
+        XCTAssertEqual(records.first { $0.folderName == "A" }?.addedAt, start)
+        XCTAssertEqual(records.first { $0.folderName == "B" }?.addedAt, start.addingTimeInterval(-1))
+    }
+
     func testStoppingACopyAddsNothing() throws {
         try make(["Game/Scene.pck", "Game/b.bin"])
         let documents = sandbox.appendingPathComponent("Documents", isDirectory: true)
