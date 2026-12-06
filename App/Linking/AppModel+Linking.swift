@@ -301,80 +301,118 @@ extension AppModel {
         })
     }
 
-    /// Links the game to the candidate, filling in the other service when it
-    /// has the same work, then downloads artwork and syncs.
+    /// Links the game to the candidate. NextMoe's copy of the Bangumi and
+    /// VNDB details comes first; the services themselves are asked only
+    /// when NextMoe lacks the work or a cover or synopsis for it. Returns
+    /// once the details are saved; artwork, the rank and syncing follow in
+    /// the background.
     func link(_ game: GameRecord, to candidate: MatchCandidate) async throws {
         AppDiagnostics.shared.event("linking", "link.begin", ["folder": game.folderName, "candidate": candidate.id])
+        let started = Date()
         var novel = candidate.vndb
         var subject = candidate.bangumi
-        // NextMoe's own record of which entries are one work comes before
-        // searching the other service by title.
-        let nextmoe = nextmoeClient()
+        // One request: the full work when the match already named it, else
+        // a lookup by id, which carries the same details apart from links.
         var work: NextMoeWork?
-        if let nextmoe {
+        if let nextmoe = nextmoeClient() {
             if let id = candidate.nextmoe?.workID {
                 work = try? await nextmoe.work(id: id)
-            } else if let found = try? await nextmoe.work(vndbID: novel?.id, bangumiID: subject?.id) {
-                work = (try? await nextmoe.work(id: found.id)) ?? found
+            } else {
+                work = try? await nextmoe.work(vndbID: novel?.id, bangumiID: subject?.id)
             }
         }
-        if novel == nil, let id = work?.vndbID {
-            novel = try? await vndbClient().visualNovel(id: id)
-        }
-        if subject == nil, let id = work?.bangumiIDs.first {
-            subject = try? await bangumiClient().subject(id: id)
-        }
-        if novel == nil, let subject {
-            novel = await counterpart(ofBangumi: subject)
-        }
-        if subject == nil, let novel {
-            subject = await counterpart(ofVNDB: novel)
-        }
-        // Search results can omit the infobox; the subject page has it all.
-        if let id = subject?.id, let full = try? await bangumiClient().subject(id: id) {
-            subject = full
-        }
-        var metadata = LinkedMetadata.merged(vndb: novel, bangumi: subject, vndbRank: await vndbRank(of: novel))
         // A work found from one id may still not be this pair: keep it only
-        // when it names one of the linked entries.
+        // when it names one of the entries.
         if let found = work, !found.alignment.contains(vndb: novel?.id), !found.alignment.contains(bangumi: subject?.id) {
             work = nil
         }
-        if let work {
-            metadata.apply(nextmoe: work)
+        let vndbID = novel?.id ?? work?.vndbID
+        let bangumiID = subject?.id ?? work?.bangumiIDs.first
+
+        // The player's lists and VNDB's screenshots load alongside.
+        async let remote = remoteEntry(vndbID: vndbID, bangumiID: bangumiID)
+        let vndb = vndbClient()
+        let missingVNDB = novel == nil ? vndbID : nil
+        async let missingNovel = missingVNDB.asyncFlatMap { try? await vndb.visualNovel(id: $0) }
+        if let fetched = await missingNovel {
+            novel = fetched
         }
-        let remote = await remoteEntry(vndbID: novel?.id, bangumiID: subject?.id)
+
+        var metadata = LinkedMetadata.merged(vndb: novel, bangumi: subject)
+        var source = "nextmoe"
+        if let work, work.hasDetails {
+            metadata.overlay(nextmoe: work)
+        }
+        if work?.hasDetails != true || !metadata.isComplete {
+            source = "services"
+            let bangumi = await bangumiClient()
+            // Search results can omit the infobox; the subject page has it all.
+            async let fullSubject = bangumiID.asyncFlatMap { try? await bangumi.subject(id: $0) }
+            if let full = await fullSubject {
+                subject = full
+            }
+            if novel == nil, let subject {
+                novel = await counterpart(ofBangumi: subject)
+            }
+            if subject == nil, let novel, let found = await counterpart(ofVNDB: novel) {
+                subject = (try? await bangumi.subject(id: found.id)) ?? found
+            }
+            metadata = LinkedMetadata.merged(vndb: novel, bangumi: subject)
+            if let work {
+                metadata.apply(nextmoe: work)
+            }
+        }
+        let listEntry = await remote
 
         guard let previous = record(game.id) else { throw LibraryError.recordNotFound }
-        let replacesLink = previous.link?.vndbID != novel?.id || previous.link?.bangumiID != subject?.id
+        let linkedVNDB = novel?.id ?? vndbID
+        let linkedBangumi = subject?.id ?? bangumiID
+        let replacesLink = previous.link?.vndbID != linkedVNDB || previous.link?.bangumiID != linkedBangumi
         if replacesLink {
             repository.removeArtwork(named: previous.link?.posterName)
             repository.removeArtwork(named: previous.link?.bannerName)
         }
         let updated = updateRecord(game.id) { record in
             var link = replacesLink ? GameLink() : (record.link ?? GameLink())
-            link.vndbID = novel?.id
-            link.bangumiID = subject?.id
+            link.vndbID = linkedVNDB
+            link.bangumiID = linkedBangumi
             link.metadata = metadata
             link.nextmoeWorkID = work?.id
             record.link = link
-            if record.listEntry.status == nil && record.listEntry.rating == nil, let remote {
+            if record.listEntry.status == nil && record.listEntry.rating == nil, let listEntry {
                 // The player's list already has this work: adopt it.
-                record.listEntry.status = remote.status
-                record.listEntry.rating = remote.rating
-                record.listEntry.comment = remote.comment
-                record.listEntry.startedAt = record.listEntry.startedAt ?? remote.startedAt
-                record.listEntry.finishedAt = record.listEntry.finishedAt ?? remote.finishedAt
+                record.listEntry.status = listEntry.status
+                record.listEntry.rating = listEntry.rating
+                record.listEntry.comment = listEntry.comment
+                record.listEntry.startedAt = record.listEntry.startedAt ?? listEntry.startedAt
+                record.listEntry.finishedAt = record.listEntry.finishedAt ?? listEntry.finishedAt
             } else if !record.listEntry.isEmpty {
                 record.listEntry.markPending(link.services)
             }
         }
         guard updated != nil else { throw LibraryError.recordNotFound }
         AppDiagnostics.shared.event("linking", "link.end", [
-            "vndb": novel?.id ?? "", "bangumi": subject.map { String($0.id) } ?? "", "nextmoe": work?.id ?? ""
+            "vndb": linkedVNDB ?? "", "bangumi": linkedBangumi.map(String.init) ?? "", "nextmoe": work?.id ?? "",
+            "source": source, "ms": String(Int(Date().timeIntervalSince(started) * 1000))
         ])
-        await refreshArtwork(for: game.id)
-        await sync(game.id)
+        let id = game.id
+        let rated = novel
+        Task { await self.finishLinking(id, novel: rated) }
+    }
+
+    /// The slower half of linking: artwork, VNDB's rank and syncing, all
+    /// at once.
+    private func finishLinking(_ id: UUID, novel: VNDBVisualNovel?) async {
+        async let artwork = refreshArtwork(for: id)
+        async let synced = sync(id)
+        if record(id)?.link?.metadata.vndbRating?.rank == nil, let rank = await vndbRank(of: novel) {
+            updateRecord(id) { record in
+                guard record.link?.vndbID == novel?.id else { return }
+                record.link?.metadata.vndbRating?.rank = rank
+            }
+        }
+        _ = await artwork
+        _ = await synced
     }
 
     func unlink(_ game: GameRecord) {
@@ -396,39 +434,52 @@ extension AppModel {
         return try? await vndbClient().rank(ofRating: rating)
     }
 
-    /// Fetches the linked entries again, keeping the link itself.
+    /// Fetches the linked entries again, keeping the link itself: from
+    /// NextMoe's copy when it has a cover and synopsis, else from Bangumi
+    /// and VNDB.
     func refreshMetadata(_ game: GameRecord, showErrors: Bool = true) async {
         guard let link = record(game.id)?.link else { return }
+        let lookup = await nextmoeWork(for: link)
+        if case .found(let work) = lookup, work.hasDetails {
+            var metadata = link.metadata
+            metadata.overlay(nextmoe: work)
+            if metadata.isComplete {
+                save(metadata, lookup: lookup, for: game.id, link: link)
+                await refreshArtwork(for: game.id)
+                return
+            }
+        }
         let vndb = vndbClient()
         let bangumi = await bangumiClient()
         do {
             async let novel = link.vndbID.asyncFlatMap { try await vndb.visualNovel(id: $0) }
             async let subject = link.bangumiID.asyncFlatMap { try await bangumi.subject(id: $0) }
-            async let work = nextmoeWork(for: link)
             let fetchedNovel = try await novel
-            var metadata = LinkedMetadata.merged(
-                vndb: fetchedNovel,
-                bangumi: try await subject,
-                vndbRank: await vndbRank(of: fetchedNovel)
-            )
-            let fetchedWork = await work
-            switch fetchedWork {
+            async let rank = vndbRank(of: fetchedNovel)
+            var metadata = LinkedMetadata.merged(vndb: fetchedNovel, bangumi: try await subject, vndbRank: await rank)
+            switch lookup {
             case .found(let work): metadata.apply(nextmoe: work)
             case .failed: metadata.keepNextMoe(from: link.metadata)
             case .notFound: break
             }
-            updateRecord(game.id) { record in
-                record.link?.metadata = metadata
-                if case .found(let work) = fetchedWork {
-                    record.link?.nextmoeWorkID = work.id
-                } else if case .notFound = fetchedWork {
-                    record.link?.nextmoeWorkID = nil
-                }
-            }
+            save(metadata, lookup: lookup, for: game.id, link: link)
             await refreshArtwork(for: game.id)
         } catch {
             AppDiagnostics.shared.event("linking", "metadata.failed", ["error": error.localizedDescription])
             if showErrors { alert = error.localizedDescription }
+        }
+    }
+
+    private func save(_ metadata: LinkedMetadata, lookup: NextMoeLookup, for id: UUID, link: GameLink) {
+        updateRecord(id) { record in
+            // The link may have changed while the details loaded.
+            guard record.link?.vndbID == link.vndbID, record.link?.bangumiID == link.bangumiID else { return }
+            record.link?.metadata = metadata
+            if case .found(let work) = lookup {
+                record.link?.nextmoeWorkID = work.id
+            } else if case .notFound = lookup {
+                record.link?.nextmoeWorkID = nil
+            }
         }
     }
 
@@ -441,17 +492,21 @@ extension AppModel {
         case failed
     }
 
-    /// The linked work's NextMoe details, links included.
+    /// The linked work's NextMoe details in one request: the full work,
+    /// links and every cover included, when its id is known; otherwise a
+    /// lookup by the linked ids, which has the rest.
     func nextmoeWork(for link: GameLink) async -> NextMoeLookup {
         guard let nextmoe = nextmoeClient() else {
             return .failed
         }
         do {
-            var id = link.nextmoeWorkID
-            if id == nil {
-                id = try await nextmoe.work(vndbID: link.vndbID, bangumiID: link.bangumiID)?.id
+            let work: NextMoeWork?
+            if let id = link.nextmoeWorkID {
+                work = try await nextmoe.work(id: id)
+            } else {
+                work = try await nextmoe.work(vndbID: link.vndbID, bangumiID: link.bangumiID)
             }
-            guard let id, let work = try await nextmoe.work(id: id),
+            guard let work,
                   work.alignment.contains(vndb: link.vndbID) || work.alignment.contains(bangumi: link.bangumiID)
             else { return .notFound }
             return .found(work)
@@ -463,17 +518,32 @@ extension AppModel {
 
     // MARK: Keeping linked games current
 
-    /// Brings every linked game up to date: details fetched in an older
-    /// format, artwork that never downloaded, and statuses changed on the
-    /// services. Runs when the app comes to the front, at most every few
-    /// minutes.
+    /// Brings every linked game up to date: details and ratings from
+    /// NextMoe, a hundred games per request, then for each game artwork
+    /// that never downloaded and statuses changed on the services, four
+    /// games at a time. Runs when the app comes to the front, at most
+    /// every few minutes.
     func refreshLinkedGames() async {
         if let last = lastLinkedRefresh, Date().timeIntervalSince(last) < 5 * 60 { return }
         lastLinkedRefresh = Date()
-        await findNextMoeWorks()
-        for game in games + missingGames where game.link != nil {
-            await refreshLinked(game.id)
+        let started = Date()
+        await refreshFromNextMoe()
+        let ids = (games + missingGames).filter { $0.link != nil }.map(\.id)
+        await withTaskGroup(of: Void.self) { group in
+            var pending = ids.makeIterator()
+            for _ in 0..<4 {
+                guard let id = pending.next() else { break }
+                group.addTask { await self.refreshLinked(id) }
+            }
+            while await group.next() != nil {
+                if let id = pending.next() {
+                    group.addTask { await self.refreshLinked(id) }
+                }
+            }
         }
+        AppDiagnostics.shared.event("linking", "refresh.end", [
+            "games": String(ids.count), "ms": String(Int(Date().timeIntervalSince(started) * 1000))
+        ])
     }
 
     /// The same for one game, when its details page opens.
@@ -489,39 +559,38 @@ extension AppModel {
         await pullListEntry(id)
     }
 
-    /// Finds the NextMoe work of every linked game that has none yet, a
-    /// hundred ids per request rather than one request per game, so the
-    /// detail refreshes that follow need one request each.
-    private func findNextMoeWorks() async {
+    /// Looks up every linked game on NextMoe, a hundred ids per request,
+    /// and takes its details and ratings from there. Games NextMoe has no
+    /// cover or synopsis for keep theirs; ones in an older format then
+    /// fetch from the services in `refreshLinked`.
+    private func refreshFromNextMoe() async {
         guard let nextmoe = nextmoeClient() else { return }
-        let pending = (games + missingGames).filter { game in
-            guard let link = game.link else { return false }
-            return link.nextmoeWorkID == nil && !nextmoeLookups.contains(game.id)
-        }
-        guard !pending.isEmpty else { return }
+        let linked = (games + missingGames).filter { $0.link != nil }
         var refs: [String] = []
-        for game in pending {
-            nextmoeLookups.insert(game.id)
+        for game in linked {
             if let id = game.link?.vndbID { refs.append("vndb:\(id)") }
             if let id = game.link?.bangumiID { refs.append("bangumi:\(id)") }
         }
-        guard let works = try? await nextmoe.works(refs: refs) else {
-            // Try again on a later refresh.
-            for game in pending { nextmoeLookups.remove(game.id) }
-            return
+        guard !refs.isEmpty, let works = try? await nextmoe.works(refs: refs) else { return }
+        var changed = 0
+        for game in linked {
+            guard let link = record(game.id)?.link,
+                  let work = works.first(where: { $0.id == link.nextmoeWorkID })
+                    ?? works.first(where: { $0.alignment.contains(vndb: link.vndbID) })
+                    ?? works.first(where: { $0.alignment.contains(bangumi: link.bangumiID) }),
+                  work.hasDetails else { continue }
+            var metadata = link.metadata
+            metadata.overlay(nextmoe: work)
+            guard metadata.isComplete else { continue }
+            var unchanged = metadata
+            unchanged.fetchedAt = link.metadata.fetchedAt
+            guard unchanged != link.metadata || link.nextmoeWorkID != work.id else { continue }
+            save(metadata, lookup: .found(work), for: game.id, link: link)
+            changed += 1
         }
-        AppDiagnostics.shared.event("linking", "nextmoe.matched", ["games": String(pending.count), "works": String(works.count)])
-        for game in pending {
-            guard let link = game.link,
-                  let work = works.first(where: { $0.alignment.contains(vndb: link.vndbID) })
-                    ?? works.first(where: { $0.alignment.contains(bangumi: link.bangumiID) }) else { continue }
-            updateRecord(game.id) { $0.link?.nextmoeWorkID = work.id }
-            // Games due a refresh anyway get NextMoe's details with it;
-            // others, such as ones linked while NextMoe was off, now.
-            if !link.metadata.isStale, let updated = record(game.id) {
-                await refreshMetadata(updated, showErrors: false)
-            }
-        }
+        AppDiagnostics.shared.event("linking", "nextmoe.refreshed", [
+            "games": String(linked.count), "works": String(works.count), "changed": String(changed)
+        ])
     }
 
     /// A game linked on Bangumi alone gets its VNDB entry when one is
@@ -651,14 +720,19 @@ extension AppModel {
         var posterSource = link.posterSource
         var bannerSource = link.bannerSource
         var bannerFailure: String?
-        // A file that never arrived, or was lost, is fetched again.
-        if poster != link.posterSource || repository.artworkURL(named: link.posterName) == nil {
-            posterName = await download(poster, for: id, kind: "poster").name
+        // A file that never arrived, or was lost, is fetched again. Both
+        // download at once.
+        let needsPoster = poster != link.posterSource || repository.artworkURL(named: link.posterName) == nil
+        let needsBanner = banner != link.bannerSource || repository.artworkURL(named: link.bannerName) == nil
+        async let posterResult = download(needsPoster ? poster : nil, for: id, kind: "poster")
+        async let bannerResult = download(needsBanner ? banner : nil, for: id, kind: "banner")
+        if needsPoster {
+            posterName = await posterResult.name
             // A failed download keeps nothing, so the next refresh retries.
             posterSource = posterName == nil ? nil : poster
         }
-        if banner != link.bannerSource || repository.artworkURL(named: link.bannerName) == nil {
-            let result = await download(banner, for: id, kind: "banner")
+        if needsBanner {
+            let result = await bannerResult
             bannerName = result.name
             bannerFailure = result.failure
             bannerSource = bannerName == nil ? nil : banner
@@ -667,8 +741,10 @@ extension AppModel {
         let oldBanner = link.bannerName
         var applied = false
         updateRecord(id) { record in
-            // The link may have changed while the files downloaded.
-            guard record.link?.vndbID == link.vndbID, record.link?.bangumiID == link.bangumiID else { return }
+            // The link, or the picked card art, may have changed while the
+            // files downloaded; the newer refresh saves its own.
+            guard record.link?.vndbID == link.vndbID, record.link?.bangumiID == link.bangumiID,
+                  record.link?.bannerChoice == link.bannerChoice else { return }
             record.link?.posterName = posterName
             record.link?.posterSource = posterSource
             record.link?.bannerName = bannerName

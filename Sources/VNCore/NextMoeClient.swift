@@ -49,6 +49,18 @@ public struct NextMoeWork: Decodable, Equatable, Sendable {
         /// "ai_redraw" for an AI-upscaled or redrawn version.
         public var source: String?
 
+        public init(
+            url: String, width: Int? = nil, height: Int? = nil,
+            sexual: String? = nil, violence: String? = nil, source: String? = nil
+        ) {
+            self.url = url
+            self.width = width
+            self.height = height
+            self.sexual = sexual
+            self.violence = violence
+            self.source = source
+        }
+
         /// Explicit images count as sensitive, as with VNDB's.
         public var candidate: ArtworkCandidate {
             var aspect: Double?
@@ -69,6 +81,49 @@ public struct NextMoeWork: Decodable, Equatable, Sendable {
         public var siteWorkId: String?
     }
 
+    /// A synopsis, with the site it was taken from ("bangumi", "vndb",
+    /// "curated" and others).
+    public struct Intro: Decodable, Equatable, Sendable {
+        public var lang: String
+        public var value: String
+        public var isMachine: Bool?
+        public var source: String?
+    }
+
+    public struct Tag: Decodable, Equatable, Sendable {
+        public var displayName: String
+        /// "bangumi" or "vndb".
+        public var source: String?
+        /// VNDB tags only: "core", "longtail" or "hidden".
+        public var tier: String?
+        /// "none", "minor" or "major".
+        public var spoiler: String?
+        public var isSexual: Bool?
+    }
+
+    public struct Company: Decodable, Equatable, Sendable {
+        public var displayName: String
+        /// "developer" or "publisher".
+        public var attributionRole: String?
+    }
+
+    /// One of the covers the services list; only the full view has them.
+    public struct Cover: Decodable, Equatable, Sendable {
+        public var url: String
+        public var width: Int?
+        public var height: Int?
+        public var sexual: String?
+        public var violence: String?
+        public var source: String?
+        /// "main" for a service's own cover; "pkgfront", "pkgback" and
+        /// others for package scans.
+        public var coverKind: String?
+
+        public var image: Image {
+            Image(url: url, width: width, height: height, sexual: sexual, violence: violence, source: source)
+        }
+    }
+
     public var id: String
     public var displayName: String
     public var localized: [String: Localized]?
@@ -80,6 +135,15 @@ public struct NextMoeWork: Decodable, Equatable, Sendable {
     public var claim: Claim?
     public var cover: Image?
     public var banner: Image?
+    /// The original language, such as "ja".
+    public var olang: String?
+    public var latin: String?
+    /// Only in the full view, as are `tags` and `companies`.
+    public var intros: [Intro]?
+    public var tags: [Tag]?
+    public var companies: [Company]?
+    /// Only when one work is fetched in the full view.
+    public var covers: [Cover]?
 
     public init(
         id: String,
@@ -92,7 +156,13 @@ public struct NextMoeWork: Decodable, Equatable, Sendable {
         links: [Link]? = nil,
         claim: Claim? = nil,
         cover: Image? = nil,
-        banner: Image? = nil
+        banner: Image? = nil,
+        olang: String? = nil,
+        latin: String? = nil,
+        intros: [Intro]? = nil,
+        tags: [Tag]? = nil,
+        companies: [Company]? = nil,
+        covers: [Cover]? = nil
     ) {
         self.id = id
         self.displayName = displayName
@@ -105,6 +175,12 @@ public struct NextMoeWork: Decodable, Equatable, Sendable {
         self.claim = claim
         self.cover = cover
         self.banner = banner
+        self.olang = olang
+        self.latin = latin
+        self.intros = intros
+        self.tags = tags
+        self.companies = companies
+        self.covers = covers
     }
 
     /// The first id the work has on `source`.
@@ -131,6 +207,66 @@ public struct NextMoeWork: Decodable, Equatable, Sendable {
     public var chineseTitle: String? {
         guard let title = localized?["zh-Hans"], title.isMachine != true else { return nil }
         return title.value.nonEmpty
+    }
+
+    /// The title in the original language, such as Japanese.
+    public var originalTitle: String? {
+        if let olang, let title = localized?[olang], title.isMachine != true, let value = title.value.nonEmpty {
+            return value
+        }
+        return displayName.nonEmpty
+    }
+
+    /// The romanized or English title.
+    public var romanizedTitle: String? {
+        if let latin = latin?.nonEmpty { return latin }
+        guard let title = localized?["en"], title.isMachine != true else { return nil }
+        return title.value.nonEmpty
+    }
+
+    public var developerNames: String? {
+        let names = (companies ?? []).filter { $0.attributionRole == "developer" }.map(\.displayName)
+        return names.isEmpty ? nil : names.joined(separator: ", ")
+    }
+
+    /// Bangumi's Chinese synopsis first, as when Bangumi is asked
+    /// directly, then any other written by a person.
+    public var synopsis: (text: String, source: MetadataService)? {
+        let written = (intros ?? []).filter { $0.isMachine != true && $0.value.nonEmpty != nil }
+        let pick = written.first { $0.source == "bangumi" }
+            ?? written.first { $0.lang.hasPrefix("zh") }
+            ?? written.first { $0.source == "vndb" || $0.lang == "en" }
+            ?? written.first
+        guard let pick, let text = pick.value.nonEmpty else { return nil }
+        return (text, pick.source == "bangumi" ? .bangumi : .vndb)
+    }
+
+    /// Bangumi's tags in NextMoe's order, else VNDB's main ones, leaving
+    /// out spoilers and sexual tags.
+    public func topTags(limit: Int) -> [String] {
+        let usable = (tags ?? []).filter { $0.isSexual != true && ($0.spoiler ?? "none") == "none" }
+        let bangumi = usable.filter { $0.source == "bangumi" }
+        let chosen = bangumi.isEmpty ? usable.filter { $0.source == "vndb" && $0.tier == "core" } : bangumi
+        var seen = Set<String>()
+        return chosen.map(\.displayName).filter { seen.insert($0).inserted }.prefix(limit).map { $0 }
+    }
+
+    /// VNDB's cover, as NextMoe hosts it.
+    public var vndbCover: Image? {
+        if let cover, cover.source == "vndb" { return cover }
+        return covers?.first { $0.source == "vndb" && $0.coverKind == "main" }?.image
+    }
+
+    /// Bangumi's cover; only one work fetched in the full view has it.
+    public var bangumiCover: Image? {
+        if let cover, cover.source == "bangumi" { return cover }
+        return covers?.first { $0.source == "bangumi" && $0.coverKind == "main" }?.image
+    }
+
+    /// Whether the work came with its synopsis and tags, which lookups
+    /// in the full view include.
+    public var hasDetails: Bool {
+        intros != nil || tags != nil
     }
 
     public func rating(_ source: String) -> Rating? {
@@ -246,14 +382,16 @@ public struct NextMoeClient: Sendable {
             ?? works.first
     }
 
-    /// One work with its links (official site and others). A work merged
-    /// into another is followed to the one it became.
+    /// One work in the full view: everything `works(refs:)` gives, plus
+    /// its links (official site and others) and every cover. A work
+    /// merged into another is followed to the one it became.
     public func work(id: String) async throws -> NextMoeWork? {
         var id = id
         for _ in 0..<2 {
             let url = Self.baseURL.appendingPathComponent("works").appendingPathComponent(id)
             let (data, status) = try await get(url, query: [
-                URLQueryItem(name: "include", value: "refs,ratings,playtimes,links")
+                URLQueryItem(name: "view", value: "full"),
+                URLQueryItem(name: "include", value: "playtimes")
             ])
             switch status {
             case 200..<300:
@@ -332,8 +470,9 @@ public struct NextMoeClient: Sendable {
     }
 }
 
-/// Spaces NextMoe requests out to stay inside the documented limit of 30
-/// a minute per address, and holds them all back after a 429.
+/// Spaces NextMoe requests out to stay inside the limit of 50 a minute
+/// per address that the service reports, and holds them all back after a
+/// 429.
 public actor NextMoeGate {
     public static let shared = NextMoeGate()
 
@@ -341,7 +480,7 @@ public actor NextMoeGate {
     private var nextSlot = Date.distantPast
     private var pausedUntil = Date.distantPast
 
-    public init(interval: TimeInterval = 2) {
+    public init(interval: TimeInterval = 1.5) {
         self.interval = interval
     }
 

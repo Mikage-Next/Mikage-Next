@@ -466,7 +466,10 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
             guard let minutes = time.minutes, minutes > 0 else { return nil }
             return PlayLength(source: time.source, minutes: minutes, votes: time.voteCount ?? 0)
         }
-        officialSite = work.officialSite
+        // Lookups of many works at once leave links out.
+        if work.links != nil {
+            officialSite = work.officialSite
+        }
         egsID = work.ref("erogamescape")
         dlsiteID = work.ref("dlsite")
         nextmoePage = work.pageURL
@@ -485,6 +488,53 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
         if chineseTitle == nil {
             chineseTitle = work.chineseTitle
         }
+    }
+
+    /// Enough to show the details page without asking Bangumi or VNDB: a
+    /// cover and a synopsis.
+    public var isComplete: Bool {
+        !posters.isEmpty && synopsis != nil
+    }
+
+    /// Takes the Bangumi and VNDB details from NextMoe's copy of them, then
+    /// the extras `apply(nextmoe:)` adds. NextMoe's values replace what is
+    /// here, except titles, which it only fills in; anything it lacks is
+    /// kept, such as VNDB's screenshots, which it has none of.
+    public mutating func overlay(nextmoe work: NextMoeWork) {
+        if originalTitle == nil { originalTitle = work.originalTitle }
+        if romanizedTitle == nil { romanizedTitle = work.romanizedTitle }
+        if let developer = work.developerNames { self.developer = developer }
+        if let date = work.releaseDate?.nonEmpty, date.first?.isNumber == true { released = date }
+        if let intro = work.synopsis {
+            synopsis = intro.text
+            synopsisSource = intro.source
+        }
+        let tags = work.topTags(limit: 6)
+        if !tags.isEmpty { self.tags = tags }
+        if let rating = work.rating("bangumi") {
+            bangumiRating = CommunityRating(score: rating.score ?? 0, votes: rating.voteCount ?? 0, rank: rating.rank)
+        }
+        if let rating = work.rating("vndb") {
+            // NextMoe has no VNDB rank; the one counted before stays.
+            vndbRating = CommunityRating(score: rating.score ?? 0, votes: rating.voteCount ?? 0, rank: rating.rank ?? vndbRating?.rank)
+        }
+        // VNDB's cover leads, then Bangumi's, as in `merged`.
+        if let cover = work.vndbCover, !posters.contains(where: { $0.url == cover.url }) {
+            if let index = posters.firstIndex(where: { $0.url.contains("vndb.org") }) {
+                posters[index].url = cover.url
+            } else {
+                posters.insert(cover.candidate, at: 0)
+            }
+        }
+        if let cover = work.bangumiCover,
+           !posters.contains(where: { $0.url == cover.url || $0.url.contains("bgm.tv") }) {
+            var candidate = cover.candidate
+            candidate.sensitive = false
+            posters.append(candidate)
+        }
+        apply(nextmoe: work)
+        fetchedAt = Date()
+        format = Self.currentFormat
     }
 
     /// Keeps the NextMoe details of `older` when they couldn't be fetched
