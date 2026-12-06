@@ -104,6 +104,9 @@ extension AppModel {
             if contents.isEmpty {
                 dropReview = nil
                 cleanUpDrops()
+                if loaded.isEmpty {
+                    alert = String(localized: "Mikage couldn’t read what was dropped. Drop game folders or archive files. A link to a web page can’t be added: download the file first, then drop it from Files.")
+                }
             }
         }
     }
@@ -114,10 +117,12 @@ extension AppModel {
     /// once the load returns.
     nonisolated private static func loadFile(_ provider: NSItemProvider, inbox: URL) async -> (url: URL, scoped: Bool)? {
         let types = provider.registeredTypeIdentifiers
-        let type = types.first { UTType($0)?.conforms(to: .folder) == true }
+        let fileType = types.first { UTType($0)?.conforms(to: .folder) == true }
             ?? types.first { UTType($0)?.conforms(to: .data) == true }
-            ?? types.first
-        guard let type else { return nil }
+        guard let type = fileType else {
+            // Some file managers hand over only a file URL.
+            return await loadFileURL(provider)
+        }
         return await withCheckedContinuation { (continuation: CheckedContinuation<(url: URL, scoped: Bool)?, Never>) in
             provider.loadInPlaceFileRepresentation(forTypeIdentifier: type) { url, inPlace, _ in
                 guard let url else { return continuation.resume(returning: nil) }
@@ -162,6 +167,18 @@ extension AppModel {
             current.contents = contents
             current.sorting = false
             dropReview = current
+        }
+    }
+
+    /// A dropped `file://` URL, for apps that share a file only as its URL.
+    /// A web link gives nil.
+    nonisolated private static func loadFileURL(_ provider: NSItemProvider) async -> (url: URL, scoped: Bool)? {
+        guard provider.canLoadObject(ofClass: URL.self) else { return nil }
+        return await withCheckedContinuation { (continuation: CheckedContinuation<(url: URL, scoped: Bool)?, Never>) in
+            _ = provider.loadObject(ofClass: URL.self) { url, _ in
+                guard let url, url.isFileURL else { return continuation.resume(returning: nil) }
+                continuation.resume(returning: (url, url.startAccessingSecurityScopedResource()))
+            }
         }
     }
 
@@ -343,57 +360,102 @@ extension AppModel {
 
 // MARK: - Drop target
 
-/// Takes drops on a screen: the library, Settings, a sheet. Not attached to
-/// the game player, so a game never sees a drag.
+/// Shows the drop target over a screen while a drag is over Mikage. The drop
+/// itself is taken by `WindowDropHandler`, on the window.
 struct GameDropTarget: ViewModifier {
     @EnvironmentObject private var model: AppModel
-    @State private var preview: DropPreview?
 
     func body(content: Content) -> some View {
         content
-            .onDrop(of: [.item], delegate: Delegate(model: model, preview: $preview))
             .overlay {
-                if let preview {
+                if let preview = model.dropPreview {
                     DropTargetOverlay(preview: preview)
                         .transition(.opacity)
                         .allowsHitTesting(false)
                 }
             }
-            .animation(.easeOut(duration: 0.15), value: preview)
-    }
-
-    private struct Delegate: DropDelegate {
-        let model: AppModel
-        @Binding var preview: DropPreview?
-
-        func validateDrop(info: DropInfo) -> Bool {
-            info.hasItemsConforming(to: [.item])
-        }
-
-        func dropEntered(info: DropInfo) {
-            preview = AppModel.preview(of: info.itemProviders(for: [.item]))
-        }
-
-        func dropUpdated(info: DropInfo) -> DropProposal? {
-            DropProposal(operation: .copy)
-        }
-
-        func dropExited(info: DropInfo) {
-            preview = nil
-        }
-
-        func performDrop(info: DropInfo) -> Bool {
-            preview = nil
-            let providers = info.itemProviders(for: [.item])
-            Task { @MainActor in model.receiveDrop(providers) }
-            return true
-        }
+            .animation(.easeOut(duration: 0.15), value: model.dropPreview)
     }
 }
 
 extension View {
-    /// Lets folders and archives be dropped on this screen.
+    /// Shows the drop target on this screen while something is dragged over it.
     func acceptsGameDrops() -> some View { modifier(GameDropTarget()) }
+}
+
+/// One drop interaction on the window, so a drag from any app (Files, a
+/// file manager, a browser's downloads) is taken wherever it lands: the
+/// library, Settings, any sheet. SwiftUI's own drop modifiers sit on views
+/// that UIKit doesn't always reach through the tab and sheet containers,
+/// which left drags from other apps refused. While a game plays the drop is
+/// refused, so the game never sees it.
+@MainActor
+final class WindowDropHandler: NSObject, UIDropInteractionDelegate {
+    private weak var model: AppModel?
+    private(set) lazy var interaction = UIDropInteraction(delegate: self)
+
+    init(model: AppModel) {
+        self.model = model
+    }
+
+    private var accepting: Bool {
+        guard let model else { return false }
+        return model.player == nil && model.libraryReadable
+    }
+
+    func dropInteraction(_ interaction: UIDropInteraction, canHandle session: UIDropSession) -> Bool {
+        session.hasItemsConforming(toTypeIdentifiers: [UTType.item.identifier])
+    }
+
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidEnter session: UIDropSession) {
+        guard accepting else { return }
+        model?.dropPreview = AppModel.preview(of: session.items.map(\.itemProvider))
+    }
+
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: UIDropSession) -> UIDropProposal {
+        UIDropProposal(operation: accepting ? .copy : .forbidden)
+    }
+
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidExit session: UIDropSession) {
+        model?.dropPreview = nil
+    }
+
+    func dropInteraction(_ interaction: UIDropInteraction, sessionDidEnd session: UIDropSession) {
+        model?.dropPreview = nil
+    }
+
+    func dropInteraction(_ interaction: UIDropInteraction, performDrop session: UIDropSession) {
+        model?.dropPreview = nil
+        guard accepting else { return }
+        model?.receiveDrop(session.items.map(\.itemProvider))
+    }
+}
+
+/// Adds the window's drop interaction once the view is in a window.
+struct WindowDropInstaller: UIViewRepresentable {
+    let model: AppModel
+
+    func makeCoordinator() -> WindowDropHandler { WindowDropHandler(model: model) }
+
+    func makeUIView(context: Context) -> InstallerView {
+        let view = InstallerView()
+        view.handler = context.coordinator
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ uiView: InstallerView, context: Context) {}
+
+    final class InstallerView: UIView {
+        var handler: WindowDropHandler?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard let window, let handler,
+                  !window.interactions.contains(where: { $0 === handler.interaction }) else { return }
+            window.addInteraction(handler.interaction)
+        }
+    }
 }
 
 /// The whole-window target while a drag is over Mikage.

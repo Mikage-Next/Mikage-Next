@@ -81,6 +81,8 @@ final class AppModel: ObservableObject {
     @Published var folderCopies: [FolderCopy] = []
     /// Archives waiting behind the one being extracted, for the cards.
     @Published var queuedArchiveNames: [String] = []
+    /// What is being dragged over Mikage, for the drop target.
+    @Published var dropPreview: DropPreview?
     let dropState = DropImportState()
 
     // MARK: Bangumi and VNDB

@@ -12994,6 +12994,22 @@
           }
         }
       }
+    },
+    "Mikage couldn’t read what was dropped. Drop game folders or archive files. A link to a web page can’t be added: download the file first, then drop it from Files." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドロップされたものを読み込めませんでした。ゲームフォルダかアーカイブファイルをドロップしてください。Web ページへのリンクは追加できません。ファイルをダウンロードしてから「ファイル」App からドロップしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage 无法读取拖入的内容。请拖入游戏文件夹或压缩文件。网页链接无法添加：请先下载文件，再从“文件”App 拖入。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

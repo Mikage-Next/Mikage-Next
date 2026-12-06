@@ -12,6 +12,7 @@ struct RootView: View {
     var body: some View {
         tabs
             .acceptsGameDrops()
+            .background(WindowDropInstaller(model: model).frame(width: 0, height: 0))
             .overlay {
                 if let transition = model.launchTransition {
                     LaunchTransitionOverlay(transition: transition)
