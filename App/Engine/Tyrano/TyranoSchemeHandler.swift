@@ -157,7 +157,7 @@ final class TyranoSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked Sendab
         }
         if components.isEmpty { components = ["index.html"] }
 
-        guard let file = resolve(components) else {
+        guard let file = resolve(components) ?? substitute(for: components) else {
             logMissing(components.joined(separator: "/"))
             respond(box, url: url, status: 404)
             return
@@ -286,6 +286,27 @@ final class TyranoSchemeHandler: NSObject, WKURLSchemeHandler, @unchecked Sendab
         guard FileManager.default.fileExists(atPath: current.path, isDirectory: &isDirectory),
               !isDirectory.boolValue else { return nil }
         return current
+    }
+
+    /// On Safari, TyranoScript asks for `x.m4a` where the script says
+    /// `x.ogg`, expecting browser releases to ship both. PC releases carry
+    /// only the .ogg (or .mp3), which WebKit plays on current iOS, so that
+    /// file is served instead. Without it the engine waits on a sound that
+    /// never loads and the game stops on a black screen.
+    private func substitute(for components: [String]) -> URL? {
+        guard let last = components.last else { return nil }
+        let name = last as NSString
+        guard name.pathExtension.lowercased() == "m4a" else { return nil }
+        for ext in ["ogg", "mp3"] {
+            let alternative = Array(components.dropLast()) + [name.deletingPathExtension + "." + ext]
+            if let file = resolve(alternative) {
+                if locked({ mediaExtensions.insert("m4a->" + ext).inserted }) {
+                    AppDiagnostics.shared.event("tyrano", "media.substituted", ["from": "m4a", "to": ext])
+                }
+                return file
+            }
+        }
+        return nil
     }
 
     private func listing(of directory: URL) -> [String: String] {

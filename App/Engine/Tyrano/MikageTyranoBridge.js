@@ -119,6 +119,9 @@
     if (!addStyle()) document.addEventListener("DOMContentLoaded", addStyle);
 
     // ---- Engine controls ---------------------------------------------------
+    // TyranoScript 5.0x starts with is_auto/is_skip as {} and tests them
+    // with == true, so only a real true counts as on.
+    function on(value) { return value === true; }
     function kag() { return window.TYRANO && window.TYRANO.kag && window.TYRANO.kag.stat ? window.TYRANO.kag : null; }
     function keyMouse(k) { return k && k.key_mouse ? k.key_mouse : null; }
     function menuOpen() {
@@ -150,8 +153,8 @@
         var k = kag();
         if (!k) return 0;
         var bits = 0;
-        if (k.stat.is_auto) bits |= AUTO;
-        if (k.stat.is_skip) bits |= SKIP;
+        if (on(k.stat.is_auto)) bits |= AUTO;
+        if (on(k.stat.is_skip)) bits |= SKIP;
         var open = menuOpen() || remodalOpen();
         if (!open) {
             bits |= CAN_AUTO | CAN_SKIP;
@@ -179,10 +182,10 @@
             var menu = k.menu;
             switch (command) {
             case 1:
-                if (typeof k.setAuto === "function") { k.setAuto(!k.stat.is_auto); return true; }
+                if (typeof k.setAuto === "function") { k.setAuto(!on(k.stat.is_auto)); return true; }
                 return false;
             case 2:
-                if (typeof k.setSkip === "function") { k.setSkip(!k.stat.is_skip); return true; }
+                if (typeof k.setSkip === "function") { k.setSkip(!on(k.stat.is_skip)); return true; }
                 return false;
             case 3: if (menu && menu.setQuickSave) { menu.setQuickSave(); return true; } return false;
             case 4: if (menu && menu.loadQuickSave) { menu.loadQuickSave(); return true; } return false;
@@ -311,10 +314,15 @@
         var k = kag();
         if (!k) return "engine not ready";
         var s = k.stat;
-        return "auto=" + !!s.is_auto + " skip=" + !!s.is_skip + " strongStop=" + !!s.is_strong_stop +
+        var base = document.getElementById("tyrano_base");
+        var box = base ? base.getBoundingClientRect() : null;
+        return "auto=" + on(s.is_auto) + " skip=" + on(s.is_skip) + " strongStop=" + !!s.is_strong_stop +
             " wait=" + !!s.is_wait + " adding=" + !!s.is_adding_text + " menu=" + menuOpen() +
             " remodal=" + remodalOpen() + " storage=" + (k.config && k.config.configSave) +
-            " version=" + (k.version || (k.config && k.config.config_version) || "?");
+            " version=" + (k.version || (k.config && k.config.config_version) || "?") +
+            " window=" + window.innerWidth + "x" + window.innerHeight +
+            " base=" + (box ? Math.round(box.left) + "," + Math.round(box.top) + " " + Math.round(box.width) + "x" + Math.round(box.height) : "none") +
+            " scenario=" + (s.current_scenario || "") + ":" + (s.current_line != null ? s.current_line : "");
     }
 
     // The host reads this twice a second; one call returns everything.
