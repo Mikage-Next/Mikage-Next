@@ -63,8 +63,8 @@ struct WelcomeGuideView: View {
                 .frame(maxWidth: .infinity)
             VStack(alignment: .leading, spacing: 26) {
                 feature("books.vertical.fill", .indigo,
-                        Text("Eleven Engines, One Library"),
-                        Text("KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL and Silky games run natively."))
+                        Text("Twelve Engines, One Library"),
+                        Text("KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky and TyranoScript games run natively."))
                 feature("folder.fill.badge.plus", .blue,
                         Text("Drop In Game Folders"),
                         Text("Copy a game’s folder or archive into Mikage in the Files app. It shows up the next time you open the app."))

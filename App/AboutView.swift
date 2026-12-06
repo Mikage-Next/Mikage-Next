@@ -55,7 +55,10 @@ struct AboutView: View {
             } header: {
                 Text("Engines")
             } footer: {
-                Text("Each engine is a separate open-source runtime built into the app.")
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Each engine is a separate open-source runtime built into the app.")
+                    Text("TyranoScript games run with the game’s own engine in WebKit; no TyranoScript code ships with Mikage.")
+                }
             }
 
             Section {

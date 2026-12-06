@@ -15,6 +15,7 @@ public enum EngineID: String, Codable, CaseIterable, Identifiable, Sendable {
     case cmvs
     case softpal
     case silky
+    case tyrano
 
     public var id: String { rawValue }
 
@@ -31,6 +32,7 @@ public enum EngineID: String, Codable, CaseIterable, Identifiable, Sendable {
         case .cmvs: return "cmvs"
         case .softpal: return "softpal"
         case .silky: return "silky"
+        case .tyrano: return "tyrano"
         }
     }
 
@@ -47,6 +49,7 @@ public enum EngineID: String, Codable, CaseIterable, Identifiable, Sendable {
         case .cmvs: return "CMVS"
         case .softpal: return "SoftPAL"
         case .silky: return "Silky"
+        case .tyrano: return "TyranoScript"
         }
     }
 
@@ -90,7 +93,7 @@ public enum GameTextEncoding: String, Codable, CaseIterable, Sendable {
     /// scripts are Unicode, and the language is picked instead
     /// (`GameLanguage`).
     public static func choices(for engine: EngineID) -> [GameTextEncoding] {
-        if engine == .silky { return [] }
+        if [.silky, .tyrano].contains(engine) { return [] }
         return [.bgi, .cmvs, .softpal].contains(engine) ? [.shiftJIS, .gbk] : allCases
     }
 }
@@ -285,10 +288,10 @@ public struct LibraryRepository: Sendable {
         guard !fm.fileExists(atPath: flatLayoutMarkerURL.path) else { return }
         var records = try load()
         var renamed = false
-        // FVP, BGI, YU-RIS, CMVS, SoftPAL and Silky came after the flat layout and
-        // never had a folder of their own; a game folder named fvp, bgi,
-        // yuris, cmvs, softpal or silky is just a game.
-        for engine in EngineID.allCases where ![.fvp, .bgi, .yuris, .cmvs, .softpal, .silky].contains(engine) {
+        // FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky and TyranoScript came after
+        // the flat layout and never had a folder of their own; a game folder
+        // named fvp, bgi, yuris, cmvs, softpal, silky or tyrano is just a game.
+        for engine in EngineID.allCases where ![.fvp, .bgi, .yuris, .cmvs, .softpal, .silky, .tyrano].contains(engine) {
             let folder = documentsRoot.appendingPathComponent(engine.documentsDirectoryName, isDirectory: true)
             var isDirectory = ObjCBool(false)
             guard fm.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else { continue }
@@ -868,7 +871,7 @@ public struct LibraryRepository: Sendable {
             return chosen
         }
         switch game.engine {
-        case .yuris, .cmvs, .softpal, .silky:
+        case .yuris, .cmvs, .softpal, .silky, .tyrano:
             return nil
         case .bgi:
             let launcher = game.launchTargetKind == .archive ? game.launchTarget : nil
@@ -1221,6 +1224,8 @@ public enum GameScanner {
                 availability = .invalid(String(localized: "No SoftPAL data found (data.pac)"))
             case .silky:
                 availability = .invalid(String(localized: "No Silky data found (script.arc)"))
+            case .tyrano:
+                availability = .invalid(String(localized: "No TyranoScript game found (data/system/Config.tjs and a tyrano folder, app.asar or package.nw)"))
             default:
                 availability = .invalid(String(localized: "No valid startup.tjs or XP3 found"))
             }
@@ -1328,6 +1333,11 @@ public enum GameScanner {
             // MikageSilky opens the game folder (the .arc archives and the
             // file listing them) and picks up a translation folder itself.
             guard try isSilkyGame(in: directory) else { return [] }
+            return [StartupFile(.directory, ".")]
+        case .tyrano:
+            // The session finds the page itself: a plain folder, an
+            // app.asar, a package.nw, or a zip appended to the executable.
+            guard try isTyranoGame(in: directory) else { return [] }
             return [StartupFile(.directory, ".")]
         case .kirikiri:
             break
@@ -1645,6 +1655,7 @@ public enum GameScanner {
         if try isCMVSGame(in: directory) { matches.append(.cmvs) }
         if try isSoftPALGame(in: directory) { matches.append(.softpal) }
         if try isSilkyGame(in: directory) { matches.append(.silky) }
+        if try isTyranoGame(in: directory) { matches.append(.tyrano) }
 
         return matches
     }
@@ -1751,6 +1762,12 @@ public enum GameScanner {
               let file = try? FileHandle(forReadingFrom: data) else { return false }
         defer { try? file.close() }
         return try file.read(upToCount: 4) == Data("PAC ".utf8)
+    }
+
+    /// A TyranoScript game: its web files in the folder, an app.asar, a
+    /// package.nw or a zip appended to the executable (`TyranoGame.locate`).
+    private static func isTyranoGame(in directory: URL) throws -> Bool {
+        try TyranoGame.locate(in: directory) != nil
     }
 
     /// A Silky Engine game keeps its scripts and images in .arc archives

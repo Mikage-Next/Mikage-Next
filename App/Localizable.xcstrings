@@ -10787,34 +10787,34 @@
         }
       }
     },
-    "Eleven Engines, One Library" : {
+    "Twelve Engines, One Library" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "11 のエンジン、ひとつのライブラリ"
+            "value" : "12 のエンジン、ひとつのライブラリ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "十一种引擎，一个游戏库"
+            "value" : "十二种引擎，一个游戏库"
           }
         }
       }
     },
-    "KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL and Silky games run natively." : {
+    "KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky and TyranoScript games run natively." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky のゲームがネイティブで動きます。"
+            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript のゲームがネイティブで動きます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL 和 Silky 游戏均可原生运行。"
+            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky 和 TyranoScript 游戏均可原生运行。"
           }
         }
       }
@@ -12243,6 +12243,226 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "默认开启。其中内容全部导入后，从 Mikage 的文件夹中删除“%@”。"
+          }
+        }
+      }
+    },
+    "No TyranoScript game found (data/system/Config.tjs and a tyrano folder, app.asar or package.nw)" : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TyranoScript のゲームが見つかりません（data/system/Config.tjs と tyrano フォルダ、app.asar または package.nw）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到 TyranoScript 游戏（需要 data/system/Config.tjs 和 tyrano 文件夹、app.asar 或 package.nw）"
+          }
+        }
+      }
+    },
+    "No TyranoScript game was found in the folder." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダに TyranoScript のゲームが見つかりませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹中未找到 TyranoScript 游戏。"
+          }
+        }
+      }
+    },
+    "The game’s app.asar file is damaged or not supported." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームの app.asar ファイルが壊れているか、対応していません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏的 app.asar 文件已损坏或不受支持。"
+          }
+        }
+      }
+    },
+    "The game’s zip archive is damaged or not supported." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームの zip アーカイブが壊れているか、対応していません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏的 zip 压缩包已损坏或不受支持。"
+          }
+        }
+      }
+    },
+    "The game’s archive stores “%@” in a way Mikage can’t unpack." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのアーカイブ内の「%@」は、Mikage で展開できない形式で保存されています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏压缩包中的“%@”采用了 Mikage 无法解压的存储方式。"
+          }
+        }
+      }
+    },
+    "The game’s archive has an unsafe file path: %@" : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのアーカイブに安全でないファイルパスがあります：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏压缩包中有不安全的文件路径：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t open the TyranoScript game." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TyranoScript のゲームを開けませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开 TyranoScript 游戏。"
+          }
+        }
+      }
+    },
+    "Couldn’t open the TyranoScript game: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TyranoScript のゲームを開けませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开 TyranoScript 游戏：%@"
+          }
+        }
+      }
+    },
+    "Mikage’s TyranoScript bridge is missing from the app." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage の TyranoScript ブリッジが App に含まれていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 中缺少 Mikage 的 TyranoScript 桥接脚本。"
+          }
+        }
+      }
+    },
+    "The game’s page stopped and was reloaded." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのページが停止したため、再読み込みしました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏页面已停止并重新加载。"
+          }
+        }
+      }
+    },
+    "The game has no HTML page." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームに HTML ページがありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏中没有 HTML 页面。"
+          }
+        }
+      }
+    },
+    "The game’s page name can’t be opened." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのページ名を開けません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开游戏的页面名称。"
+          }
+        }
+      }
+    },
+    "TyranoScript games run with the game’s own engine in WebKit; no TyranoScript code ships with Mikage." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TyranoScript のゲームは、ゲーム自身のエンジンを WebKit 上で動かします。Mikage には TyranoScript のコードは含まれていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TyranoScript 游戏使用游戏自带的引擎在 WebKit 中运行；Mikage 不包含任何 TyranoScript 代码。"
           }
         }
       }

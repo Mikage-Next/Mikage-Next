@@ -167,7 +167,8 @@ final class AppModel: ObservableObject {
             .yuris: NativeYurisSession(),
             .cmvs: NativeCMVSSession(),
             .softpal: NativeSoftPALSession(),
-            .silky: NativeSilkySession()
+            .silky: NativeSilkySession(),
+            .tyrano: NativeTyranoSession()
         ])
         self.tokens = tokens ?? KeychainTokenStore()
 
