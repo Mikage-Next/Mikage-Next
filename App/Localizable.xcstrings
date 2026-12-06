@@ -13010,6 +13010,38 @@
           }
         }
       }
+    },
+    "Release to Cancel" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離すとキャンセル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "松开以取消"
+          }
+        }
+      }
+    },
+    "Drop Here to Cancel" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここにドロップでキャンセル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖到这里取消"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

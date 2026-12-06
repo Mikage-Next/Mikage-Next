@@ -69,6 +69,11 @@ struct DropPreview: Equatable {
     var folders = 0
     var archives = 0
     var others = 0
+    /// The drag is over the cancel area at the bottom of the window.
+    var overCancel = false
+
+    /// Height of the cancel area above the bottom safe area.
+    static let cancelHeight: CGFloat = 96
 }
 
 // MARK: - Receiving a drop
@@ -435,7 +440,18 @@ final class WindowDropHandler: NSObject, UIDropInteractionDelegate {
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: UIDropSession) -> UIDropProposal {
-        UIDropProposal(operation: accepting ? .copy : .forbidden)
+        guard accepting else { return UIDropProposal(operation: .forbidden) }
+        // The bottom of the window, safe area included, is the cancel area:
+        // letting go there drops nothing.
+        var overCancel = false
+        if let view = interaction.view {
+            let y = session.location(in: view).y
+            overCancel = y >= view.bounds.height - view.safeAreaInsets.bottom - DropPreview.cancelHeight
+        }
+        if let model, model.dropPreview?.overCancel != overCancel {
+            model.dropPreview?.overCancel = overCancel
+        }
+        return UIDropProposal(operation: overCancel ? .cancel : .copy)
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, sessionDidExit session: UIDropSession) {
@@ -485,15 +501,25 @@ struct DropTargetOverlay: View {
     let preview: DropPreview
 
     var body: some View {
+        VStack(spacing: 12) {
+            target
+            cancelArea
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 16)
+        .background(Color(uiColor: .systemBackground).opacity(0.72).ignoresSafeArea())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var target: some View {
         ZStack {
-            Color(uiColor: .systemBackground).opacity(0.72)
             RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(Color.accentColor.opacity(0.1))
+                .fill(Color.accentColor.opacity(preview.overCancel ? 0.04 : 0.1))
                 .overlay {
                     RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, dash: [10, 6]))
+                        .strokeBorder(Color.accentColor.opacity(preview.overCancel ? 0.35 : 1),
+                                      style: StrokeStyle(lineWidth: 2.5, dash: [10, 6]))
                 }
-                .padding(16)
             VStack(spacing: 14) {
                 Image(systemName: "plus")
                     .font(.system(size: 36, weight: .semibold))
@@ -514,9 +540,32 @@ struct DropTargetOverlay: View {
                 .padding(.top, 4)
             }
             .padding(32)
+            .opacity(preview.overCancel ? 0.4 : 1)
         }
-        .ignoresSafeArea()
-        .accessibilityElement(children: .combine)
+    }
+
+    /// Letting go here drops nothing. It sits at the bottom, matching the
+    /// area `WindowDropHandler` treats as cancel.
+    private var cancelArea: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "xmark")
+                .font(.headline)
+            (preview.overCancel ? Text("Release to Cancel") : Text("Drop Here to Cancel"))
+                .font(.headline)
+        }
+        .foregroundStyle(preview.overCancel ? Color.white : Color.red)
+        .frame(maxWidth: .infinity)
+        .frame(height: DropPreview.cancelHeight - 12)
+        .background(
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(preview.overCancel ? Color.red : Color.red.opacity(0.12))
+        )
+        .overlay {
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(Color.red.opacity(preview.overCancel ? 0 : 0.5), style: StrokeStyle(lineWidth: 1.5, dash: [8, 5]))
+        }
+        .scaleEffect(preview.overCancel ? 1.03 : 1)
+        .animation(.spring(response: 0.25, dampingFraction: 0.8), value: preview.overCancel)
     }
 
     private func chip(_ icon: String, _ label: Text) -> some View {
