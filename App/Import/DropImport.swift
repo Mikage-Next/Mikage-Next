@@ -134,10 +134,17 @@ extension AppModel {
             dropReview?.sorting = true
         }
         Task {
+            let began = Date()
             var loaded: [(url: URL, scoped: Bool)] = []
             for provider in providers {
                 if let item = await Self.loadFile(provider, inbox: inbox) { loaded.append(item) }
             }
+            // Items not opened in place were copied by iOS before this point.
+            AppDiagnostics.shared.event("library", "drop.loaded", [
+                "items": String(loaded.count),
+                "inPlace": String(loaded.filter { $0.scoped }.count),
+                "seconds": String(format: "%.1f", Date().timeIntervalSince(began)),
+            ])
             dropState.scoped += loaded.filter { $0.scoped }.map { $0.url }
             let all = (dropReview?.urls ?? []) + loaded.map { $0.url }
             let contents = await Task.detached(priority: .userInitiated) {
@@ -330,6 +337,7 @@ extension AppModel {
                 Task { @MainActor in progress.copied[id] = done }
             }
             dropState.copyRelay = relay
+            let began = Date()
             // Utility priority keeps the disk work from crowding out the UI.
             let result: Result<Void, Error> = await Task.detached(priority: .utility) {
                 do {
@@ -357,7 +365,17 @@ extension AppModel {
             importProgress.copied[id] = nil
             switch result {
             case .success:
-                AppDiagnostics.shared.event("library", "drop.copied", ["folder": copy.folderName, "engine": copy.engine.rawValue])
+                // Time and speed, to tell a clone (instant) from a real copy.
+                let seconds = Date().timeIntervalSince(began)
+                let mb = Double(copy.totalBytes) / 1_048_576
+                AppDiagnostics.shared.event("library", "drop.copied", [
+                    "folder": copy.folderName,
+                    "engine": copy.engine.rawValue,
+                    "from": copy.movable ? "iosCopy" : "original",
+                    "mb": String(format: "%.0f", mb),
+                    "seconds": String(format: "%.1f", seconds),
+                    "mbPerSecond": String(format: "%.0f", seconds > 0 ? mb / seconds : 0),
+                ])
                 await refreshLibrary(offerNewGames: false)
                 let key = GameScanner.normalized(copy.folderName)
                 if let game = games.first(where: { GameScanner.normalized($0.folderName) == key }) {
