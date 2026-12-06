@@ -120,9 +120,17 @@ extension AppModel {
         let fileType = types.first { UTType($0)?.conforms(to: .folder) == true }
             ?? types.first { UTType($0)?.conforms(to: .data) == true }
         guard let type = fileType else {
-            // Some file managers hand over only a file URL.
-            return await loadFileURL(provider)
+            // Some file managers hand over only a file URL, or a file under
+            // a type of their own.
+            if let url = await loadFileURL(provider) { return url }
+            guard let own = types.first else { return nil }
+            return await loadFile(provider, type: own, inbox: inbox)
         }
+        return await loadFile(provider, type: type, inbox: inbox)
+    }
+
+    /// Loads `provider`'s `type` representation as a file (see `loadFile`).
+    nonisolated private static func loadFile(_ provider: NSItemProvider, type: String, inbox: URL) async -> (url: URL, scoped: Bool)? {
         return await withCheckedContinuation { (continuation: CheckedContinuation<(url: URL, scoped: Bool)?, Never>) in
             provider.loadInPlaceFileRepresentation(forTypeIdentifier: type) { url, inPlace, _ in
                 guard let url else { return continuation.resume(returning: nil) }
@@ -403,8 +411,12 @@ final class WindowDropHandler: NSObject, UIDropInteractionDelegate {
         return model.player == nil && model.libraryReadable
     }
 
+    /// Anything is taken. Other apps often label their items with their own
+    /// types, which Mikage doesn't know and which so don't count as
+    /// `public.item` here; asking for that refused every drag from them.
+    /// What can't be read as a file ends up under Not Added.
     func dropInteraction(_ interaction: UIDropInteraction, canHandle session: UIDropSession) -> Bool {
-        session.hasItemsConforming(toTypeIdentifiers: [UTType.item.identifier])
+        !session.items.isEmpty
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, sessionDidEnter session: UIDropSession) {
