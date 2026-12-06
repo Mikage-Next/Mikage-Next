@@ -1,0 +1,445 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import VNCore
+
+// Drag and drop: game folders, folders holding several games, archives and
+// archive parts dropped anywhere in Mikage except in a game. What was dropped
+// is sorted on the Add Games sheet; Add copies the folders in and hands the
+// archives to the archive import.
+
+/// What the Add Games sheet shows.
+struct DropReview: Identifiable {
+    let id = UUID()
+    var contents: DropContents
+    /// Every dropped URL so far, so a later drop is sorted together with it
+    /// (a missing part joins its set).
+    var urls: [URL]
+    /// Games left out by the player, by `DroppedGame.id`.
+    var excluded: Set<String> = []
+    /// Engines chosen for folders where none or several were recognized.
+    var engineChoices: [String: EngineID] = [:]
+    /// Still sorting a new drop.
+    var sorting = false
+
+    var games: [DroppedGame] { contents.folders.flatMap(\.games) }
+    var chosenGames: [DroppedGame] { games.filter { !excluded.contains($0.id) } }
+
+    func engine(of game: DroppedGame) -> EngineID? {
+        engineChoices[game.id] ?? (game.engines.count == 1 ? game.engines[0] : nil)
+    }
+
+    /// Games that need an engine chosen before Add.
+    var undecided: [DroppedGame] { chosenGames.filter { engine(of: $0) == nil } }
+
+    var addCount: Int { chosenGames.count + contents.complete.count }
+}
+
+/// A game folder copied in from a drop, shown as a card while it copies.
+struct FolderCopy: Identifiable, Equatable {
+    let id = UUID()
+    var source: URL
+    var folderName: String
+    var engine: EngineID
+    var totalBytes: Int64
+    var doneBytes: Int64 = 0
+    var started = false
+
+    var fraction: Double {
+        totalBytes > 0 ? min(max(Double(doneBytes) / Double(totalBytes), 0), 1) : 0
+    }
+}
+
+/// What the drop import keeps that the views don't show.
+@MainActor
+final class DropImportState {
+    /// Dropped URLs whose security-scoped access is held until they are added.
+    var scoped: [URL] = []
+    /// Hidden folders in Documents holding copies of dropped files that iOS
+    /// only lent for the drop.
+    var inboxes: [URL] = []
+    var copyWorker: Task<Void, Never>?
+    var stopCopies = false
+    var copyRelay: ExtractionRelay?
+    /// Games copied from the current drop, reviewed when the copies end.
+    var copied: [UUID] = []
+}
+
+/// What a drag over the window holds, by kind, for the drop target.
+struct DropPreview: Equatable {
+    var folders = 0
+    var archives = 0
+    var others = 0
+}
+
+// MARK: - Receiving a drop
+
+extension AppModel {
+    /// Loads the dropped items as files, then sorts them onto the Add Games
+    /// sheet (or into the one already open).
+    func receiveDrop(_ providers: [NSItemProvider]) {
+        guard libraryReadable, player == nil, !providers.isEmpty else { return }
+        AppDiagnostics.shared.event("library", "drop.received", ["items": String(providers.count)])
+        let inbox = repository.gamesRoot.appendingPathComponent(".incoming-drop-\(UUID().uuidString)", isDirectory: true)
+        dropState.inboxes.append(inbox)
+        if dropReview == nil {
+            dropReview = DropReview(contents: DropContents(), urls: [], sorting: true)
+        } else {
+            dropReview?.sorting = true
+        }
+        Task {
+            var loaded: [(url: URL, scoped: Bool)] = []
+            for provider in providers {
+                if let item = await Self.loadFile(provider, inbox: inbox) { loaded.append(item) }
+            }
+            dropState.scoped += loaded.filter { $0.scoped }.map { $0.url }
+            let all = (dropReview?.urls ?? []) + loaded.map { $0.url }
+            let contents = await Task.detached(priority: .userInitiated) {
+                DropSorter.sort(all)
+            }.value
+            guard var review = dropReview else { return }
+            review.urls = all
+            review.contents = contents
+            review.sorting = false
+            dropReview = review
+            if contents.isEmpty {
+                dropReview = nil
+                cleanUpDrops()
+            }
+        }
+    }
+
+    /// The file behind a dropped item: the original when iOS lets Mikage
+    /// open it where it is (its access is held until `cleanUpDrops`),
+    /// otherwise a copy moved into `inbox`, since iOS deletes its own copy
+    /// once the load returns.
+    nonisolated private static func loadFile(_ provider: NSItemProvider, inbox: URL) async -> (url: URL, scoped: Bool)? {
+        let types = provider.registeredTypeIdentifiers
+        let type = types.first { UTType($0)?.conforms(to: .folder) == true }
+            ?? types.first { UTType($0)?.conforms(to: .data) == true }
+            ?? types.first
+        guard let type else { return nil }
+        return await withCheckedContinuation { (continuation: CheckedContinuation<(url: URL, scoped: Bool)?, Never>) in
+            provider.loadInPlaceFileRepresentation(forTypeIdentifier: type) { url, inPlace, _ in
+                guard let url else { return continuation.resume(returning: nil) }
+                if inPlace {
+                    let scoped = url.startAccessingSecurityScopedResource()
+                    return continuation.resume(returning: (url, scoped))
+                }
+                let fm = FileManager.default
+                do {
+                    let folder = inbox.appendingPathComponent(UUID().uuidString, isDirectory: true)
+                    try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+                    let target = folder.appendingPathComponent(provider.suggestedName.map { name in
+                        url.pathExtension.isEmpty || name.hasSuffix(".\(url.pathExtension)") ? name : "\(name).\(url.pathExtension)"
+                    } ?? url.lastPathComponent)
+                    do {
+                        try fm.moveItem(at: url, to: target)
+                    } catch {
+                        try fm.copyItem(at: url, to: target)
+                    }
+                    continuation.resume(returning: (target, false))
+                } catch {
+                    continuation.resume(returning: nil)
+                }
+            }
+        }
+    }
+
+    /// Files picked with Add Missing Part…: they join the drop and are
+    /// sorted with it.
+    func addDroppedFiles(_ urls: [URL]) {
+        guard var review = dropReview else { return }
+        for url in urls where url.startAccessingSecurityScopedResource() {
+            dropState.scoped.append(url)
+        }
+        review.sorting = true
+        dropReview = review
+        let all = review.urls + urls
+        Task {
+            let contents = await Task.detached(priority: .userInitiated) { DropSorter.sort(all) }.value
+            guard var current = dropReview, current.id == review.id else { return }
+            current.urls = all
+            current.contents = contents
+            current.sorting = false
+            dropReview = current
+        }
+    }
+
+    // MARK: Add Games sheet
+
+    /// Whether another import sheet is up, which the Add Games sheet waits for.
+    var isShowingImportSheet: Bool {
+        archiveCheck != nil || showExtractionSheet || matchRequest != nil || importReview != nil
+    }
+
+    func cancelDrop() {
+        AppDiagnostics.shared.event("library", "drop.cancelled")
+        dropReview = nil
+        cleanUpDrops()
+    }
+
+    func setDropGame(_ game: DroppedGame, included: Bool) {
+        if included { dropReview?.excluded.remove(game.id) } else { dropReview?.excluded.insert(game.id) }
+    }
+
+    func setDropEngine(_ engine: EngineID, for game: DroppedGame) {
+        dropReview?.engineChoices[game.id] = engine
+    }
+
+    /// The folder names the chosen games get, in the sheet's order: the
+    /// folder's own name, or the first free `name 2`, `name 3` … when it is
+    /// taken in the library or by an earlier game of the drop.
+    func dropFolderNames(_ review: DropReview) -> [String: String] {
+        var taken = Set(games.map { GameScanner.normalized($0.folderName) })
+        taken.formUnion(folderCopies.map { GameScanner.normalized($0.folderName) })
+        var names: [String: String] = [:]
+        for game in review.chosenGames {
+            let base = repository.uniqueFolderName(game.name.precomposedStringWithCanonicalMapping)
+            var name = base
+            var number = 2
+            while taken.contains(GameScanner.normalized(name)) {
+                name = "\(game.name) \(number)"
+                number += 1
+            }
+            taken.insert(GameScanner.normalized(name))
+            names[game.id] = name
+        }
+        return names
+    }
+
+    /// The Add button: the folders start copying and the complete archives
+    /// join the archive queue. Incomplete archives and other files are left.
+    func confirmDrop() {
+        guard let review = dropReview, review.undecided.isEmpty, !review.sorting else { return }
+        dropReview = nil
+        let names = dropFolderNames(review)
+        let copies = review.chosenGames.compactMap { game -> FolderCopy? in
+            guard let engine = review.engine(of: game), let name = names[game.id] else { return nil }
+            return FolderCopy(source: game.url, folderName: name, engine: engine, totalBytes: game.byteCount)
+        }
+        AppDiagnostics.shared.event("library", "drop.add", ["folders": String(copies.count), "archives": String(review.contents.complete.count)])
+        folderCopies += copies
+        if !copies.isEmpty, dropState.copyWorker == nil {
+            dropState.stopCopies = false
+            dropState.copyWorker = Task { await runFolderCopies() }
+        }
+        let archiveURLs = review.contents.complete.flatMap(\.parts)
+        if !archiveURLs.isEmpty {
+            // Clear-cut archives go straight in; the rest open the Import
+            // Archive sheet, one at a time.
+            beginArchiveImport(archiveURLs, fromFiles: false, autoDefaults: true)
+        }
+        if copies.isEmpty && archiveURLs.isEmpty { cleanUpDrops() }
+    }
+
+    // MARK: Copying folders
+
+    private func runFolderCopies() async {
+        let repository = self.repository
+        while let index = folderCopies.firstIndex(where: { !$0.started }) {
+            if dropState.stopCopies { break }
+            folderCopies[index].started = true
+            let copy = folderCopies[index]
+            let id = copy.id
+            let relay = ExtractionRelay { [weak self] done, _ in
+                Task { @MainActor in
+                    guard let self, let i = self.folderCopies.firstIndex(where: { $0.id == id }) else { return }
+                    self.folderCopies[i].doneBytes = done
+                }
+            }
+            dropState.copyRelay = relay
+            let result: Result<Void, Error> = await Task.detached(priority: .userInitiated) {
+                do {
+                    try repository.copyGameFolder(copy.source, folderName: copy.folderName, engine: copy.engine) { done in
+                        relay.report(done, "")
+                    }
+                    return .success(())
+                } catch {
+                    return .failure(error)
+                }
+            }.value
+            dropState.copyRelay = nil
+            folderCopies.removeAll { $0.id == id }
+            switch result {
+            case .success:
+                AppDiagnostics.shared.event("library", "drop.copied", ["folder": copy.folderName, "engine": copy.engine.rawValue])
+                await refreshLibrary(offerNewGames: false)
+                let key = GameScanner.normalized(copy.folderName)
+                if let game = games.first(where: { GameScanner.normalized($0.folderName) == key }) {
+                    dropState.copied.append(game.id)
+                }
+            case .failure(let error):
+                if (error as? CocoaError)?.code == .userCancelled { break }
+                AppDiagnostics.shared.event("library", "drop.copyFailed", ["folder": copy.folderName, "error": error.localizedDescription])
+                alert = String(localized: "Couldn’t add “\(copy.folderName)”: \(error.localizedDescription)")
+            }
+        }
+        folderCopies.removeAll()
+        dropState.copyWorker = nil
+        let copied = dropState.copied
+        dropState.copied = []
+        if archiveState.worker != nil {
+            // Reviewed together with the archives when they are done.
+            archiveState.reviewFirst += copied
+        } else {
+            presentImportedGames(copied)
+            cleanUpDrops()
+        }
+    }
+
+    /// Stop All on the Recently Added header: copies and extractions stop,
+    /// and what was not done yet is dropped.
+    func stopAllImports() {
+        AppDiagnostics.shared.event("library", "drop.stopAll")
+        dropState.stopCopies = true
+        dropState.copyRelay?.cancel()
+        folderCopies.removeAll { !$0.started }
+        if extraction != nil || !archiveState.queue.isEmpty { stopExtraction() }
+    }
+
+    /// Which Game Is This? for one game, Review New Games for several.
+    func presentImportedGames(_ ids: [UUID]) {
+        let ids = ids.filter { record($0) != nil }
+        guard !ids.isEmpty else { return }
+        if ids.count == 1, let game = record(ids[0]) {
+            requestMatch(forImported: repository.gamesRoot.appendingPathComponent(game.folderName), engine: game.engine)
+            return
+        }
+        newGamesToast = NewGamesToast(gameIDs: ids, names: ids.compactMap { record($0)?.title })
+        reviewNewGames()
+    }
+
+    /// Lets go of the dropped files once nothing uses them: the access held
+    /// to originals, and the copies iOS handed over.
+    func cleanUpDrops() {
+        guard dropReview == nil, dropState.copyWorker == nil, archiveState.worker == nil else { return }
+        for url in dropState.scoped { url.stopAccessingSecurityScopedResource() }
+        dropState.scoped = []
+        for inbox in dropState.inboxes { try? FileManager.default.removeItem(at: inbox) }
+        dropState.inboxes = []
+    }
+
+    // MARK: The drop target
+
+    /// Counts what a drag holds by kind, from the names and types iOS
+    /// shows before the drop.
+    nonisolated static func preview(of providers: [NSItemProvider]) -> DropPreview {
+        var preview = DropPreview()
+        for provider in providers {
+            let types = provider.registeredTypeIdentifiers.compactMap { UTType($0) }
+            let name = provider.suggestedName ?? ""
+            if types.contains(where: { $0.conforms(to: .folder) }) {
+                preview.folders += 1
+            } else if ArchiveFormat(fileName: name) != nil
+                        || types.contains(where: { $0.conforms(to: .archive) }) {
+                preview.archives += 1
+            } else {
+                preview.others += 1
+            }
+        }
+        return preview
+    }
+}
+
+// MARK: - Drop target
+
+/// Takes drops on a screen: the library, Settings, a sheet. Not attached to
+/// the game player, so a game never sees a drag.
+struct GameDropTarget: ViewModifier {
+    @EnvironmentObject private var model: AppModel
+    @State private var preview: DropPreview?
+
+    func body(content: Content) -> some View {
+        content
+            .onDrop(of: [.item], delegate: Delegate(model: model, preview: $preview))
+            .overlay {
+                if let preview {
+                    DropTargetOverlay(preview: preview)
+                        .transition(.opacity)
+                        .allowsHitTesting(false)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: preview)
+    }
+
+    private struct Delegate: DropDelegate {
+        let model: AppModel
+        @Binding var preview: DropPreview?
+
+        func validateDrop(info: DropInfo) -> Bool {
+            info.hasItemsConforming(to: [.item])
+        }
+
+        func dropEntered(info: DropInfo) {
+            preview = AppModel.preview(of: info.itemProviders(for: [.item]))
+        }
+
+        func dropUpdated(info: DropInfo) -> DropProposal? {
+            DropProposal(operation: .copy)
+        }
+
+        func dropExited(info: DropInfo) {
+            preview = nil
+        }
+
+        func performDrop(info: DropInfo) -> Bool {
+            preview = nil
+            let providers = info.itemProviders(for: [.item])
+            Task { @MainActor in model.receiveDrop(providers) }
+            return true
+        }
+    }
+}
+
+extension View {
+    /// Lets folders and archives be dropped on this screen.
+    func acceptsGameDrops() -> some View { modifier(GameDropTarget()) }
+}
+
+/// The whole-window target while a drag is over Mikage.
+struct DropTargetOverlay: View {
+    let preview: DropPreview
+
+    var body: some View {
+        ZStack {
+            Color(uiColor: .systemBackground).opacity(0.72)
+            RoundedRectangle(cornerRadius: 28, style: .continuous)
+                .fill(Color.accentColor.opacity(0.1))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 28, style: .continuous)
+                        .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, dash: [10, 6]))
+                }
+                .padding(16)
+            VStack(spacing: 14) {
+                Image(systemName: "plus")
+                    .font(.system(size: 36, weight: .semibold))
+                    .foregroundStyle(.tint)
+                    .frame(width: 80, height: 80)
+                    .background(Color.accentColor.opacity(0.2), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                Text("Drop to Add Games")
+                    .font(.title.bold())
+                Text("Game folders, ZIP, RAR and 7z archives, and archive parts")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                HStack(spacing: 8) {
+                    if preview.folders > 0 { chip("folder", Text("\(preview.folders) folders")) }
+                    if preview.archives > 0 { chip("doc.zipper", Text("\(preview.archives) archive files")) }
+                    if preview.others > 0 { chip("doc", Text("\(preview.others) other")) }
+                }
+                .padding(.top, 4)
+            }
+            .padding(32)
+        }
+        .ignoresSafeArea()
+        .accessibilityElement(children: .combine)
+    }
+
+    private func chip(_ icon: String, _ label: Text) -> some View {
+        Label { label } icon: { Image(systemName: icon) }
+            .font(.subheadline)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(.thinMaterial, in: Capsule())
+    }
+}

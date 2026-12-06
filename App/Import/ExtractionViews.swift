@@ -26,31 +26,6 @@ struct ArchiveGlyphTile: View {
 
 // MARK: - Library card
 
-/// The placeholder under Recently Added while an archive is extracting. It
-/// has the grid's columns so it sits like a game card.
-struct ExtractionCardGrid: View {
-    @EnvironmentObject private var model: AppModel
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    let extraction: ArchiveExtraction
-
-    private var columns: [GridItem] {
-        if model.settings.listLayout { return [GridItem(.flexible())] }
-        return [GridItem(.adaptive(minimum: sizeClass == .regular ? 180 : 150), spacing: 12)]
-    }
-
-    var body: some View {
-        LazyVGrid(columns: columns, spacing: 12) {
-            Button {
-                model.showExtractionSheet = true
-            } label: {
-                ExtractionCard(extraction: extraction)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(Text("Extracting \(extraction.archiveName), \(Int(extraction.fraction * 100))%"))
-        }
-    }
-}
-
 /// Dashed 16:9 tile with a band that fills as the archive is extracted, the
 /// archive's file name under it. The game's name isn't known yet.
 struct ExtractionCard: View {
@@ -243,10 +218,10 @@ struct ArchiveImportPresentations: ViewModifier {
                 get: { model.archiveCheck != nil },
                 set: { if !$0 { model.cancelArchiveCheck() } }
             )) {
-                ArchiveCheckView().environmentObject(model)
+                ArchiveCheckView().acceptsGameDrops().environmentObject(model)
             }
             .sheet(isPresented: $model.showExtractionSheet) {
-                ExtractionSheet().environmentObject(model)
+                ExtractionSheet().acceptsGameDrops().environmentObject(model)
             }
             .alert(
                 model.archivePasswordRequest?.wrong == true

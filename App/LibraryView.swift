@@ -11,6 +11,7 @@ struct RootView: View {
 
     var body: some View {
         tabs
+            .acceptsGameDrops()
             .overlay {
                 if let transition = model.launchTransition {
                     LaunchTransitionOverlay(transition: transition)
@@ -37,12 +38,20 @@ struct RootView: View {
                 }
             }
             .sheet(item: $model.matchRequest) { game in
-                MatchView(game: game).environmentObject(model)
+                MatchView(game: game).acceptsGameDrops().environmentObject(model)
             }
             .sheet(item: $model.importReview) { review in
-                ImportReviewView(review: review).environmentObject(model)
+                ImportReviewView(review: review).acceptsGameDrops().environmentObject(model)
             }
             .modifier(ArchiveImportPresentations())
+            // Waits for a sheet already up (Import Archive, a match, the
+            // progress sheet) to close, then opens.
+            .sheet(isPresented: Binding(
+                get: { model.dropReview != nil && !model.isShowingImportSheet },
+                set: { if !$0, model.dropReview != nil { model.cancelDrop() } }
+            )) {
+                DropReviewView().environmentObject(model)
+            }
             .sheet(isPresented: $showingWelcome) {
                 WelcomeGuideView().environmentObject(model)
             }
@@ -118,7 +127,7 @@ struct LibraryView: View {
 
     /// ZIP, RAR and 7z. RAR and 7z have no system type before iOS 26, so
     /// they are declared by identifier.
-    private static var archiveTypes: [UTType] {
+    static var archiveTypes: [UTType] {
         [.zip,
          UTType("com.rarlab.rar-archive") ?? UTType(importedAs: "com.rarlab.rar-archive"),
          UTType("org.7-zip.7-zip-archive") ?? UTType(importedAs: "org.7-zip.7-zip-archive")]
@@ -389,18 +398,29 @@ struct LibraryView: View {
         let playable = playableGames.filter { !recentIDs.contains($0.id) }
         let comingSoon = comingSoonGames
 
-        if !recent.isEmpty || model.extraction != nil {
+        let adding = (model.extraction == nil ? 0 : 1) + model.folderCopies.count + model.queuedArchiveNames.count
+        if !recent.isEmpty || adding > 0 {
             HStack(alignment: .firstTextBaseline) {
                 Text("Recently Added")
                     .font(.title2.bold())
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text("\(recent.count + (model.extraction == nil ? 0 : 1)) games")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                if adding > 1 {
+                    Text("Adding \(adding)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Button("Stop All", role: .destructive) { model.stopAllImports() }
+                        .font(.footnote.weight(.semibold))
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                } else {
+                    Text("\(recent.count + adding) games")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
-            if let extraction = model.extraction {
-                ExtractionCardGrid(extraction: extraction)
+            if adding > 0 {
+                ImportCardGrid()
             }
             if !recent.isEmpty {
                 GameGrid(games: recent)

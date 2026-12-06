@@ -73,6 +73,16 @@ final class AppModel: ObservableObject {
     @Published var showFolderPicker = false
     let archiveState = ArchiveImportState()
 
+    // MARK: Drag and drop
+
+    /// The Add Games sheet for what was dropped.
+    @Published var dropReview: DropReview?
+    /// Game folders being copied in from a drop, as library cards.
+    @Published var folderCopies: [FolderCopy] = []
+    /// Archives waiting behind the one being extracted, for the cards.
+    @Published var queuedArchiveNames: [String] = []
+    let dropState = DropImportState()
+
     // MARK: Bangumi and VNDB
 
     /// Accounts whose tokens are in the Keychain, by service.

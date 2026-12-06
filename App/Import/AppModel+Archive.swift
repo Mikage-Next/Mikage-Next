@@ -247,6 +247,7 @@ extension AppModel {
             return
         }
         archiveState.queue.append(contentsOf: jobs)
+        publishArchiveQueue()
         archiveState.reviewFirst += reviewAlso
         guard archiveState.worker == nil else { return }
         archiveState.worker = Task { await runArchiveQueue() }
@@ -272,6 +273,7 @@ extension AppModel {
         let state = archiveState
         while !state.queue.isEmpty {
             let job = state.queue.removeFirst()
+            publishArchiveQueue()
             state.current = job
             state.stopRequested = false
             await process(job)
@@ -280,7 +282,15 @@ extension AppModel {
         }
         state.finishedCount = 0
         state.worker = nil
+        publishArchiveQueue()
         finishArchiveImports()
+        cleanUpDrops()
+    }
+
+    /// The names of the archives waiting, for their cards in the library.
+    private func publishArchiveQueue() {
+        let names = archiveState.queue.map { $0.first.lastPathComponent }
+        if names != queuedArchiveNames { queuedArchiveNames = names }
     }
 
     // MARK: One archive
@@ -845,6 +855,7 @@ extension AppModel {
     func stopExtraction() {
         AppDiagnostics.shared.event("library", "archive.extract.stopped")
         archiveState.queue.removeAll()
+        publishArchiveQueue()
         archiveState.stopRequested = true
         archiveState.relay?.cancel()
     }
