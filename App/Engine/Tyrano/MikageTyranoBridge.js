@@ -183,59 +183,92 @@
         if (!open) {
             bits |= CAN_AUTO | CAN_SKIP;
             if (canShowMenu(k)) {
-                bits |= CAN_QSAVE | CAN_BACKLOG | CAN_SAVE | CAN_LOAD;
+                bits |= CAN_BACKLOG | CAN_LOAD;
+                // The engine refuses saves while text is still being drawn.
+                if (!busy(k)) bits |= CAN_QSAVE | CAN_SAVE;
                 if (hasStorage(k, "_tyrano_quick_save")) bits |= CAN_QLOAD;
             }
         }
         return bits;
     }
 
-    // Roles of the game's own key config / menu buttons, which open the
-    // game's own screens. V6 has a method per action; V4/V5 have _role.
-    var roles = { 1: ["auto", "auto"], 2: ["skip", "skip"], 3: ["qsave", "quicksave"], 4: ["qload", "quickload"],
-                  5: ["backlog", "backlog"], 6: ["save", "save"], 7: ["load", "load"] };
+    // V6 has a key_mouse method per action. V4/V5 route theirs through _role, which
+    // refuses silently once a game has run [stop_keyconfig] (common in games
+    // with their own UI), so there the bridge does what a [button role=...]
+    // does, which ignores the key config.
+    var methods = { 1: "auto", 2: "skip", 3: "qsave", 4: "qload", 5: "backlog", 6: "save", 7: "load" };
+    // Waiting for a click at [l] or [p]: starting auto or skip may go on.
+    function clickWait(k) {
+        try {
+            return k.layer.layer_event.css("display") !== "none" && !on(k.stat.is_strong_stop) &&
+                !on(k.stat.is_adding_text) && !on(k.stat.is_wait);
+        } catch (e) { return false; }
+    }
+    function busy(k) { return on(k.stat.is_adding_text) || on(k.stat.is_wait); }
+    function runRole(k, command) {
+        var menu = k.menu;
+        if (command === 1) {
+            if (on(k.stat.is_auto)) k.ftag.startTag("autostop", { next: "false" });
+            else if (clickWait(k)) k.ftag.startTag("autostart", {});
+            // Mid-text or at [s]: [p] picks the flag up without moving the script on.
+            else k.stat.is_auto = true;
+            return true;
+        }
+        if (command === 2) {
+            if (on(k.stat.is_skip)) k.stat.is_skip = false;
+            else if (clickWait(k)) k.ftag.startTag("skipstart", {});
+            else k.stat.is_skip = true;
+            return true;
+        }
+        if (!menu || menuOpen()) return false;
+        if ((command === 3 || command === 6) && busy(k)) return false;
+        k.stat.is_skip = false;
+        if (on(k.stat.is_auto)) k.ftag.startTag("autostop", { next: "false" });
+        switch (command) {
+        case 3: menu.setQuickSave(); return true;
+        case 4: return menu.loadQuickSave() !== false;
+        case 5: menu.displayLog(); return true;
+        case 6: menu.displaySave(); return true;
+        case 7: menu.displayLoad(); return true;
+        }
+        return false;
+    }
     function run(command) {
         var k = kag();
         if (!k) return false;
-        var role = roles[command];
-        if (!role) return false;
-        var km = keyMouse(k);
+        var name = methods[command];
+        if (!name) return false;
+        var km = keyMouse(k), ok = false;
         try {
-            if (km && typeof km[role[0]] === "function") return km[role[0]]() !== false;
-            if (km && typeof km._role === "function") { km._role(role[1]); return true; }
-            var menu = k.menu;
-            switch (command) {
-            case 1:
-                if (typeof k.setAuto === "function") { k.setAuto(!on(k.stat.is_auto)); return true; }
-                return false;
-            case 2:
-                if (typeof k.setSkip === "function") { k.setSkip(!on(k.stat.is_skip)); return true; }
-                return false;
-            case 3: if (menu && menu.setQuickSave) { menu.setQuickSave(); return true; } return false;
-            case 4: if (menu && menu.loadQuickSave) { menu.loadQuickSave(); return true; } return false;
-            case 5: if (menu && menu.displayLog) { menu.displayLog(); return true; } return false;
-            case 6: if (menu && menu.displaySave) { menu.displaySave(); return true; } return false;
-            case 7: if (menu && menu.displayLoad) { menu.displayLoad(); return true; } return false;
-            }
+            // kag.setSkip marks V6; V5's key_mouse methods exist too but go
+            // through the gated _role and return nothing.
+            if (typeof k.setSkip === "function" && km && typeof km[name] === "function") ok = km[name]() !== false;
+            else ok = runRole(k, command);
         } catch (e) {
             log("error", ["mikage.run " + command + ": " + (e && e.message)]);
         }
-        return false;
+        log("info", ["mikage.run " + name + " " + (ok ? "ok" : "refused") +
+            " keyconfig=" + k.stat.enable_keyconfig + " adding=" + on(k.stat.is_adding_text) +
+            " wait=" + on(k.stat.is_wait) + " strongStop=" + on(k.stat.is_strong_stop)]);
+        return ok;
     }
 
     // Held Ctrl: skip read and unread text alike until released.
     var holding = false;
-    function setControlSkip(on) {
+    function setControlSkip(held) {
         var k = kag();
         if (!k) return false;
         var km = keyMouse(k);
         try {
-            if (on) {
+            if (held) {
                 if (holding) return true;
                 holding = true;
                 if (km && typeof km.holdskip === "function") { km.holdskip(); return true; }
                 if (typeof k.setSkip === "function") { k.setSkip(true); return true; }
-                k.stat.is_skip = true;
+                // V4/V5: at a click wait the script has to be moved on as
+                // well, as Ctrl does there; otherwise [p] picks the flag up.
+                if (on(k.stat.is_skip)) return true;
+                if (clickWait(k)) k.ftag.startTag("skipstart", {}); else k.stat.is_skip = true;
                 return true;
             }
             if (!holding) return true;
@@ -250,29 +283,27 @@
         }
     }
 
-    function key(type, name, code) {
-        var event = new KeyboardEvent(type, { key: name, code: name, bubbles: true, cancelable: true });
-        // jQuery and the engine read keyCode/which, which a constructed event
-        // leaves at 0.
-        try {
-            Object.defineProperty(event, "keyCode", { get: function () { return code; } });
-            Object.defineProperty(event, "which", { get: function () { return code; } });
-        } catch (e) { /* read-only in this WebKit */ }
-        (document.activeElement || document.body || document).dispatchEvent(event);
-    }
-    // Back: close the game's menu when one is open, else what the game binds
-    // to Esc (usually its menu or hiding the message window).
+    // Back = the game's own right click (hide the message window by
+    // default). Not Esc: some games bind Esc to quitting.
     function back() {
         var k = kag();
         var km = keyMouse(k);
         try {
             if (menuOpen()) {
                 if (km && typeof km.close === "function") { km.close(); return true; }
-                if (window.jQuery) { jQuery(".menu_close").first().click(); return true; }
+                if (window.jQuery) { jQuery(".layer_menu .menu_close").first().click(); return true; }
             }
-        } catch (e) { /* fall back to Esc */ }
-        key("keydown", "Escape", 27);
-        key("keyup", "Escape", 27);
+            if (remodalOpen() && window.jQuery) { jQuery(".remodal-is-opened .remodal-cancel").first().click(); return true; }
+        } catch (e) { /* fall back to a right click */ }
+        var target = document.body || document.documentElement;
+        if (!target) return false;
+        var x = window.innerWidth / 2, y = window.innerHeight / 2;
+        ["mousedown", "mouseup"].forEach(function (type) {
+            target.dispatchEvent(new MouseEvent(type, {
+                bubbles: true, cancelable: true, view: window,
+                clientX: x, clientY: y, screenX: x, screenY: y, button: 2, buttons: type === "mousedown" ? 2 : 0
+            }));
+        });
         return true;
     }
 
