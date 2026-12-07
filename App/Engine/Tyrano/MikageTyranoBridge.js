@@ -100,6 +100,33 @@
     });
 
     // ---- Page look --------------------------------------------------------
+    // The page must lay out at the view's size. Without a viewport tag (PC
+    // releases often have none) WebKit lays out 980 CSS px wide and scales
+    // the result, so TyranoScript fits the game to the wrong window and it
+    // shows zoomed and off-center. The tag goes in before the page's own
+    // markup is parsed, and any viewport tag of the page is overridden.
+    var viewportContent = "width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover";
+    function addViewport() {
+        var root = document.head || document.documentElement;
+        if (!root) return false;
+        var meta = document.createElement("meta");
+        meta.name = "viewport";
+        meta.content = viewportContent;
+        meta.setAttribute("data-mikage", "1");
+        root.insertBefore(meta, root.firstChild);
+        return true;
+    }
+    function fixViewports() {
+        var changed = false;
+        Array.prototype.forEach.call(document.querySelectorAll("meta[name=viewport]"), function (meta) {
+            if (meta.content !== viewportContent) { meta.content = viewportContent; changed = true; }
+        });
+        if (!document.querySelector("meta[name=viewport]")) changed = addViewport() || changed;
+        // Let the engine fit the game again if the size changed under it.
+        if (changed) setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 0);
+    }
+    addViewport();
+
     function addStyle() {
         var root = document.head || document.documentElement;
         if (!root) return false;
@@ -108,15 +135,12 @@
             "-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;" +
             "-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-text-size-adjust:100%;}";
         root.appendChild(style);
-        if (document.head && !document.querySelector("meta[name=viewport]")) {
-            var meta = document.createElement("meta");
-            meta.name = "viewport";
-            meta.content = "width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover";
-            document.head.appendChild(meta);
-        }
         return true;
     }
-    if (!addStyle()) document.addEventListener("DOMContentLoaded", addStyle);
+    document.addEventListener("DOMContentLoaded", function () {
+        fixViewports();
+        addStyle();
+    });
 
     // ---- Engine controls ---------------------------------------------------
     // TyranoScript 5.0x starts with is_auto/is_skip as {} and tests them
