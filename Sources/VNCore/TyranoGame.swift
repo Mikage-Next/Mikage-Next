@@ -3,6 +3,15 @@ import Foundation
 #if canImport(Compression)
 import Compression
 #endif
+#if canImport(CryptoKit)
+import CryptoKit
+#endif
+
+/// Bytes read at an offset: a file, or an app.asar rebuilt by a patch.
+private protocol TyranoByteSource: AnyObject {
+    var size: UInt64 { get }
+    func read(at offset: UInt64, count: Int) throws -> Data
+}
 
 /// Where a TyranoScript game's web files are.
 public enum TyranoSource: Equatable, Sendable {
@@ -21,6 +30,10 @@ public enum TyranoGameError: LocalizedError, Equatable, Sendable {
     case badZip
     case unsupportedZipEntry(String)
     case unsafePath(String)
+    /// A translation patch in resources/app was made for another build of
+    /// the game's app.asar.
+    case patchMismatch
+    case badPatch
 
     public var errorDescription: String? {
         switch self {
@@ -34,6 +47,10 @@ public enum TyranoGameError: LocalizedError, Equatable, Sendable {
             return String(localized: "The game’s archive stores “\(name)” in a way Mikage can’t unpack.")
         case .unsafePath(let name):
             return String(localized: "The game’s archive has an unsafe file path: \(name)")
+        case .patchMismatch:
+            return String(localized: "The translation patch in resources/app doesn’t match this version of the game’s app.asar.")
+        case .badPatch:
+            return String(localized: "The translation patch in resources/app is damaged or not supported.")
         }
     }
 }
@@ -145,6 +162,13 @@ public enum TyranoGame {
         let partial = work.appendingPathComponent("web.partial", isDirectory: true)
         let markerURL = work.appendingPathComponent("source.json", isDirectory: false)
         var marker = try currentMarker(kind: kind, path: sourcePath, url: sourceURL)
+        let patch: AsarPatch?
+        if case .asar = source {
+            patch = try AsarPatch.find(in: gameDirectory)
+            marker.patch = patch?.targetSHA256
+        } else {
+            patch = nil
+        }
 
         if let data = try? Data(contentsOf: markerURL),
            let stored = try? JSONDecoder().decode(SourceMarker.self, from: data),
@@ -160,7 +184,10 @@ public enum TyranoGame {
         do {
             switch source {
             case .asar:
-                try extractAsar(from: sourceURL, to: partial, tracker: tracker)
+                let file = try RandomAccessFile(url: sourceURL)
+                var asar: TyranoByteSource = file
+                if let patch { asar = try patch.apply(to: file) }
+                try extractAsar(from: asar, unpackedBeside: sourceURL, to: partial, tracker: tracker)
             case .zip:
                 marker.prefix = try extractZip(from: sourceURL, to: partial, tracker: tracker)
             case .folder:
@@ -189,9 +216,13 @@ public enum TyranoGame {
         var modified: Int64
         /// The zip's single top folder ("" or "name/"), when it has one.
         var prefix: String?
+        /// The SHA-256 a translation patch in resources/app builds, when one
+        /// was applied, so adding or changing the patch unpacks again.
+        var patch: String?
 
         func sameSource(as other: SourceMarker) -> Bool {
             kind == other.kind && path == other.path && size == other.size && modified == other.modified
+                && patch == other.patch
         }
     }
 
@@ -199,7 +230,7 @@ public enum TyranoGame {
         let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
         let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
         let modified = ((attributes[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0) * 1000
-        return SourceMarker(kind: kind, path: path, size: size, modified: Int64(modified.rounded()), prefix: nil)
+        return SourceMarker(kind: kind, path: path, size: size, modified: Int64(modified.rounded()), prefix: nil, patch: nil)
     }
 
     private final class ProgressTracker {
@@ -339,7 +370,7 @@ public enum TyranoGame {
         #endif
     }
 
-    private final class RandomAccessFile {
+    private final class RandomAccessFile: TyranoByteSource {
         let handle: FileHandle
         let size: UInt64
 
@@ -371,7 +402,7 @@ public enum TyranoGame {
 
     /// Copies `length` bytes from `source` at `offset` in chunks.
     private static func copy(
-        from source: RandomAccessFile, offset: UInt64, length: UInt64,
+        from source: TyranoByteSource, offset: UInt64, length: UInt64,
         to output: FileHandle, tracker: ProgressTracker, corrupt: TyranoGameError
     ) throws {
         var position = offset
@@ -418,7 +449,7 @@ public enum TyranoGame {
 
     /// Reads the JSON header: four UInt32 (4, pickle size, payload size, JSON
     /// length), the JSON, then the file data at 8 + pickle size.
-    private static func readAsarHeader(_ file: RandomAccessFile) throws -> AsarArchive {
+    private static func readAsarHeader(_ file: TyranoByteSource) throws -> AsarArchive {
         let prefix = [UInt8](try file.read(at: 0, count: 16))
         guard prefix.count == 16, le32(prefix, 0) == 4 else { throw TyranoGameError.badAsar }
         let pickleSize = UInt64(le32(prefix, 4))
@@ -461,10 +492,11 @@ public enum TyranoGame {
         return total
     }
 
-    private static func extractAsar(from asarURL: URL, to destination: URL, tracker: ProgressTracker) throws {
+    private static func extractAsar(
+        from file: TyranoByteSource, unpackedBeside asarURL: URL, to destination: URL, tracker: ProgressTracker
+    ) throws {
         let fm = FileManager.default
-        guard fileSize(asarURL) >= 16 else { throw TyranoGameError.badAsar }
-        let file = try RandomAccessFile(url: asarURL)
+        guard file.size >= 16 else { throw TyranoGameError.badAsar }
         let archive = try readAsarHeader(file)
         tracker.total = asarTotalSize(archive.files)
         let unpackedRoot = URL(fileURLWithPath: asarURL.path + ".unpacked", isDirectory: true)
@@ -782,4 +814,201 @@ public enum TyranoGame {
         throw TyranoGameError.unsupportedZipEntry("deflate")
         #endif
     }
+
+    // MARK: - app.asar translation patches
+
+    /// A binary patch for app.asar shipped as an Electron app folder
+    /// (resources/app: main.js, X.json, X.bin.gz) that rebuilds a translated
+    /// app.asar on a PC's first launch. Mikage can't run main.js, so it reads
+    /// the patch itself and unpacks the rebuilt archive without writing it.
+    ///
+    /// X.json: `size` and `sha256` of the result, `sources` (size and
+    /// sha256 of each app.asar build it applies to) and `parts`, in order:
+    /// `[offset, length]` copies from the gunzipped X.bin.gz;
+    /// `[offset for source 0, offset for source 1, ..., length]` copies from
+    /// app.asar at the offset for the matching source.
+    private struct AsarPatch {
+        var targetSize: UInt64
+        var targetSHA256: String
+        var sources: [(size: UInt64, sha256: String)]
+        var parts: [[UInt64]]
+        var literalURL: URL
+
+        static func find(in gameDirectory: URL) throws -> AsarPatch? {
+            guard let folder = TyranoGame.resolve(["resources", "app"], in: gameDirectory),
+                  TyranoGame.isDirectory(folder.url) else { return nil }
+            let names = (try? FileManager.default.contentsOfDirectory(atPath: folder.url.path)) ?? []
+            for name in names.sorted() where name.lowercased().hasSuffix(".json") {
+                let stem = String(name.dropLast(5))
+                guard let literal = names.first(where: { $0.caseInsensitiveCompare(stem + ".bin.gz") == .orderedSame }),
+                      let data = try? Data(contentsOf: folder.url.appendingPathComponent(name)),
+                      let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                      object["parts"] != nil, object["sources"] != nil else { continue }
+                guard let size = TyranoGame.number(object["size"]), let sha = object["sha256"] as? String,
+                      let rawSources = object["sources"] as? [[String: Any]], !rawSources.isEmpty,
+                      let rawParts = object["parts"] as? [[Any]] else { throw TyranoGameError.badPatch }
+                var sources: [(size: UInt64, sha256: String)] = []
+                for item in rawSources {
+                    guard let itemSize = TyranoGame.number(item["size"]), let itemSHA = item["sha256"] as? String else {
+                        throw TyranoGameError.badPatch
+                    }
+                    sources.append((itemSize, itemSHA.lowercased()))
+                }
+                var parts: [[UInt64]] = []
+                for raw in rawParts {
+                    let values = raw.compactMap { TyranoGame.number($0) }
+                    guard values.count == raw.count, values.count == 2 || values.count == sources.count + 1 else {
+                        throw TyranoGameError.badPatch
+                    }
+                    parts.append(values)
+                }
+                return AsarPatch(
+                    targetSize: size, targetSHA256: sha.lowercased(), sources: sources, parts: parts,
+                    literalURL: folder.url.appendingPathComponent(literal)
+                )
+            }
+            return nil
+        }
+
+        /// The patched app.asar read through `file`, checked against the
+        /// patch's SHA-256. `file` itself when it is already the patched
+        /// build (the patch was installed on a PC before copying).
+        func apply(to file: RandomAccessFile) throws -> TyranoByteSource {
+            let hash = try TyranoGame.sha256(of: file)
+            if file.size == targetSize, hash == targetSHA256 { return file }
+            guard let basis = sources.firstIndex(where: { $0.size == file.size && $0.sha256 == hash }) else {
+                throw TyranoGameError.patchMismatch
+            }
+            let literal = try TyranoGame.gunzip(Data(contentsOf: literalURL))
+            var segments: [PatchedAsar.Segment] = []
+            var total: UInt64 = 0
+            for part in parts {
+                let length = part[part.count - 1]
+                let fromLiteral = part.count == 2
+                let start = fromLiteral ? part[0] : part[basis]
+                let available = fromLiteral ? UInt64(literal.count) : file.size
+                guard length > 0, start <= available, length <= available - start else { throw TyranoGameError.badPatch }
+                segments.append(.init(start: total, length: length, fromLiteral: fromLiteral, sourceOffset: start))
+                total += length
+            }
+            guard total == targetSize else { throw TyranoGameError.badPatch }
+            let patched = PatchedAsar(file: file, literal: literal, segments: segments, size: total)
+            guard try TyranoGame.sha256(of: patched) == targetSHA256 else { throw TyranoGameError.badPatch }
+            return patched
+        }
+    }
+
+    /// The patched app.asar as a byte source over the original and the
+    /// patch's literal bytes.
+    private final class PatchedAsar: TyranoByteSource {
+        struct Segment {
+            var start: UInt64
+            var length: UInt64
+            var fromLiteral: Bool
+            var sourceOffset: UInt64
+        }
+
+        let file: RandomAccessFile
+        let literal: Data
+        let segments: [Segment]
+        let size: UInt64
+
+        init(file: RandomAccessFile, literal: Data, segments: [Segment], size: UInt64) {
+            self.file = file
+            self.literal = literal
+            self.segments = segments
+            self.size = size
+        }
+
+        func read(at offset: UInt64, count: Int) throws -> Data {
+            guard count > 0, offset < size else { return Data() }
+            var result = Data()
+            result.reserveCapacity(count)
+            var position = offset
+            let end = min(size, offset + UInt64(count))
+            // Segments are in order; find the first one holding `offset`.
+            var low = 0
+            var high = segments.count - 1
+            while low < high {
+                let middle = (low + high + 1) / 2
+                if segments[middle].start <= position { low = middle } else { high = middle - 1 }
+            }
+            var index = low
+            while position < end, index < segments.count {
+                let segment = segments[index]
+                let inside = position - segment.start
+                let take = min(segment.length - inside, end - position)
+                let from = segment.sourceOffset + inside
+                if segment.fromLiteral {
+                    let lower = literal.startIndex + Int(from)
+                    result.append(literal[lower..<(lower + Int(take))])
+                } else {
+                    let chunk = try file.read(at: from, count: Int(take))
+                    guard chunk.count == Int(take) else { throw TyranoGameError.badAsar }
+                    result.append(chunk)
+                }
+                position += take
+                index += 1
+            }
+            return result
+        }
+    }
+
+    private static func sha256(of source: TyranoByteSource) throws -> String {
+        #if canImport(CryptoKit)
+        var hasher = SHA256()
+        var position: UInt64 = 0
+        let step = 4 << 20
+        while position < source.size {
+            let count = Int(min(UInt64(step), source.size - position))
+            try pooled {
+                let chunk = try source.read(at: position, count: count)
+                guard chunk.count == count else { throw TyranoGameError.badAsar }
+                hasher.update(data: chunk)
+            }
+            position += UInt64(count)
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+        #else
+        throw TyranoGameError.badPatch
+        #endif
+    }
+
+    /// Unpacks a gzip member (RFC 1952) whose data is raw DEFLATE.
+    private static func gunzip(_ data: Data) throws -> Data {
+        #if canImport(Compression)
+        let bytes = [UInt8](data)
+        guard bytes.count >= 18, bytes[0] == 0x1f, bytes[1] == 0x8b, bytes[2] == 8 else { throw TyranoGameError.badPatch }
+        let flags = bytes[3]
+        var index = 10
+        if flags & 4 != 0 {
+            guard index + 2 <= bytes.count else { throw TyranoGameError.badPatch }
+            index += 2 + Int(le16(bytes, index))
+        }
+        for flag in [UInt8(8), UInt8(16)] where flags & flag != 0 {
+            while index < bytes.count, bytes[index] != 0 { index += 1 }
+            index += 1
+        }
+        if flags & 2 != 0 { index += 2 }
+        guard index < bytes.count - 8 else { throw TyranoGameError.badPatch }
+        let expected = Int(le32(bytes, bytes.count - 4))
+        guard expected > 0, expected <= 512 << 20 else { throw TyranoGameError.badPatch }
+        var output = Data(count: expected + 1)
+        let produced = output.withUnsafeMutableBytes { (target: UnsafeMutableRawBufferPointer) -> Int in
+            bytes.withUnsafeBufferPointer { source in
+                compression_decode_buffer(
+                    target.bindMemory(to: UInt8.self).baseAddress!, expected + 1,
+                    source.baseAddress! + index, bytes.count - 8 - index,
+                    nil, COMPRESSION_ZLIB
+                )
+            }
+        }
+        guard produced == expected else { throw TyranoGameError.badPatch }
+        output.count = produced
+        return output
+        #else
+        throw TyranoGameError.badPatch
+        #endif
+    }
+
 }

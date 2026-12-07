@@ -3,6 +3,9 @@ import XCTest
 #if canImport(Compression)
 import Compression
 #endif
+#if canImport(CryptoKit)
+import CryptoKit
+#endif
 @testable import VNCore
 
 final class TyranoGameTests: XCTestCase {
@@ -301,4 +304,106 @@ final class TyranoGameTests: XCTestCase {
         }
         XCTAssertFalse(FileManager.default.fileExists(atPath: sandbox.appendingPathComponent("escaped").path))
     }
+
+    // MARK: - app.asar translation patch
+
+    #if canImport(Compression) && canImport(CryptoKit)
+    private func sha256(_ data: Data) -> String {
+        SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private func gzip(_ data: Data) -> Data {
+        let capacity = data.count + 1024
+        var buffer = [UInt8](repeating: 0, count: capacity)
+        let count = data.withUnsafeBytes { source in
+            compression_encode_buffer(&buffer, capacity, source.bindMemory(to: UInt8.self).baseAddress!,
+                                      data.count, nil, COMPRESSION_ZLIB)
+        }
+        var out = Data([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff])
+        out.append(contentsOf: buffer[0..<count])
+        out.append(le32(crc32(data)))
+        out.append(le32(UInt32(data.count)))
+        return out
+    }
+
+    /// A game with a Japanese app.asar and a patch folder (resources/app)
+    /// that rebuilds a translated one: the start comes from app.asar, the
+    /// rest from the patch's literal bytes.
+    private func makePatchedGame(_ name: String) throws -> (folder: URL, original: Data, translated: Data) {
+        let config = Data(configText.utf8)
+        let original = try makeAsar([
+            (path: "data/system/Config.tjs", data: config, unpacked: false),
+            (path: "tyrano/libs.js", data: Data("var libs = 1;".utf8), unpacked: false),
+            (path: "index.html", data: Data("<html>jp</html>".utf8), unpacked: false),
+            (path: "data/scenario/first.ks", data: Data("こんにちは".utf8), unpacked: false)
+        ]).archive
+        let translated = try makeAsar([
+            (path: "data/system/Config.tjs", data: config, unpacked: false),
+            (path: "tyrano/libs.js", data: Data("var libs = 1;".utf8), unpacked: false),
+            (path: "index.html", data: Data("<html>zh</html>".utf8), unpacked: false),
+            (path: "data/scenario/first.ks", data: Data("你好，世界".utf8), unpacked: false)
+        ]).archive
+        var common = 0
+        while common < min(original.count, translated.count),
+              original[original.startIndex + common] == translated[translated.startIndex + common] { common += 1 }
+        XCTAssertGreaterThan(common, 16)
+        let literal = translated.subdata(in: (translated.startIndex + common)..<translated.endIndex)
+        let other = original + Data([0])
+        let manifest: [String: Any] = [
+            "size": translated.count,
+            "sha256": sha256(translated),
+            "sources": [["size": original.count, "sha256": sha256(original)],
+                        ["size": other.count, "sha256": sha256(other)]],
+            "parts": [[0, 0, common], [0, literal.count]]
+        ]
+        let folder = try directory(name)
+        let resources = try directory(name + "/resources")
+        try original.write(to: resources.appendingPathComponent("app.asar"))
+        try write("// patch installer", to: "resources/app/main.js", in: folder)
+        try JSONSerialization.data(withJSONObject: manifest)
+            .write(to: resources.appendingPathComponent("app/game-patch.json"))
+        try gzip(literal).write(to: resources.appendingPathComponent("app/game-patch.bin.gz"))
+        return (folder, original, translated)
+    }
+
+    func testAsarPatchFolderIsAppliedWhileUnpacking() throws {
+        let game = try makePatchedGame("Patched")
+        XCTAssertEqual(try TyranoGame.locate(in: game.folder), .asar(relativePath: "resources/app.asar"))
+        let root = try TyranoGame.prepare(gameDirectory: game.folder)
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("data/scenario/first.ks"), encoding: .utf8), "你好，世界")
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("index.html"), encoding: .utf8), "<html>zh</html>")
+        // The original app.asar is left as it was.
+        XCTAssertEqual(try Data(contentsOf: game.folder.appendingPathComponent("resources/app.asar")), game.original)
+    }
+
+    func testAsarPatchAddedLaterUnpacksAgain() throws {
+        let game = try makePatchedGame("Later")
+        let patchFolder = game.folder.appendingPathComponent("resources/app")
+        let aside = game.folder.appendingPathComponent("patch-aside")
+        try FileManager.default.moveItem(at: patchFolder, to: aside)
+        var root = try TyranoGame.prepare(gameDirectory: game.folder)
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("data/scenario/first.ks"), encoding: .utf8), "こんにちは")
+        try FileManager.default.moveItem(at: aside, to: patchFolder)
+        root = try TyranoGame.prepare(gameDirectory: game.folder)
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("data/scenario/first.ks"), encoding: .utf8), "你好，世界")
+    }
+
+    func testAsarAlreadyPatchedOnAPCIsUsedAsIs() throws {
+        let game = try makePatchedGame("Installed")
+        try game.translated.write(to: game.folder.appendingPathComponent("resources/app.asar"))
+        let root = try TyranoGame.prepare(gameDirectory: game.folder)
+        XCTAssertEqual(try String(contentsOf: root.appendingPathComponent("data/scenario/first.ks"), encoding: .utf8), "你好，世界")
+    }
+
+    func testAsarPatchForAnotherBuildIsRefused() throws {
+        let game = try makePatchedGame("Mismatch")
+        var changed = game.original
+        changed.append(contentsOf: [1, 2, 3])
+        try changed.write(to: game.folder.appendingPathComponent("resources/app.asar"))
+        XCTAssertThrowsError(try TyranoGame.prepare(gameDirectory: game.folder)) { error in
+            XCTAssertEqual(error as? TyranoGameError, .patchMismatch)
+        }
+    }
+    #endif
+
 }
