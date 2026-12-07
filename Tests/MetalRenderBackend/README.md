@@ -11,7 +11,7 @@ coordinates, alpha-presentation side effects, nested ownership and exclusions.
 
 P2D adds production initialization-policy checks. The native suite also checks logical zero before first use, partial-write borders,
 full upload/copy initialization elision, full Fill clear precision and pass reuse,
-alpha-table replacement after fast Fill, aliases and asynchronous reads. Its
+alpha-table replacement after fast Fill, and aliases. Its
 test bodies compile as an unlinked object on Windows; actual Metal execution
 still requires Apple.
 

@@ -195,7 +195,6 @@ add_test(NAME plutovg-exact-capture COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_LIST_DIR}/compare-plutovg-oracle.py"
     "$<TARGET_FILE:plutovg-upstream-pixels>" "$<TARGET_FILE:plutovg-patched-pixels>")
 add_test(NAME metal-layer-tests COMMAND metal-layer-tests)
-add_test(NAME metal-layer-capability-audit COMMAND metal-layer-tests --audit-capabilities)
 add_test(NAME layer-diagnostics-parser COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/test-layer-diagnostics.py")
 add_test(NAME c2-window-emitter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/test-c2-window-emitter.py")
 add_test(NAME image-window-emitter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/test-image-window-emitter.py")

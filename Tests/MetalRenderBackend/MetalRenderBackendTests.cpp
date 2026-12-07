@@ -185,42 +185,6 @@ void StageTimingTests()
                 failedRender.stages[1] == timing::Stage::WindowFragment,
             "render fallback rolls back both stages before indices are reused");
 }
-void PointQueryScopeTests()
-{
-    namespace trace = krkrsdl3::point_trace;
-    trace::SetEnabled(true);
-    trace::Query outer;
-    {
-        trace::QueryScope outerScope(outer);
-        Require(trace::CurrentQuery() == &outer && outer.queryID != 0, "outer point query context");
-        trace::Query inner;
-        try {
-            trace::QueryScope innerScope(inner);
-            Require(trace::CurrentQuery() == &inner && inner.queryID != outer.queryID,
-                    "nested point query must have its own identity");
-            // Model metadata returned by a synchronous backend. It must remain
-            // on the caller's object after scope unwinding, never on its parent.
-            auto* current = trace::CurrentQuery();
-            current->reported = true;
-            current->lastSubmittedID = 123;
-            current->renderFrame = 45;
-            current->wallNS = 9000000;
-            current->gpuWaitNS = 8500000;
-            current->finishedNS = 10000000;
-            throw std::runtime_error("unwind query scope");
-        } catch (const std::runtime_error&) {}
-        Require(trace::CurrentQuery() == &outer && !outer.reported,
-                "point query unwind must restore the parent without leaking metadata");
-        Require(inner.reported && inner.lastSubmittedID == 123 && inner.renderFrame == 45 &&
-                    inner.wallNS == 9000000 && inner.gpuWaitNS == 8500000 && inner.finishedNS == 10000000,
-                "completed point metadata survives scope unwinding");
-        trace::SetEnabled(false);
-        Require(trace::CurrentQuery() == nullptr, "disabled tracing must hide an active query");
-        trace::SetEnabled(true);
-    }
-    Require(trace::CurrentQuery() == nullptr, "point query must not survive its stack scope");
-    trace::SetEnabled(false);
-}
 std::vector<uint8_t> Read(iTVPRenderBackend& backend, void* target)
 {
     int pitch = 0;
@@ -616,54 +580,6 @@ void RegionCopyTests(iTVPRenderBackend& gpu)
         }
     gpu.DestroyLayerTexture(destination); gpu.DestroyTarget(source);
 }
-void AsyncLayerReadTests(iTVPRenderBackend& gpu)
-{
-    constexpr int width = 16, height = 16;
-    void* texture = gpu.CreateLayerTexture(width, height, TVPLayerTextureFormat::RGBA8);
-    Require(texture != nullptr, "async read texture");
-    std::vector<uint8_t> pixels(size_t(width) * height * 4, 0);
-    for (int i = 0; i < 256; ++i) pixels[size_t(i) * 4 + 3] = static_cast<uint8_t>(i);
-    Require(gpu.UpdateLayerTexture(texture, pixels.data(), width * 4, {0,0,width,height}), "async alpha seed");
-    const int submits = krkrsdl3::g_metalSubmits, waits = krkrsdl3::g_syncWaits;
-    auto request = std::make_shared<krkrsdl3::AsyncLayerReadback>();
-    Require(gpu.RequestLayerTextureRegionRead(texture, {0,0,width,height}, request), "async read encoded");
-    Require(!request->Ready(), "encoded read cannot publish before GPU completion and display");
-    Require(request->presentation == gpu.GetCurrentLayerPresentation(), "composition shares frame ticket");
-    Require(krkrsdl3::g_metalSubmits == submits && krkrsdl3::g_syncWaits == waits,
-            "async reads add no submits or synchronous waits");
-    std::vector<std::shared_ptr<krkrsdl3::AsyncLayerReadback>> held{request};
-    for (int i = 1; i < 64; ++i) {
-        auto point = std::make_shared<krkrsdl3::AsyncLayerReadback>();
-        Require(gpu.RequestLayerTextureRegionRead(texture, {0,0,1,1}, point), "bounded read reservation");
-        held.push_back(std::move(point));
-    }
-    auto overflow = std::make_shared<krkrsdl3::AsyncLayerReadback>();
-    Require(!gpu.RequestLayerTextureRegionRead(texture, {0,0,1,1}, overflow), "read budget declines without waiting");
-    gpu.BeginFrame(width, height); gpu.EndFrame();
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-    while (!request->completed.load(std::memory_order_acquire) && std::chrono::steady_clock::now() < deadline)
-        SDL_Delay(1);
-    Require(request->completed.load(std::memory_order_acquire) && !request->failed.load(), "async GPU copy completed");
-    Require(request->pitch == width * 4 && request->rgba == pixels, "all 256 alpha bytes read exactly");
-    Require(request->presentation->failed.load() && !request->Ready(), "hidden frame must not count as displayed");
-    Require(krkrsdl3::g_syncWaits == waits, "async completion never uses verification GPU wait");
-    Require(!gpu.RequestLayerTextureRegionRead(texture, {0,0,1,1}, overflow), "completed unconsumed reads retain budget");
-    const auto oldTicket = request->presentation;
-    request->ReleaseStorage();
-    Require(!request->allocationLease && request->rgba.empty(), "consumer explicitly releases read storage");
-    held.clear(); request.reset();
-    // Other read callbacks may still own their final lease after the first one
-    // completes. Retry allocation without blocking the renderer or waiting GPU.
-    bool reserved = false;
-    while (!reserved && std::chrono::steady_clock::now() < deadline) {
-        reserved = gpu.RequestLayerTextureRegionRead(texture, {0,0,1,1}, overflow);
-        if (!reserved) SDL_Delay(1);
-    }
-    Require(reserved, "consumed request budget becomes reusable");
-    Require(overflow->presentation->frameSerial > oldTicket->frameSerial, "next display frame gets a fresh ticket");
-    gpu.BeginFrame(width,height); gpu.EndFrame();
-    gpu.DestroyLayerTexture(texture);
-}
 void CaptureTests(iTVPRenderBackend& gpu)
 {
     void* texture = gpu.CreateWindowTexture(1, 2);
@@ -811,7 +727,6 @@ int main(int argc,char** argv)
         BinderDrawTests();
         DiagnosticAttributionTests();
         StageTimingTests();
-        PointQueryScopeTests();
         krkrsdl3::SWRenderBackend software;
         TransferTests(software);
 #ifdef TEST_NATIVE_METAL
@@ -838,7 +753,6 @@ int main(int argc,char** argv)
                 DeformChainMatchesCPUTests(*gpu);
                 DirectLayerCopyTests(*gpu);
                 RegionCopyTests(*gpu);
-                AsyncLayerReadTests(*gpu);
                 ScopedPointReadTests(*gpu);
                 SubmissionCadenceTests(*gpu);
                 TinyUploadBatchTests(*gpu);

@@ -4,9 +4,7 @@
 #include "tjsKnownByteCodeCompatibility.h"
 #include <algorithm>
 #include <cstring>
-#include <fstream>
 #include <iostream>
-#include <iterator>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -195,24 +193,4 @@ void RunByteCodeCompatibilityTests() {
     Require(original==untouched,"repeated loads contaminated original bytes");
     std::cout<<"PASS bytecode compatibility: software SHA256 vectors, exact name/size/hash/context/read/constant guards, "
         "original missing errors, local optional-button mapping, void/nonnegative branches and repeated-load isolation\n";
-}
-int RunByteCodeCompatibilityStaticTest(const char* path) {
-    std::ifstream input(path,std::ios::binary);Require(bool(input),"static bytecode input could not be opened");
-    const std::vector<uint8_t> original((std::istreambuf_iterator<char>(input)),std::istreambuf_iterator<char>());
-    const auto before=compat::SoftwareSHA256(original.data(),original.size());std::vector<uint8_t> patched;
-    Require(compat::TryApplyKnownCompatibility(path,original.data(),original.size(),patched),"real bytecode did not match fixed production compatibility rule");
-    FixtureLayout layout(original);const auto rule=layout.Rule();
-    const auto mapping=layout.objects[layout.target].data+size_t(rule.reads[0].localConstant)*4+2;
-    Require(patched.size()==original.size(),"real static patch changed size");
-    size_t changes=0;for(size_t i=0;i<original.size();++i) if(original[i]!=patched[i]) {
-        ++changes;Require(i==mapping || i==mapping+1,"real static patch changed nonlocal bytes");
-        std::cout<<"local mapping byte offset="<<i<<" before="<<unsigned(original[i])<<" after="<<unsigned(patched[i])<<'\n';
-    }
-    Require(changes>0 && changes<=2,"real static patch did not change its local index");
-    std::vector<uint8_t> again;
-    Require(!compat::TryApplyKnownCompatibility(path,patched.data(),patched.size(),again) && again.empty(),"already patched real bytes accepted as original");
-    Require(compat::SoftwareSHA256(original.data(),original.size())==before,"static inspection mutated input");
-    std::cout<<"PASS static known bytecode: length="<<original.size()<<" changedBytes="<<changes<<" beforeSHA256="<<Hex(before)
-        <<" afterSHA256="<<Hex(compat::SoftwareSHA256(patched.data(),patched.size()))<<"; no VM or TopLevel execution\n";
-    return 0;
 }

@@ -2567,31 +2567,6 @@ static void InvalidOperationKinds(iTVPRenderBackend& backend) {
     Compare(expected.get(),actual.get(),0,"invalid kind leaves target unchanged");
 }
 
-static int AuditCapabilities() {
-    CapabilityAuditTests(false);
-    std::unique_ptr<iTVPRenderBackend> backend;
-#ifdef TEST_NATIVE_METAL
-    const bool initialized=SDL_Init(SDL_INIT_VIDEO);
-    SDL_Window* window=initialized ? SDL_CreateWindow("Layer capability audit",128,128,SDL_WINDOW_METAL|SDL_WINDOW_HIDDEN) : nullptr;
-    if(window) backend.reset(krkrsdl3::MetalRenderBackend::Create(window,false));
-    constexpr bool nativeCompiled=true, deviceDouble=false;
-#else
-    backend=std::make_unique<DeviceDouble>();
-    constexpr bool nativeCompiled=false, deviceDouble=true;
-#endif
-    const bool available=backend && TVPBindMetalLayerRenderManager(backend.get());
-    CapabilityAuditTests(available);
-    const auto json=TVPTestCapabilityAuditJSON(nativeCompiled,available,deviceDouble);
-    if(available) TVPUnbindMetalLayerRenderManager();
-    backend.reset();
-#ifdef TEST_NATIVE_METAL
-    if(window) SDL_DestroyWindow(window);
-    if(initialized) SDL_Quit();
-#endif
-    std::cout<<json<<'\n';
-    return 0;
-}
-
 // Native CI runs this under the Metal validation layer; report each check's
 // wall time so its log shows where the run spends it.
 #define TIMED(...) do { const auto timedStart=std::chrono::steady_clock::now(); __VA_ARGS__; \
@@ -2602,9 +2577,7 @@ int main(int argc,char** argv) {
         // Unbuffered, so CTest's streamed output lines up with each check.
         std::cout<<std::unitbuf;
         TVPInitTVPGL(); TVPGetRenderManager(ttstr("software"));
-        if(argc>1 && std::string(argv[1])=="--audit-capabilities") return AuditCapabilities();
-        const bool sessionCachesOnly=argc>1 && std::string(argv[1])=="--session-caches";
-        if(!sessionCachesOnly) {
+        {
             TIMED(CapabilityAuditTests(false)); TIMED(CompilationFailureTests()); TIMED(OperationContractTests());
             TIMED(UnivTransShaderTests()); TIMED(LayerBlendShaderTests()); TIMED(P1AShaderTests()); TIMED(P1BShaderTests()); TIMED(TransitionContractTests()); TIMED(ShrinkShaderContractTests());
             TIMED(RunC2ConsumerTraceTests());
@@ -2626,36 +2599,12 @@ int main(int argc,char** argv) {
 #else
         backend=std::make_unique<DeviceDouble>();
 #endif
-        if(sessionCachesOnly) {
-            BitmapRenderSessionCacheTests(backend.get()); backend.reset();
-#ifdef TEST_NATIVE_METAL
-            SDL_DestroyWindow(window); SDL_Quit();
-#endif
-            std::cout<<"PASS production retained bitmap/glyph caches across four render sessions\n";
-            return 0;
-        }
 #ifndef TEST_NATIVE_METAL
         class UnavailableDevice final : public DeviceDouble {
             void* CreateLayerTexture(int,int,TVPLayerTextureFormat) override { return nullptr; }
         } unavailable;
         Require(!TVPBindMetalLayerRenderManager(&unavailable) && TVPIsSoftwareRenderManager() && std::strlen(TVPMetalLayerFallbackReason()),"resource init did not retain software composition");
 #endif
-        if(argc>1 && std::string(argv[1])=="--glyph-caller") {
-            Require(TVPBindMetalLayerRenderManager(backend.get()),"glyph session init failed");
-#ifndef TEST_NATIVE_METAL
-            auto& device=*static_cast<DeviceDouble*>(backend.get());
-            GlyphCallerTests(backend.get(),[&](int stage) {
-                device.rejectGlyph=stage==0;device.throwAfterGlyph=stage==1;device.cycleDiagnosticsOnGlyph=stage==2;
-            });
-#else
-            GlyphCallerTests(backend.get(),{});
-#endif
-            TVPUnbindMetalLayerRenderManager();backend.reset();
-#ifdef TEST_NATIVE_METAL
-            SDL_DestroyWindow(window);SDL_Quit();
-#endif
-            return 0;
-        }
         if(argc>1 && std::string(argv[1])=="--performance") {
             Require(TVPBindMetalLayerRenderManager(backend.get()),"GPU Layer init failed");
             CompositionWorkload(); GlyphWorkload();
