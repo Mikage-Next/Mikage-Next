@@ -12301,6 +12301,42 @@
         }
       }
     },
+    "The translation patch in resources/app doesn’t match this version of the game’s app.asar." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resources/app の翻訳パッチは、このゲームの app.asar のバージョンに対応していません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resources/app 中的汉化补丁与该游戏 app.asar 的版本不符。"
+          }
+        }
+      }
+    },
+    "The translation patch in resources/app is damaged or not supported." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resources/app の翻訳パッチが壊れているか、対応していません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resources/app 中的汉化补丁已损坏或不受支持。"
+          }
+        }
+      }
+    },
     "The game’s zip archive is damaged or not supported." : {
       "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
       "extractionState" : "manual",
