@@ -216,6 +216,7 @@ build_python() {
             --disable-test-modules \
             --enable-ipv6 \
             --with-build-python="${HOST_PYTHON}" \
+            --with-openssl="${deps}" \
             --with-ensurepip=no
         make -j "$(sysctl -n hw.ncpu)"
         make install
@@ -266,7 +267,7 @@ shutil.copytree(sys.argv[1], sys.argv[2], ignore=shutil.ignore_patterns(
         "${SOURCE_DIR}/renpy" "${base}/renpy"
     cp -R "${PYOBJUS_GEN}/python/pyobjus" "${base}/"
     "${VENV_PYTHON}" -m compileall -q -j 0 --invalidation-mode unchecked-hash \
-        "${base}/renpy" "${base}/pyobjus" "${base}/mikage_session.py" "${base}/six.py"
+        "${base}/renpy" "${base}/pyobjus" "${base}/certifi" "${base}/mikage_session.py" "${base}/six.py"
 }
 
 # --- RenPyRuntime.framework per SDK ------------------------------------------
