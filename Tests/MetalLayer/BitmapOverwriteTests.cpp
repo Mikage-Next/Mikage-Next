@@ -162,7 +162,7 @@ void C4BitmapResourceTests(krkrsdl3::iTVPRenderBackend* backend) {
     TVPLayerTransitionOperation invalid;invalid.params.frameWidth=w;invalid.params.frameHeight=h;
     invalid.params.width=w;invalid.params.height=h;invalid.params.blockSize=2;
     const auto before=TVPGetMetalLayerRenderStats();
-    for(int kind:{-1,0,8,9,INT32_MAX}) {
+    for(int kind:{-1,0,16,17,INT32_MAX}) {
         invalid.params.kind=kind;
         Require(TVPTryMetalLayerTransition(invalid,target.GetTexture(),first.GetTexture(),second.GetTexture())==TVPLayerTransitionResult::Unsupported,
             "C4 facade accepted invalid kind");

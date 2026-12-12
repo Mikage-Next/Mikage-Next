@@ -119,7 +119,10 @@ void StableIDsAndTraits() {
         TVPLayerOperationKind::PsAlpha,TVPLayerOperationKind::PsAdd,TVPLayerOperationKind::PsSub,
         TVPLayerOperationKind::PsSoftLight,TVPLayerOperationKind::PsColorDodge,TVPLayerOperationKind::PsColorBurn,
         TVPLayerOperationKind::PsLighten,TVPLayerOperationKind::PsDarken,TVPLayerOperationKind::PsDiff,
-        TVPLayerOperationKind::PsDiff5,TVPLayerOperationKind::PsExclusion};
+        TVPLayerOperationKind::PsDiff5,TVPLayerOperationKind::PsExclusion,
+        TVPLayerOperationKind::Add,TVPLayerOperationKind::Sub,TVPLayerOperationKind::Mul,
+        TVPLayerOperationKind::ColorDodge,TVPLayerOperationKind::Darken,TVPLayerOperationKind::Lighten,
+        TVPLayerOperationKind::Screen};
     for(uint32_t id=0;id<TVP_LAYER_OPERATION_COUNT;++id) {
         const auto kind=static_cast<TVPLayerOperationKind>(id);
         bool blend=false; for(auto candidate:affineKinds) blend|=kind==candidate;

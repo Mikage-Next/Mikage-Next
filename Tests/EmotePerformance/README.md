@@ -9,7 +9,6 @@ are also compiled as object targets, to catch integration and header errors.
 cmake -S Tests/EmotePerformance -B build/emote-performance-tests -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build/emote-performance-tests
 ctest --test-dir build/emote-performance-tests --output-on-failure
-build/emote-performance-tests/emote-node-tests bench   # optional progress() timing
 ```
 
 Supply `-DEMOTE_GLM_INCLUDE_DIR=/path/to/glm` for an offline build. Otherwise the

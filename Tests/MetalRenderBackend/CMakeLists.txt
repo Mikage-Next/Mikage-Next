@@ -18,6 +18,7 @@ add_executable(metal-render-tests
     StaticPresentationHarnessTests.cpp
     TransitionCacheTests.cpp
     MetalRenderBackendTests.cpp
+    ../Support/RenderBackendBase.cpp
     "${CORE}/core/render/backend/SWRenderBackend.cpp")
 # emotegeometry.h (the CPU reference for GPU mesh deformation) needs glm.
 find_path(METAL_TEST_GLM_INCLUDE_DIR glm/glm.hpp)
@@ -34,10 +35,6 @@ if(NOT METAL_TEST_GLM_INCLUDE_DIR)
 endif()
 target_include_directories(metal-render-tests PRIVATE "${CORE}/core/render" "${CORE}/environ"
     "${CORE}/plugins/emoteplayer" "${METAL_TEST_GLM_INCLUDE_DIR}")
-if(NOT APPLE)
-    add_library(c3-native-test-syntax OBJECT NativeLayerUploadSyntax.cpp)
-    target_include_directories(c3-native-test-syntax PRIVATE "${CORE}/core/render" "${CORE}/environ")
-endif()
 if(APPLE)
     enable_language(OBJCXX)
     set(CMAKE_OBJCXX_STANDARD 17)

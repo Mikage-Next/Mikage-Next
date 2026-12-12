@@ -1,6 +1,7 @@
 #include "tjsCommHead.h"
 #include "tjsArray.h"
 #include "tjsDictionary.h"
+#include "tjsLazyContainer.h"
 #include "psbfile/PSBData.h"
 #include <chrono>
 #include <iomanip>
@@ -19,6 +20,7 @@ tjs_uint64 TVPGetRoughTickCount()
 // The fields and methods used by the unmodified production reader. Loading,
 // animation trees, textures and decryption are outside this isolated test.
 namespace emoteplayer {
+#include "ProductionTreeResource.inc"
 class emotefile {
 public:
     tTJSBinaryStream* filePtr = nullptr;
@@ -39,6 +41,21 @@ public:
     void refreshListInfo(std::vector<uint32_t>* offsets, std::vector<uint32_t>* names);
     bool parseObject(std::map<std::string, uint32_t>& output, uint32_t offset);
     bool parseList(std::vector<uint32_t>& output, uint32_t offset);
+    // The lazy root copies the file once (production: SnapshotDecodedResource).
+    std::shared_ptr<const EmoteDecodedResource> _treeResource;
+    std::shared_ptr<const EmoteDecodedResource> SnapshotDecodedResource(bool)
+    {
+        auto resource = std::make_shared<EmoteDecodedResource>();
+        resource->header = _header;
+        resource->stringsOffset = stringsOffset;
+        resource->namesCache = namesCache;
+        resource->bytes.resize(static_cast<size_t>(filePtr->GetSize()));
+        const auto position = filePtr->GetPosition();
+        filePtr->SetPosition(0);
+        filePtr->ReadBuffer(resource->bytes.data(), static_cast<tjs_uint>(resource->bytes.size()));
+        filePtr->SetPosition(position);
+        return resource;
+    }
 };
 #include "ProductionReader.inc"
 }
@@ -204,6 +221,12 @@ void primitiveAndArrayParity()
     require(canonical(actual) == canonical(legacy), "primitive/List values changed from legacy Array.add semantics");
     require(property(actual, TJS_N("count")).AsInteger() == static_cast<tjs_int64>(expected.size()),
             "trailing void lost array element");
+    // The lazy root (production default) must walk to the same tree as the
+    // eager reader.
+    emoteplayer::EmoteLazyTrees = false;
+    auto eager = file.root();
+    emoteplayer::EmoteLazyTrees = true;
+    require(canonical(file.root()) == canonical(eager), "lazy root differs from the eager tree");
 
     Fixture packedFixture; auto packedStream = packedFixture.build(Node::raw(packed({0, 2147483647, 2147483648u, 4294967295u})));
     emoteplayer::emotefile packedFile; packedFixture.attach(packedFile, packedStream);
@@ -362,6 +385,10 @@ void fullRootBenchmark(unsigned version)
     std::cout << "benchmark v" << version << ": first root " << firstBytes << " bytes / " << firstReads
               << " reads / " << milliseconds(firstTime) << " ms; second root " << stream.readBytes
               << " bytes / " << stream.reads << " reads / " << milliseconds(secondTime) << " ms\n";
+    emoteplayer::EmoteLazyTrees = false;
+    auto eager = file.root();
+    emoteplayer::EmoteLazyTrees = true;
+    require(canonical(first) == canonical(eager), "lazy nested root differs from the eager tree");
 }
 
 void subtreeIsolationAndCost(unsigned version)

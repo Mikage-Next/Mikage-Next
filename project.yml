@@ -26,7 +26,10 @@ targets:
     platform: iOS
     sources:
       - path: App
-        excludes: [Info.plist]
+        excludes: [Info.plist, Licenses]
+      - path: App/Licenses
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: VNCore
       - framework: build/KRKRRuntime.xcframework
@@ -49,6 +52,8 @@ targets:
         embed: true
       - framework: build/SoftPALRuntime.xcframework
         embed: true
+      - framework: build/SilkyRuntime.xcframework
+        embed: true
       # OpenGL ES on Metal, which the shared SDL3 links for GL windows
       # (Ren'Py) instead of Apple's deprecated OpenGLES.
       - framework: build/MetalANGLE.xcframework
@@ -56,6 +61,16 @@ targets:
       # One SDL3 shared by every engine runtime (scripts/build-sdl3-ios.sh).
       - framework: build/SDL3.xcframework
         embed: true
+      # One FFmpeg shared by the engines that decode with it
+      # (scripts/build-ffmpeg-ios.sh).
+      - framework: build/FFmpeg.xcframework
+        embed: true
+      # libarchive and liblzma, static, for ZIP/RAR/7z import
+      # (scripts/build-libarchive-ios.sh). zlib and bzip2 come from the SDK.
+      - framework: build/LibArchive.xcframework
+        embed: false
+      - sdk: libz.tbd
+      - sdk: libbz2.tbd
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: moe.cheney233.mikage

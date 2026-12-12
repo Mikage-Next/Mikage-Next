@@ -57,7 +57,8 @@ static void P2BPerspectives(iTVPRenderBackend* backend) {
         "AdditiveAlphaBlend","AdditiveAlphaBlend_HDA","AdditiveAlphaBlend_a",
         "PsMulBlend","PsMulBlend_HDA","PsOverlayBlend","PsOverlayBlend_HDA","PsHardLightBlend","PsHardLightBlend_HDA",
         "PsScreenBlend","PsColorDodge5Blend","PsAlphaBlend","PsAddBlend","PsSubBlend","PsSoftLightBlend","PsColorDodgeBlend",
-        "PsColorBurnBlend","PsLightenBlend","PsDarkenBlend","PsDiffBlend","PsDiff5Blend","PsExclusionBlend"};
+        "PsColorBurnBlend","PsLightenBlend","PsDarkenBlend","PsDiffBlend","PsDiff5Blend","PsExclusionBlend",
+        "AddBlend","SubBlend","MulBlend","MulBlend_HDA","ColorDodgeBlend","DarkenBlend","LightenBlend","ScreenBlend"};
     constexpr int w=19,h=15;
     auto initial=Image(w,h,4,41),image=Image(w,h,4,13);
     unsigned cases=0;

@@ -136,6 +136,9 @@ public struct GameLink: Codable, Equatable, Sendable {
     /// No longer used: the details page always shows VNDB's cover. Kept
     /// so libraries saved by earlier builds still decode.
     public var posterChoice: String?
+    /// The same work in the NextMoe catalog, which supplies the extra
+    /// ratings and play lengths.
+    public var nextmoeWorkID: String?
 
     public init(
         vndbID: String? = nil,
@@ -146,7 +149,8 @@ public struct GameLink: Codable, Equatable, Sendable {
         posterSource: String? = nil,
         bannerSource: String? = nil,
         bannerChoice: String? = nil,
-        posterChoice: String? = nil
+        posterChoice: String? = nil,
+        nextmoeWorkID: String? = nil
     ) {
         self.vndbID = vndbID
         self.bangumiID = bangumiID
@@ -157,6 +161,7 @@ public struct GameLink: Codable, Equatable, Sendable {
         self.bannerSource = bannerSource
         self.bannerChoice = bannerChoice
         self.posterChoice = posterChoice
+        self.nextmoeWorkID = nextmoeWorkID
     }
 
     public var services: [MetadataService] {
@@ -181,12 +186,18 @@ public struct ArtworkCandidate: Codable, Equatable, Sendable {
     public var sensitive: Bool
     /// Width over height, when the service reports dimensions.
     public var aspectRatio: Double?
+    /// An AI-upscaled or redrawn version of the art, which NextMoe offers
+    /// for some covers; labelled as such wherever it can be picked.
+    public var aiRedraw: Bool?
 
-    public init(url: String, sensitive: Bool, aspectRatio: Double? = nil) {
+    public init(url: String, sensitive: Bool, aspectRatio: Double? = nil, aiRedraw: Bool? = nil) {
         self.url = url
         self.sensitive = sensitive
         self.aspectRatio = aspectRatio
+        self.aiRedraw = aiRedraw
     }
+
+    public var isAIRedraw: Bool { aiRedraw == true }
 }
 
 /// A service's community score for a game.
@@ -201,6 +212,20 @@ public struct CommunityRating: Codable, Equatable, Sendable {
         self.score = score
         self.votes = votes
         self.rank = rank
+    }
+}
+
+/// How long a site's players say the game takes.
+public struct PlayLength: Codable, Equatable, Sendable {
+    /// NextMoe's source name: "vndb", "erogamescape", "howlongtobeat".
+    public var source: String
+    public var minutes: Int
+    public var votes: Int
+
+    public init(source: String, minutes: Int, votes: Int) {
+        self.source = source
+        self.minutes = minutes
+        self.votes = votes
     }
 }
 
@@ -224,6 +249,22 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
     public var screenshots: [ArtworkCandidate]
     public var bangumiRating: CommunityRating?
     public var vndbRating: CommunityRating?
+    /// From NextMoe, each converted to a score out of 10: ErogameScape
+    /// (out of 100), DLsite (a store rating out of 5) and NextMoe itself.
+    public var egsRating: CommunityRating?
+    public var dlsiteRating: CommunityRating?
+    public var nextmoeRating: CommunityRating?
+    /// Play lengths NextMoe gathered from VNDB, ErogameScape and others.
+    public var lengths: [PlayLength]
+    public var officialSite: String?
+    /// Ids on sites linked through NextMoe, for their pages.
+    public var egsID: String?
+    public var dlsiteID: String?
+    public var nextmoePage: String?
+    /// NextMoe's wide banner, often the game's key art, and its cover when
+    /// that isn't VNDB's own cover again.
+    public var nextmoeBanner: ArtworkCandidate?
+    public var nextmoeCover: ArtworkCandidate?
     public var fetchedAt: Date?
     /// How the details were put together. Details from an older format are
     /// fetched again, since sensitivity flags and poster order changed.
@@ -232,7 +273,9 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
     /// Format 2: VNDB's cover leads, and only explicit images count as
     /// sensitive (Bangumi's R18 flag marks the game, not its cover).
     /// Format 3: each service's community rating.
-    public static let currentFormat = 3
+    /// Format 4: ratings, play lengths and links from NextMoe.
+    /// Format 5: NextMoe's banner and cover.
+    public static let currentFormat = 5
 
     public var isStale: Bool { format < Self.currentFormat }
 
@@ -249,6 +292,16 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
         screenshots: [ArtworkCandidate] = [],
         bangumiRating: CommunityRating? = nil,
         vndbRating: CommunityRating? = nil,
+        egsRating: CommunityRating? = nil,
+        dlsiteRating: CommunityRating? = nil,
+        nextmoeRating: CommunityRating? = nil,
+        lengths: [PlayLength] = [],
+        officialSite: String? = nil,
+        egsID: String? = nil,
+        dlsiteID: String? = nil,
+        nextmoePage: String? = nil,
+        nextmoeBanner: ArtworkCandidate? = nil,
+        nextmoeCover: ArtworkCandidate? = nil,
         fetchedAt: Date? = nil,
         format: Int = LinkedMetadata.currentFormat
     ) {
@@ -264,6 +317,16 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
         self.screenshots = screenshots
         self.bangumiRating = bangumiRating
         self.vndbRating = vndbRating
+        self.egsRating = egsRating
+        self.dlsiteRating = dlsiteRating
+        self.nextmoeRating = nextmoeRating
+        self.lengths = lengths
+        self.officialSite = officialSite
+        self.egsID = egsID
+        self.dlsiteID = dlsiteID
+        self.nextmoePage = nextmoePage
+        self.nextmoeBanner = nextmoeBanner
+        self.nextmoeCover = nextmoeCover
         self.fetchedAt = fetchedAt
         self.format = format
     }
@@ -282,6 +345,16 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
         screenshots = try container.decodeIfPresent([ArtworkCandidate].self, forKey: .screenshots) ?? []
         bangumiRating = try? container.decodeIfPresent(CommunityRating.self, forKey: .bangumiRating)
         vndbRating = try? container.decodeIfPresent(CommunityRating.self, forKey: .vndbRating)
+        egsRating = try? container.decodeIfPresent(CommunityRating.self, forKey: .egsRating)
+        dlsiteRating = try? container.decodeIfPresent(CommunityRating.self, forKey: .dlsiteRating)
+        nextmoeRating = try? container.decodeIfPresent(CommunityRating.self, forKey: .nextmoeRating)
+        lengths = (try? container.decodeIfPresent([PlayLength].self, forKey: .lengths)) ?? []
+        officialSite = try? container.decodeIfPresent(String.self, forKey: .officialSite)
+        egsID = try? container.decodeIfPresent(String.self, forKey: .egsID)
+        dlsiteID = try? container.decodeIfPresent(String.self, forKey: .dlsiteID)
+        nextmoePage = try? container.decodeIfPresent(String.self, forKey: .nextmoePage)
+        nextmoeBanner = try? container.decodeIfPresent(ArtworkCandidate.self, forKey: .nextmoeBanner)
+        nextmoeCover = try? container.decodeIfPresent(ArtworkCandidate.self, forKey: .nextmoeCover)
         fetchedAt = try container.decodeIfPresent(Date.self, forKey: .fetchedAt)
         format = (try? container.decodeIfPresent(Int.self, forKey: .format)) ?? 1
     }
@@ -302,16 +375,26 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
     /// image, 16:9 before 4:3 before other wide shapes, skipping sensitive
     /// ones when asked. Nil when no image is known to be landscape, so the
     /// cards fall back to the poster.
+    /// NextMoe's banner comes first when it is landscape: it is often the
+    /// game's key art rather than a scene. AI redraws are never picked by
+    /// themselves, only when the player chooses one.
     public func banner(hidingSensitive: Bool) -> ArtworkCandidate? {
-        cardArt(hidingSensitive: hidingSensitive).first { Self.cardRank($0) <= 2 }
+        if let banner = nextmoeBanner, Self.cardRank(banner) <= 2, !banner.isAIRedraw,
+           !(hidingSensitive && banner.sensitive) {
+            return banner
+        }
+        return cardArt(hidingSensitive: hidingSensitive).first { Self.cardRank($0) <= 2 && !$0.isAIRedraw }
     }
 
-    /// Every image either service offers, best card art first: 16:9, then
+    /// Every image the services offer, best card art first: 16:9, then
     /// 4:3, other landscape shapes, unknown sizes, then portrait covers.
-    /// Screenshots come before posters at the same rank.
+    /// At the same rank NextMoe's banner leads, then screenshots, then
+    /// posters, then NextMoe's cover.
     public func cardArt(hidingSensitive: Bool) -> [ArtworkCandidate] {
         var seen = Set<String>()
-        return (screenshots + posters)
+        let nextmoeBanner = nextmoeBanner.map { [$0] } ?? []
+        let nextmoeCover = nextmoeCover.map { [$0] } ?? []
+        return (nextmoeBanner + screenshots + posters + nextmoeCover)
             .filter { (!hidingSensitive || !$0.sensitive) && seen.insert($0.url).inserted }
             .enumerated()
             .sorted { lhs, rhs in
@@ -365,6 +448,137 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
         result.bangumiRating = bangumi?.communityRating
         result.vndbRating = vndb?.communityRating(rank: vndbRank)
         return result
+    }
+
+    /// Adds what NextMoe knows beyond the two services: the other sites'
+    /// ratings, play lengths, links, and a Chinese title when neither
+    /// service has one (machine translations are skipped).
+    public mutating func apply(nextmoe work: NextMoeWork) {
+        func rating(_ source: String, scale: Double) -> CommunityRating? {
+            work.rating(source).map {
+                CommunityRating(score: ($0.score ?? 0) * scale, votes: $0.voteCount ?? 0, rank: $0.rank)
+            }
+        }
+        egsRating = rating("erogamescape", scale: 0.1)
+        dlsiteRating = rating("dlsite", scale: 2)
+        nextmoeRating = rating("nextmoe", scale: 1)
+        lengths = (work.playtimes ?? []).compactMap { time in
+            guard let minutes = time.minutes, minutes > 0 else { return nil }
+            return PlayLength(source: time.source, minutes: minutes, votes: time.voteCount ?? 0)
+        }
+        // Lookups of many works at once leave links out.
+        if work.links != nil {
+            officialSite = work.officialSite
+        }
+        egsID = work.ref("erogamescape")
+        dlsiteID = work.ref("dlsite")
+        nextmoePage = work.pageURL
+        nextmoeBanner = work.banner?.candidate
+        // A cover taken from VNDB is the one VNDB already supplies. NextMoe
+        // serves its own copy, which is quicker to reach from mainland
+        // China than VNDB's image host, so that copy is downloaded instead.
+        if let cover = work.cover, cover.source == "vndb" {
+            nextmoeCover = nil
+            if let index = posters.firstIndex(where: { $0.url.contains("vndb.org") }) {
+                posters[index].url = cover.url
+            }
+        } else {
+            nextmoeCover = work.cover?.candidate
+        }
+        if chineseTitle == nil {
+            chineseTitle = work.chineseTitle
+        }
+    }
+
+    /// Enough to show the details page without asking Bangumi or VNDB: a
+    /// cover and a synopsis.
+    public var isComplete: Bool {
+        !posters.isEmpty && synopsis != nil
+    }
+
+    /// Takes the Bangumi and VNDB details from NextMoe's copy of them, then
+    /// the extras `apply(nextmoe:)` adds. NextMoe's values replace what is
+    /// here, except titles, which it only fills in; anything it lacks is
+    /// kept, such as VNDB's screenshots, which it has none of.
+    public mutating func overlay(nextmoe work: NextMoeWork) {
+        if originalTitle == nil { originalTitle = work.originalTitle }
+        if romanizedTitle == nil { romanizedTitle = work.romanizedTitle }
+        if let developer = work.developerNames { self.developer = developer }
+        if let date = work.releaseDate?.nonEmpty, date.first?.isNumber == true { released = date }
+        if let intro = work.synopsis {
+            synopsis = intro.text
+            synopsisSource = intro.source
+        }
+        let tags = work.topTags(limit: 6)
+        if !tags.isEmpty { self.tags = tags }
+        if let rating = work.rating("bangumi") {
+            bangumiRating = CommunityRating(score: rating.score ?? 0, votes: rating.voteCount ?? 0, rank: rating.rank)
+        }
+        if let rating = work.rating("vndb") {
+            // NextMoe has no VNDB rank; the one counted before stays.
+            vndbRating = CommunityRating(score: rating.score ?? 0, votes: rating.voteCount ?? 0, rank: rating.rank ?? vndbRating?.rank)
+        }
+        // VNDB's cover leads, then Bangumi's, as in `merged`.
+        if let cover = work.vndbCover, !posters.contains(where: { $0.url == cover.url }) {
+            if let index = posters.firstIndex(where: { $0.url.contains("vndb.org") }) {
+                posters[index].url = cover.url
+            } else {
+                posters.insert(cover.candidate, at: 0)
+            }
+        }
+        if let cover = work.bangumiCover,
+           !posters.contains(where: { $0.url == cover.url || $0.url.contains("bgm.tv") }) {
+            var candidate = cover.candidate
+            candidate.sensitive = false
+            posters.append(candidate)
+        }
+        apply(nextmoe: work)
+        fetchedAt = Date()
+        format = Self.currentFormat
+    }
+
+    /// Keeps the NextMoe details of `older` when they couldn't be fetched
+    /// this time.
+    public mutating func keepNextMoe(from older: LinkedMetadata) {
+        egsRating = older.egsRating
+        dlsiteRating = older.dlsiteRating
+        nextmoeRating = older.nextmoeRating
+        lengths = older.lengths
+        officialSite = older.officialSite
+        egsID = older.egsID
+        dlsiteID = older.dlsiteID
+        nextmoePage = older.nextmoePage
+        nextmoeBanner = older.nextmoeBanner
+        nextmoeCover = older.nextmoeCover
+    }
+
+    /// The length to show: the most-voted of VNDB and HowLongToBeat, else
+    /// ErogameScape's, which comes without a vote count.
+    public var typicalLength: PlayLength? {
+        let voted = lengths.filter { ["vndb", "howlongtobeat"].contains($0.source) && $0.votes > 0 }
+        return voted.max { $0.votes < $1.votes }
+            ?? lengths.first { $0.source == "erogamescape" }
+            ?? lengths.first
+    }
+
+    public var egsURL: URL? {
+        egsID.flatMap { URL(string: "https://erogamescape.dyndns.org/~ap2/ero/toukei_kaiseki/game.php?game=\($0)") }
+    }
+
+    /// DLsite keeps all-ages works under "pro" (VJ…) and adult ones under
+    /// "maniax" (RJ…).
+    public var dlsiteURL: URL? {
+        guard let id = dlsiteID else { return nil }
+        let floor = id.hasPrefix("VJ") ? "pro" : "maniax"
+        return URL(string: "https://www.dlsite.com/\(floor)/work/=/product_id/\(id).html")
+    }
+
+    public var nextmoeURL: URL? {
+        nextmoePage.flatMap(URL.init(string:))
+    }
+
+    public var officialSiteURL: URL? {
+        officialSite.flatMap(URL.init(string:))
     }
 
     /// VNDB uses "TBA" and other placeholders for unknown dates.

@@ -327,4 +327,219 @@ final class MetadataTests: XCTestCase {
         XCTAssertEqual(bare.vndbID, "v12")
         XCTAssertNil(BangumiSubject(id: 7, name: "Y").vndbID)
     }
+
+    // MARK: NextMoe
+
+    private func nextmoeWork(_ json: String) throws -> NextMoeWork {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(NextMoeWork.self, from: Data(json.utf8))
+    }
+
+    func testNextMoeWorkDecodesAndFillsTheExtraDetails() throws {
+        let work = try nextmoeWork("""
+        {"object":"work","id":"11432","display_name":"ふぇいばりっと Sweet！","latin":null,
+        "localized":{"zh-Hans":{"value":"最爱 Sweet！","is_machine":true}},
+        "claim":{"site":"kungal","site_work_id":"11432","state":"live"},
+        "refs":[{"source":"bangumi","external_id":"14383"},{"source":"dlsite","external_id":"VJ005336"},
+        {"source":"erogamescape","external_id":"13432"},{"source":"vndb","external_id":"r8043"},
+        {"source":"vndb","external_id":"v4145"}],
+        "ratings":[{"source":"vndb","score":7.12,"vote_count":16,"rank":null},
+        {"source":"dlsite","score":4.01,"vote_count":124,"rank":null},
+        {"source":"erogamescape","score":64,"vote_count":34,"rank":null},
+        {"source":"nextmoe","score":8.5,"vote_count":0,"rank":null}],
+        "playtimes":[{"source":"vndb","minutes":900,"vote_count":1},{"source":"erogamescape","minutes":240,"vote_count":0}],
+        "links":[{"source":"official_site","url":"https://example.com/sweet/index.html","is_identity":false},
+        {"source":"official_site","url":"https://example.com","is_identity":false}]}
+        """)
+
+        XCTAssertEqual(work.vndbID, "v4145")
+        XCTAssertEqual(work.bangumiIDs, [14383])
+        XCTAssertNil(work.chineseTitle, "machine translations are skipped")
+        XCTAssertEqual(work.officialSite, "https://example.com")
+
+        var metadata = LinkedMetadata(chineseTitle: nil)
+        metadata.apply(nextmoe: work)
+        XCTAssertEqual(metadata.egsRating?.score ?? 0, 6.4, accuracy: 0.001)
+        XCTAssertEqual(metadata.dlsiteRating?.score ?? 0, 8.02, accuracy: 0.001)
+        XCTAssertNil(metadata.nextmoeRating, "a rating without votes is left out")
+        XCTAssertNil(metadata.chineseTitle)
+        XCTAssertEqual(metadata.typicalLength?.source, "vndb")
+        XCTAssertEqual(metadata.egsURL?.absoluteString, "https://erogamescape.dyndns.org/~ap2/ero/toukei_kaiseki/game.php?game=13432")
+        XCTAssertEqual(metadata.dlsiteURL?.absoluteString, "https://www.dlsite.com/pro/work/=/product_id/VJ005336.html")
+        XCTAssertEqual(metadata.nextmoeURL?.absoluteString, "https://www.kungal.com/galgame/11432")
+    }
+
+    func testNextMoeChineseTitleFillsInOnlyWhenMissing() {
+        let work = NextMoeWork(
+            id: "1", displayName: "サマーポケッツ",
+            localized: ["zh-Hans": .init(value: "夏日口袋", isMachine: false)]
+        )
+        var missing = LinkedMetadata()
+        missing.apply(nextmoe: work)
+        XCTAssertEqual(missing.chineseTitle, "夏日口袋")
+
+        var present = LinkedMetadata(chineseTitle: "夏日口袋 Reflection Blue")
+        present.apply(nextmoe: work)
+        XCTAssertEqual(present.chineseTitle, "夏日口袋 Reflection Blue")
+    }
+
+    func testAlignedIDsPairEntriesWhoseTitlesDiffer() {
+        let vndb = [VNDBVisualNovel(id: "v1", title: "Natsukage Kairou", alttitle: "夏影回廊", released: "2019-08-23")]
+        let bangumi = [
+            // Same title, but NextMoe says it is another work.
+            BangumiSubject(id: 11, name: "夏影回廊", date: "2019-08-23"),
+            BangumiSubject(id: 10, name: "なつかげ", nameCN: "夏日回廊", date: "2019-08-23")
+        ]
+        let aligned = [NextMoeAlignment(workID: "7", vndbID: "v1", bangumiIDs: [10])]
+
+        let candidates = MatchFinder.candidates(query: "夏影回廊", vndb: vndb, bangumi: bangumi, aligned: aligned)
+
+        let paired = candidates.first { $0.vndb?.id == "v1" }
+        XCTAssertEqual(paired?.bangumi?.id, 10)
+        XCTAssertTrue(paired?.idsAligned ?? false)
+        XCTAssertEqual(paired?.nextmoe?.workID, "7")
+        XCTAssertTrue(candidates.contains { $0.bangumi?.id == 11 && $0.vndb == nil && !$0.idsAligned })
+    }
+
+    func testTitlePairsAreNotMarkedAligned() {
+        let vndb = [VNDBVisualNovel(id: "v1", title: "Natsukage Kairou", alttitle: "夏影回廊", released: "2019-08-23")]
+        let bangumi = [BangumiSubject(id: 10, name: "夏影回廊", date: "2019-08-23")]
+
+        let candidates = MatchFinder.candidates(query: "夏影回廊", vndb: vndb, bangumi: bangumi)
+
+        XCTAssertEqual(candidates.first?.bangumi?.id, 10)
+        XCTAssertFalse(candidates.first?.idsAligned ?? true)
+    }
+
+    func testDetailsSavedBeforeNextMoeAreFetchedAgain() throws {
+        let data = Data(#"{"tags":[],"posters":[],"screenshots":[],"format":3}"#.utf8)
+        let metadata = try JSONDecoder().decode(LinkedMetadata.self, from: data)
+        XCTAssertTrue(metadata.isStale)
+        XCTAssertTrue(metadata.lengths.isEmpty)
+        XCTAssertNil(metadata.egsRating)
+    }
+
+    func testNextMoeBannerLeadsCardArtButAIRedrawsAreOnlyListed() {
+        let screenshot = ArtworkCandidate(url: "shot", sensitive: false, aspectRatio: 16.0 / 9.0)
+        var metadata = LinkedMetadata(screenshots: [screenshot])
+        metadata.apply(nextmoe: NextMoeWork(
+            id: "1", displayName: "X",
+            cover: .init(url: "ai-cover", width: 720, height: 1080, sexual: "safe", source: "ai_redraw"),
+            banner: .init(url: "key-art", width: 1920, height: 740, sexual: "safe", source: "vndb")
+        ))
+        XCTAssertEqual(metadata.banner(hidingSensitive: true)?.url, "key-art")
+        XCTAssertEqual(metadata.nextmoeCover?.isAIRedraw, true)
+        XCTAssertTrue(metadata.cardArt(hidingSensitive: true).contains { $0.url == "ai-cover" })
+
+        metadata.nextmoeBanner?.aiRedraw = true
+        XCTAssertEqual(metadata.banner(hidingSensitive: true)?.url, "shot")
+    }
+
+    func testNextMoeCopyOfTheVNDBCoverReplacesItsAddress() {
+        let vndbCover = ArtworkCandidate(url: "https://t.vndb.org/cv/1.jpg", sensitive: true, aspectRatio: 0.7)
+        var metadata = LinkedMetadata(posters: [vndbCover])
+        metadata.apply(nextmoe: NextMoeWork(
+            id: "1", displayName: "X",
+            cover: .init(url: "copy", width: 600, height: 900, sexual: "safe", source: "vndb")
+        ))
+        XCTAssertNil(metadata.nextmoeCover)
+        XCTAssertEqual(metadata.posters.first?.url, "copy")
+        XCTAssertEqual(metadata.posters.first?.sensitive, true, "VNDB's own sensitivity rating stays")
+    }
+
+    // MARK: NextMoe first
+
+    /// Trimmed from api.nextmoe.dev/v2/catalog/works/180?view=full.
+    private let fullWork = """
+    {"object":"work","id":"180","display_name":"エバー・セブンティーン","latin":null,"olang":"ja",
+    "localized":{"en":{"value":"Ever17 -the out of infinity-","is_machine":false},
+    "zh-Hans":{"value":"时空轮回","is_machine":false}},
+    "release_date":"2002-08-29",
+    "cover":{"url":"https://image.example/vndb-cover.webp","width":762,"height":1080,"sexual":"safe","source":"vndb"},
+    "banner":{"url":"https://image.example/banner.webp","width":730,"height":400,"sexual":"safe","source":"vndb"},
+    "claim":{"site":"kungal","site_work_id":"180","state":"live"},
+    "refs":[{"source":"bangumi","external_id":"1126"},{"source":"vndb","external_id":"r2408"},{"source":"vndb","external_id":"v17"}],
+    "ratings":[{"source":"vndb","score":8.45,"vote_count":8858,"rank":null},
+    {"source":"bangumi","score":9,"vote_count":10096,"rank":7}],
+    "tags":[{"id":null,"display_name":"KID","source":"bangumi","tier":null,"spoiler":"none","is_sexual":false},
+    {"id":"88","display_name":"悬疑","source":"bangumi","tier":"core","spoiler":"none","is_sexual":false},
+    {"id":"9","display_name":"监禁","source":"vndb","tier":"core","spoiler":"none","is_sexual":false}],
+    "intros":[{"lang":"en","value":"Ever17 is the tale of seven individuals.","is_machine":false,"source":"curated"},
+    {"lang":"zh-Hans","value":"infinity系列第二部","is_machine":false,"source":"bangumi"}],
+    "companies":[{"object":"company","id":"39876","display_name":"Electronic Arts","attribution_role":"publisher"},
+    {"object":"company","id":"5","display_name":"KID","attribution_role":"developer"}],
+    "covers":[{"id":"1","cover_kind":"main","url":"https://image.example/bangumi-cover.webp","width":500,"height":709,"sexual":"suggestive","source":"bangumi"},
+    {"id":"2","cover_kind":"main","url":"https://image.example/vndb-main.webp","width":256,"height":360,"sexual":"safe","source":"vndb"}],
+    "links":[{"source":"official_site","url":"https://example.com/ever17","is_identity":false}],
+    "playtimes":[{"source":"vndb","minutes":1984,"vote_count":206}]}
+    """
+
+    func testNextMoeFullWorkFillsEveryDetailOnItsOwn() throws {
+        let work = try nextmoeWork(fullWork)
+        XCTAssertTrue(work.hasDetails)
+
+        var metadata = LinkedMetadata()
+        metadata.overlay(nextmoe: work)
+
+        XCTAssertTrue(metadata.isComplete)
+        XCTAssertEqual(metadata.originalTitle, "エバー・セブンティーン")
+        XCTAssertEqual(metadata.romanizedTitle, "Ever17 -the out of infinity-")
+        XCTAssertEqual(metadata.chineseTitle, "时空轮回")
+        XCTAssertEqual(metadata.developer, "KID")
+        XCTAssertEqual(metadata.released, "2002-08-29")
+        XCTAssertEqual(metadata.synopsis, "infinity系列第二部")
+        XCTAssertEqual(metadata.synopsisSource, .bangumi)
+        XCTAssertEqual(metadata.tags, ["KID", "悬疑"])
+        XCTAssertEqual(metadata.posters.map(\.url), ["https://image.example/vndb-cover.webp", "https://image.example/bangumi-cover.webp"])
+        XCTAssertEqual(metadata.posters.last?.sensitive, false)
+        XCTAssertEqual(metadata.bangumiRating, CommunityRating(score: 9, votes: 10096, rank: 7))
+        XCTAssertEqual(metadata.vndbRating?.score ?? 0, 8.45, accuracy: 0.001)
+        XCTAssertEqual(metadata.officialSite, "https://example.com/ever17")
+        XCTAssertEqual(metadata.banner(hidingSensitive: true)?.url, "https://image.example/banner.webp")
+        XCTAssertEqual(metadata.format, LinkedMetadata.currentFormat)
+    }
+
+    func testNextMoeOverlayKeepsTitlesScreenshotsAndVNDBRank() throws {
+        let screenshot = ArtworkCandidate(url: "https://t.vndb.org/sf/1.jpg", sensitive: false, aspectRatio: 4.0 / 3.0)
+        var metadata = LinkedMetadata(
+            originalTitle: "Ever17", chineseTitle: "秋之回忆外传",
+            posters: [ArtworkCandidate(url: "https://t.vndb.org/cv/1.jpg", sensitive: true)],
+            screenshots: [screenshot],
+            vndbRating: CommunityRating(score: 8.4, votes: 8000, rank: 12),
+            officialSite: "https://kept.example"
+        )
+        var work = try nextmoeWork(fullWork)
+        work.links = nil
+        work.covers = nil
+
+        metadata.overlay(nextmoe: work)
+        metadata.overlay(nextmoe: work)
+
+        XCTAssertEqual(metadata.originalTitle, "Ever17")
+        XCTAssertEqual(metadata.chineseTitle, "秋之回忆外传")
+        XCTAssertEqual(metadata.screenshots, [screenshot])
+        XCTAssertEqual(metadata.vndbRating?.rank, 12)
+        XCTAssertEqual(metadata.vndbRating?.votes, 8858)
+        XCTAssertEqual(metadata.officialSite, "https://kept.example", "lookups of many works carry no links")
+        XCTAssertEqual(metadata.posters.map(\.url), ["https://image.example/vndb-cover.webp"], "NextMoe's copy replaces VNDB's address once")
+        XCTAssertEqual(metadata.posters.first?.sensitive, true)
+    }
+
+    func testNextMoeWorkWithoutDetailsIsNotComplete() throws {
+        let work = NextMoeWork(id: "1", displayName: "X")
+        XCTAssertFalse(work.hasDetails)
+        var metadata = LinkedMetadata()
+        metadata.overlay(nextmoe: work)
+        XCTAssertFalse(metadata.isComplete)
+    }
+
+    func testNextMoeTagsFallBackToVNDBCoreTagsWithoutSpoilers() {
+        let work = NextMoeWork(id: "1", displayName: "X", tags: [
+            .init(displayName: "Twist", source: "vndb", tier: "core", spoiler: "major", isSexual: false),
+            .init(displayName: "Mystery", source: "vndb", tier: "core", spoiler: "none", isSexual: false),
+            .init(displayName: "Minor", source: "vndb", tier: "longtail", spoiler: "none", isSexual: false)
+        ])
+        XCTAssertEqual(work.topTags(limit: 6), ["Mystery"])
+    }
 }

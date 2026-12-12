@@ -3,7 +3,6 @@
 #include "emoterunner.h"
 #include "emotephysics.h"
 #include <set>
-#include <chrono>
 #include <iostream>
 #include <stdexcept>
 
@@ -113,7 +112,7 @@ public:
     void UpdateTexture(void*, const uint8_t*, int, int, int) override {}
     void DestroyTexture(void*) override {}
     void SetMask(void* mask) override { events.emplace_back('M', mask); }
-    void SetBlendMode(int, const float*) override {}
+    void SetBlend(int, float, const float*, const float*) override {}
     void DrawMesh(const float* data, int count, const uint16_t*, int, void*, float opa, const float*) override {
         ++draws; opacity = opa; events.emplace_back('D', nullptr); auto* v = reinterpret_cast<const EmoteVertex*>(data); vertices.assign(v, v + count);
     }
@@ -121,8 +120,7 @@ public:
     bool DrawDeformedMesh(int, int, const krkrsdl3::TVPMeshDeformSurface*, int, void*, float opa, const float*) override {
         ++draws; opacity = opa; events.emplace_back('D', nullptr); return true;
     }
-    void LayerSetBlend(int, float, const float*) override {}
-    void LayerDrawRect(void*, float, float, float, float, float, float, float, float) override {}
+    void DrawRect(void*, float, float, float, float, float, float, float, float) override {}
 };
 
 struct Fixture {
@@ -511,63 +509,13 @@ void testSourceResolution() {
     blank->frameList[0]->src = "shape/rect"; f.step(4);
     check(ref->isShape && !ref->isNeedDraw, "unsupported source recovers when src changes");
 }
-
-// Pass any argument to time production progress() for a synthetic scene.
-double benchmark(int animatedEvery, int players) {
-    std::vector<std::unique_ptr<Fixture>> instances;
-    for (int p = 0; p < players; ++p) {
-        instances.push_back(std::make_unique<Fixture>());
-        for (int i = 0; i < 160; ++i) {
-            auto* node = instances.back()->node("node" + std::to_string(i), i % 3 == 0 ? "shape/circle" : "shape/rect");
-            if (animatedEvery && i % animatedEvery == 0) instances.back()->next(node, 60, 10);
-        }
-        instances.back()->step(0);
-    }
-    const auto start = std::chrono::steady_clock::now();
-    for (int frame = 0; frame < 1200; ++frame)
-        for (auto& instance : instances) instance->step(float(frame % 60));
-    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
 }
-// Chains of nested Bezier layouts ending in a GPU-deformed icon, like E-mote
-// characters, with every node animated. Returns microseconds per node update.
-double deepBenchmark(int depth) {
-    RecordingBackend renderer; renderer.gpu = true; krkrsdl3::backend = &renderer;
-    Fixture f;
-    emotesource source{&f.file, 0}; emoteicon icon{&f.file, 0};
-    icon.width = icon.height = 32; icon.originX = icon.originY = 16; icon.selftexture = &icon;
-    source.icon["icon"] = &icon; f.file._source["source"] = &source;
-    int count = 0;
-    for (int chain = 0; chain < 300 / depth; ++chain) {
-        emotenode* parent = nullptr;
-        for (int d = 0; d < depth; ++d, ++count) {
-            parent = f.node("character_part_" + std::to_string(chain) + "_" + std::to_string(d),
-                            d + 1 == depth ? "icon" : "layout", parent);
-            parent->frameList.front()->hasbp = d + 1 < depth;
-            f.next(parent, 60, 10);
-        }
-    }
-    f.step(0);
-    const auto start = std::chrono::steady_clock::now();
-    for (int frame = 0; frame < 600; ++frame) f.step(float(frame % 60));
-    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
-    krkrsdl3::backend = nullptr;
-    return ms * 1000.0 / 600 / count;
-}
-void runBenchmarks() {
-    for (int players : {1, 2}) for (int animatedEvery : {0, 4, 1})
-        std::cout << "BENCH players=" << players << " animated=" << (animatedEvery ? 100 / animatedEvery : 0)
-            << "% progress_ms=" << benchmark(animatedEvery, players) << '\n';
-    for (int depth : {1, 8, 16})
-        std::cout << "BENCH deep depth=" << depth << " us_per_node=" << deepBenchmark(depth) << '\n';
-}
-}
-int main(int argc, char**) {
+int main() {
     try {
         testLazyShapeGeometry(); testMaskPrepass(); testSharedChain(); testPhysicsSample();
         testStaticAndDependencies(); testParentAndSubmotion(); testVariablesAndIsolation();
         testSharedSentinelsAndLoop(); testIconAndGPU(); testDeepGPUChain(); testDrawOrder(); testEarlySeek(); testSourceResolution(); testCoverage();
         std::cout << "Production node/geometry: " << checks << " checks passed\n";
-        if (argc > 1) runBenchmarks();
         return 0;
     } catch (const std::exception& error) { std::cerr << "FAIL: " << error.what() << '\n'; return 1; }
 }

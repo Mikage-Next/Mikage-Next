@@ -126,9 +126,14 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
     /// places them, so they don't jump from the screen edges into the bars.
     private var controlsRevealed = false
     private var restoreGesture: UITapGestureRecognizer?
+    /// Watches for a tap on the game while the Skip quick action holds Ctrl.
+    private var skipStopGesture: UITapGestureRecognizer?
     private var controlSkipHeld: Bool {
         get { model.controlSkipHeld }
-        set { model.controlSkipHeld = newValue }
+        set {
+            model.controlSkipHeld = newValue
+            updateSkipStopGesture()
+        }
     }
 
     init(
@@ -196,6 +201,10 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
         floating.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         floating.idleOpacity = CGFloat(options.idleOpacity)
         floating.obstacles = { [weak hud] in hud?.occupiedFrame.map { [$0] } ?? [] }
+        floating.statsFrame = { [weak hud, weak floating] in
+            guard let hud, let floating, let frame = hud.dockedFrame else { return nil }
+            return hud.convert(frame, to: floating)
+        }
         floating.gameRect = { [weak self, weak floating] in
             guard let self, let floating else { return nil }
             return PerformanceHUDContainer.gameRect(for: self.model.performance.gameSize, in: floating.bounds)
@@ -301,8 +310,9 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
         }
         // The game turns auto and skip off itself (a click, a choice,
         // unread text); keep the quick actions' state current.
-        if (model.quickActions.contains(.auto) || model.quickActions.contains(.skip)) && !model.menuVisible {
-            refreshControls()
+        if (model.quickActions.contains(.auto) || model.quickActions.contains(.skip)) && !model.menuVisible
+            && UIApplication.shared.applicationState == .active {
+            refreshModes()
         }
         guard model.performanceVisible else { return }
         model.frameHistory.append(performance.isIdle ? nil : performance.frameTimeMilliseconds)
@@ -357,6 +367,22 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
 
     private func refreshControls() {
         let state = controls.state()
+        if model.controls != state {
+            model.controls = state
+        }
+        updateQuickActionStates()
+    }
+
+    /// The passive refresh: only the auto and skip bits change, through the
+    /// engine's cheap read when it has one. The other bits keep what the last
+    /// full read (menu, command) found.
+    private func refreshModes() {
+        guard let modeState = controls.modeState else {
+            refreshControls()
+            return
+        }
+        let modes: GameControlState = [.auto, .skip]
+        let state = model.controls.subtracting(modes).union(modeState().intersection(modes))
         if model.controls != state {
             model.controls = state
         }
@@ -525,6 +551,39 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
 
     @objc private func restoreBall() {
         setBallHidden(false)
+    }
+
+    /// Only a skip the player started with the Skip quick action stops on a
+    /// tap. The game's own skip lights the button too, but the game already
+    /// stops that one on a tap.
+    private func updateSkipStopGesture() {
+        let wanted = controlSkipHeld && options?.tapStopsSkip == true
+        if wanted, skipStopGesture == nil, let containerView {
+            let gesture = UITapGestureRecognizer(target: self, action: #selector(stopSkipOnTap))
+            gesture.cancelsTouchesInView = false
+            gesture.delaysTouchesEnded = false
+            gesture.delegate = self
+            containerView.addGestureRecognizer(gesture)
+            skipStopGesture = gesture
+        } else if !wanted, let skipStopGesture {
+            skipStopGesture.view?.removeGestureRecognizer(skipStopGesture)
+            self.skipStopGesture = nil
+        }
+    }
+
+    @objc private func stopSkipOnTap() {
+        guard controlSkipHeld, !model.menuVisible else { return }
+        AppDiagnostics.shared.event("overlay", "skip.tapStop")
+        stopSkipping()
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard gestureRecognizer === skipStopGesture else { return true }
+        // Taps on the game only: the floating buttons, the HUD and the
+        // menu have their own.
+        guard let view = touch.view else { return true }
+        let overlays: [UIView?] = [floatingControls, hudContainer, hostingController?.view]
+        return !overlays.contains { overlay in overlay.map { view.isDescendant(of: $0) } ?? false }
     }
 
     func gestureRecognizer(

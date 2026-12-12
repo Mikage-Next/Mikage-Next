@@ -4,11 +4,10 @@ import UIKit
 /// Settings › About Mikage: the app, its version, where its source lives,
 /// and the engine runtimes and libraries it is built from.
 struct AboutView: View {
-    @EnvironmentObject private var model: AppModel
     @State private var copied = false
-    @State private var showingWelcome = false
 
     private let buildInfo = AppBuildInfo()
+    private let catalog = LicenseCatalog.shared
 
     var body: some View {
         Form {
@@ -27,27 +26,19 @@ struct AboutView: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                ShareLink(item: feedbackTemplate) {
-                    SettingLabel("Send Feedback", systemImage: "envelope")
-                }
-                Button {
-                    showingWelcome = true
-                } label: {
-                    SettingLabel("Welcome Guide", systemImage: "sparkles")
-                }
             }
 
             Section {
-                ForEach(AboutCredits.engines) { engine in
+                ForEach(engines) { engine in
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: engine.name)
-                            Text(verbatim: engine.runtime)
+                            Text(verbatim: engine.engine ?? engine.name)
+                            Text(verbatim: engine.runtime ?? engine.name)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        LicenseBadge(license: engine.license)
+                        LicenseBadge(license: engine.spdx)
                     }
                     .padding(.vertical, 2)
                     .accessibilityElement(children: .combine)
@@ -55,7 +46,10 @@ struct AboutView: View {
             } header: {
                 Text("Engines")
             } footer: {
-                Text("Each engine is a separate open-source runtime built into the app.")
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Each engine is a separate open-source runtime built into the app.")
+                    Text("TyranoScript games run with the game’s own engine in WebKit; no TyranoScript code ships with Mikage.")
+                }
             }
 
             Section {
@@ -65,7 +59,7 @@ struct AboutView: View {
                     HStack {
                         Text("Open-Source Licenses")
                         Spacer()
-                        Text(verbatim: "\(AboutCredits.licenseCount)")
+                        Text(verbatim: "\(catalog?.itemCount ?? 0)")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -83,9 +77,6 @@ struct AboutView: View {
         .background(AppBackground())
         .navigationTitle("About Mikage")
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showingWelcome) {
-            WelcomeGuideView().environmentObject(model)
-        }
     }
 
     private var header: some View {
@@ -135,9 +126,8 @@ struct AboutView: View {
         .padding(.top, 8)
     }
 
-    /// The same report template as Settings › Send Feedback.
-    private var feedbackTemplate: String {
-        String(localized: "Mikage 0.1\nDevice: \(UIDevice.current.model)\nSystem: \(UIDevice.current.systemVersion)\nRenderer: \(model.settings.renderer.displayName)\nFull diagnostic log: Settings → Advanced → turn on Full Diagnostic Log, reproduce the issue, then export\nDescription:\nSteps to reproduce:")
+    private var engines: [LicenseCatalog.Item] {
+        catalog?.section("engines")?.items ?? []
     }
 
     private var versionText: String {
@@ -169,92 +159,6 @@ private struct AppMark: View {
     }
 }
 
-private struct LicenseBadge: View {
-    let license: String
-
-    var body: some View {
-        Text(verbatim: license)
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.tint)
-            .padding(.horizontal, 7)
-            .padding(.vertical, 3)
-            .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-    }
-}
-
-/// About › Open-Source Licenses: each component and a link to its license.
-private struct LicensesView: View {
-    var body: some View {
-        Form {
-            Section("App") {
-                row(AboutCredits.app)
-            }
-            Section("Engine Runtimes") {
-                ForEach(AboutCredits.engines) { row($0) }
-            }
-            Section {
-                ForEach(AboutCredits.libraries) { row($0) }
-            } header: {
-                Text("Libraries")
-            } footer: {
-                Text("Tap a row to read its full license text.")
-            }
-        }
-        .scrollContentBackground(.hidden)
-        .background(AppBackground())
-        .navigationTitle("Licenses")
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private func row(_ item: AboutCredits.Item) -> some View {
-        Link(destination: item.licenseURL) {
-            HStack {
-                Text(verbatim: item.runtime)
-                    .foregroundStyle(.primary)
-                Spacer()
-                LicenseBadge(license: item.license)
-            }
-        }
-    }
-}
-
 enum AboutCredits {
-    struct Item: Identifiable {
-        var id: String { runtime }
-        /// The engine a runtime plays, or the component's own name.
-        let name: String
-        let runtime: String
-        let license: String
-        let licenseURL: URL
-    }
-
-    static let sourceURL = URL(string: "https://github.com/itsCheney/Mikage-Next")!
-
-    static let app = item("Mikage", "Mikage", "GPL-3.0+", "https://github.com/itsCheney/Mikage-Next/blob/HEAD/LICENSE")
-
-    static let engines: [Item] = [
-        item("KiriKiri", "KRKRSDL3", "BSD-style", "https://github.com/itsCheney/krkrsdl3/blob/HEAD/LICENSE"),
-        item("ONScripter", "ONScripter Yuri", "GPL-2.0+", "https://github.com/itsCheney/OnscripterYuri/blob/HEAD/LICENSE"),
-        item("Artemis", "openArtemis", "MIT", "https://github.com/itsCheney/openartemis/blob/HEAD/LICENSE"),
-        item("Ren’Py", "Ren’Py 8", "MIT", "https://www.renpy.org/doc/html/license.html"),
-        item("SiglusEngine", "siglus_rs", "MPL-2.0", "https://github.com/itsCheney/siglus_rs/blob/HEAD/LICENSE-MPL-2.0"),
-        item("FVP", "rfvp", "MPL-2.0", "https://github.com/itsCheney/rfvp/blob/HEAD/LICENSE"),
-        item("BGI", "ethornell-rs", "MPL-2.0", "https://www.mozilla.org/MPL/2.0/"),
-        item("YU-RIS", "MikageYURIS", "GPL-3.0+", "https://github.com/itsCheney/MikageYURIS/blob/HEAD/LICENSE"),
-        item("CMVS", "MikageCMVS", "MIT / Apache-2.0", "https://github.com/itsCheney/MikageCMVS/blob/HEAD/LICENSE-MIT"),
-        item("SoftPAL", "MikageSoftPAL", "MPL-2.0", "https://github.com/itsCheney/MikageSoftPAL/blob/HEAD/LICENSE-MPL-2.0"),
-    ]
-
-    static let libraries: [Item] = [
-        item("SDL3", "SDL3", "zlib", "https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt"),
-        item("sdl2-compat", "sdl2-compat", "zlib", "https://github.com/libsdl-org/sdl2-compat/blob/main/LICENSE.txt"),
-        item("MetalANGLE", "MetalANGLE", "BSD-3", "https://github.com/kakashidinho/metalangle/blob/master/LICENSE"),
-        item("FreeType", "FreeType", "FTL", "https://freetype.org/license.html"),
-    ]
-
-    static var licenseCount: Int { 1 + engines.count + libraries.count }
-
-    private static func item(_ name: String, _ runtime: String, _ license: String, _ url: String) -> Item {
-        Item(name: name, runtime: runtime, license: license, licenseURL: URL(string: url)!)
-    }
+    static let sourceURL = URL(string: "https://github.com/Mikage-Next/Mikage-Next")!
 }

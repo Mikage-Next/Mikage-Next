@@ -94,7 +94,7 @@ The P0 capability fixture covers all 85 appendix names: 70 software registration
 canonical objects and aliases. Repeated audits never set method parameters,
 register missing methods, show a message box or render pixels.
 
-`metal-layer-tests --audit-capabilities` writes JSON with registration, descriptor,
+`TVPTestCapabilityAuditJSON` (checked for stability by `CapabilityAuditTests`) produces JSON with registration, descriptor,
 static input/format/parameter/geometry/alias/alpha contracts and separately supplied
 backend facts. On portable hosts `deviceDouble=true`; `backendAvailable=true`
 means that the double bound successfully and does not establish native Metal.

@@ -13,6 +13,8 @@ struct PlayerSettings: Codable {
     /// The floating buttons beside the menu button, in order; at most
     /// `QuickActionKind.limit`.
     var quickActions = QuickActionKind.defaults
+    /// A tap on the game stops a skip started with the Skip quick action.
+    var tapStopsSkip = true
     /// Widens games narrower than 16:9 (such as 4:3) to 16:9. Off by
     /// default: a 4:3 game stays 4:3. Either way the game is letterboxed.
     var stretchToScreen = false
@@ -39,6 +41,10 @@ struct PlayerSettings: Codable {
     var titleDisplay = TitleDisplay.storageDefault
     var bannerArt = BannerArt.storageDefault
     var hideSensitiveImages = true
+    /// Reads the public NextMoe catalog for ErogameScape, DLsite and
+    /// NextMoe ratings, play lengths and links, and to pair VNDB and
+    /// Bangumi entries by id. Needs no account.
+    var useNextMoe = true
 
     init() {}
 
@@ -65,6 +71,7 @@ struct PlayerSettings: Codable {
             .filter { seen.insert($0).inserted }
             .prefix(QuickActionKind.limit)
             .map { $0 }
+        tapStopsSkip = value(.tapStopsSkip, fallback.tapStopsSkip)
         stretchToScreen = value(.stretchToScreen, fallback.stretchToScreen)
         respectSilentMode = value(.respectSilentMode, fallback.respectSilentMode)
         performance = value(.performance, fallback.performance)
@@ -79,6 +86,7 @@ struct PlayerSettings: Codable {
         titleDisplay = value(.titleDisplay, fallback.titleDisplay)
         bannerArt = value(.bannerArt, fallback.bannerArt)
         hideSensitiveImages = value(.hideSensitiveImages, fallback.hideSensitiveImages)
+        useNextMoe = value(.useNextMoe, fallback.useNextMoe)
     }
 }
 
@@ -242,15 +250,12 @@ enum CoverLayout: String, StoredSetting {
         }
     }
 
-    /// Explains the layout under its picker.
-    var footer: String {
+    /// A short description shown under the name in the Library menu.
+    var menuSubtitle: String {
         switch self {
-        case .original:
-            return String(localized: "Every cover fills a 16:9 card and is cropped around its center.")
-        case .adaptive:
-            return String(localized: "Portrait covers show whole over a blurred copy of themselves; wider covers are cropped around their subject.")
-        case .masonry:
-            return String(localized: "Each card takes the shape of its cover, so nothing is cropped.")
+        case .original: return String(localized: "Fill 16:9, crop the center")
+        case .adaptive: return String(localized: "Show portrait covers whole")
+        case .masonry: return String(localized: "Each card takes its cover’s shape")
         }
     }
 }

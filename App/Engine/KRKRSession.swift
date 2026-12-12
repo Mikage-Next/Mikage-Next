@@ -29,6 +29,7 @@ struct KRKRLaunchConfiguration {
     let idleOpacity: Double
     let threeFingerMenu: Bool
     var quickActions: [QuickActionKind] = QuickActionKind.defaults
+    var tapStopsSkip = true
     let stretchToScreen: Bool
     let respectSilentMode: Bool
     let performance: Bool
@@ -43,6 +44,8 @@ struct KRKRLaunchConfiguration {
     /// The script encoding of an FVP, BGI or YU-RIS game; nil lets the YU-RIS
     /// runtime tell it from the scripts.
     var textEncoding: GameTextEncoding? = .shiftJIS
+    /// The language of a Silky game; nil follows the device's languages.
+    var gameLanguage: GameLanguage? = nil
 }
 
 enum KRKRSessionState: Equatable {
@@ -236,6 +239,7 @@ final class NativeKRKRSession: NSObject, KRKRSession {
             controls: GameControls(
                 run: { MikageKRKRRunCommand($0.rawValue) },
                 state: { GameControlState(rawValue: MikageKRKRGameControls()) },
+                modeState: { GameControlState(rawValue: MikageKRKRGameModes()) },
                 setControlSkip: { MikageKRKRSetControlSkip($0) },
                 sendPointer: { MikageKRKRSendPointer($0.rawValue, Float($1.x), Float($1.y)) }
             ),
@@ -580,6 +584,7 @@ final class NativeKRKRSession: NSObject, KRKRSession {
                     ("ringBytes", diagnosticStats.metalRingBytes),
                     ("commandBuffers", diagnosticStats.metalSubmits),
                     ("emoteLayerDirectDraws", diagnosticStats.emoteLayerDirectDraws),
+                    ("emoteUnchangedDrawsSkipped", diagnosticStats.emoteUnchangedDrawsSkipped),
                     ("emoteLayerGPUCopies", diagnosticStats.emoteLayerGPUCopies),
                     ("emoteLayerGPUCopyBytes", diagnosticStats.emoteLayerGPUCopyBytes),
                     ("emoteCaptureGPUCopies", diagnosticStats.emoteCaptureGPUCopies),

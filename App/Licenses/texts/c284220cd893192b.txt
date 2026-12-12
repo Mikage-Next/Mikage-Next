@@ -1,0 +1,4 @@
+The LZMA SDK files under cpp/plugins/Kirikiroid2/7zip (7-Zip 24.09) were written by Igor Pavlov and are placed in the public domain. The source files state it in their headers, for example:
+
+  LzmaDec.c -- LZMA Decoder
+  2023-04-07 : Igor Pavlov : Public domain

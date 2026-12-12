@@ -34,16 +34,6 @@ void NativeLayerInitializationTests(SDL_Window* window) {
     for(int y=0;y<4;++y) for(int x=0;x<4;++x)
         Require(actual[y*4+x]==(x>=1 && x<3 && y>=1 && y<3 ? maskPatch[(y-1)*2+x-1] : 0),"R8 partial zero border");
     gpu.DestroyLayerTexture(mask);
-    void* asynchronous=make();
-    auto request=std::make_shared<krkrsdl3::AsyncLayerReadback>();
-    const int asyncSubmits=krkrsdl3::g_metalSubmits,asyncWaits=krkrsdl3::g_syncWaits;
-    Require(gpu.RequestLayerTextureRegionRead(asynchronous,{1,1,3,3},request),"pending async region read");
-    Require(krkrsdl3::g_metalSubmits==asyncSubmits && krkrsdl3::g_syncWaits==asyncWaits,"pending async read added submit/wait");
-    Require(gpu.ReadLayerTexture(asynchronous,actual,pitch),"async verification submission");
-    const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(5);
-    while(!request->completed.load(std::memory_order_acquire) && std::chrono::steady_clock::now()<deadline) SDL_Delay(1);
-    Require(request->completed.load(std::memory_order_acquire) && !request->failed.load() && request->pitch==8,"pending async completion");
-    zero(request->rgba);request->ReleaseStorage();gpu.DestroyLayerTexture(asynchronous);
     uint8_t patch[16];std::memset(patch,0xa7,sizeof(patch));
     Require(gpu.UpdateLayerTexture(target,patch,8,{1,1,3,3}),"pending partial upload");
     Require(gpu.ReadLayerTexture(target,actual,pitch),"partial upload read");

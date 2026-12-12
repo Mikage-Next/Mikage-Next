@@ -581,6 +581,70 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(try GameScanner.detectEngines(in: other), [])
     }
 
+    func testSilkyGameStartsFromItsFolder() throws {
+        // Patch.xml lists the archives; the launcher sits beside them.
+        let fuyukuru = try directory("Fuyukuru")
+        try Data("<GameFile/>".utf8).write(to: fuyukuru.appendingPathComponent("Patch.xml"))
+        try Data("arc".utf8).write(to: fuyukuru.appendingPathComponent("script.arc"))
+        try Data("MZ".utf8).write(to: fuyukuru.appendingPathComponent("fuyukuru.exe"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: fuyukuru), [.silky])
+        XCTAssertEqual(try GameScanner.startupCandidates(in: fuyukuru, engine: .silky).map(\.relativePath), ["."])
+        XCTAssertEqual(GameTextEncoding.choices(for: .silky), [])
+
+        // FileInfo.xml (Japanese builds), with a translation folder.
+        let kimaten = try directory("Kimaten2")
+        try Data("<GameFile/>".utf8).write(to: kimaten.appendingPathComponent("FILEINFO.XML"))
+        try Data("arc".utf8).write(to: kimaten.appendingPathComponent("Script.arc"))
+        try FileManager.default.createDirectory(at: kimaten.appendingPathComponent("kimaten2_chs", isDirectory: true), withIntermediateDirectories: true)
+        XCTAssertEqual(try GameScanner.detectEngines(in: kimaten), [.silky])
+
+        // updateInfo.json (the later builds).
+        let doukyuusei = try directory("Doukyuusei")
+        try Data("{}".utf8).write(to: doukyuusei.appendingPathComponent("updateInfo.json"))
+        try Data("arc".utf8).write(to: doukyuusei.appendingPathComponent("image.arc"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: doukyuusei), [.silky])
+
+        // script.arc alone is told by the game's executable.
+        let apeiria = try directory("Apeiria")
+        try Data("arc".utf8).write(to: apeiria.appendingPathComponent("script.arc"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: apeiria), [])
+        try Data("MZ".utf8).write(to: apeiria.appendingPathComponent("Apeiria.exe"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: apeiria), [.silky])
+
+        // A listing without archives is not a game.
+        let listing = try directory("Listing")
+        try Data("<GameFile/>".utf8).write(to: listing.appendingPathComponent("Patch.xml"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: listing), [])
+
+        // A BGI folder is not a Silky game, whatever else sits beside it.
+        let bgi = try directory("BGI Game")
+        try Data("arc".utf8).write(to: bgi.appendingPathComponent("SYSTEM.ARC"))
+        try Data("arc".utf8).write(to: bgi.appendingPathComponent("data01000.arc"))
+        try Data("arc".utf8).write(to: bgi.appendingPathComponent("script.arc"))
+        try Data("<GameFile/>".utf8).write(to: bgi.appendingPathComponent("Patch.xml"))
+        try Data("MZ".utf8).write(to: bgi.appendingPathComponent("doujin.exe"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: bgi), [.bgi])
+        XCTAssertEqual(try GameScanner.startupCandidates(in: bgi, engine: .silky), [])
+    }
+
+    func testGameLanguageIsKeptWithTheRecord() throws {
+        try repository.ensureStructure()
+        let folder = repository.gamesRoot.appendingPathComponent("Kimaten2")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("<GameFile/>".utf8).write(to: folder.appendingPathComponent("Patch.xml"))
+        try Data("arc".utf8).write(to: folder.appendingPathComponent("script.arc"))
+        _ = try repository.scan()
+        var game = try repository.load().first { $0.folderName == "Kimaten2" }!
+        XCTAssertEqual(game.engine, .silky)
+        XCTAssertNil(repository.gameLanguage(for: game))
+        game = try repository.chooseGameLanguage(.simplifiedChinese, for: game)
+        _ = try repository.scan()
+        game = try repository.load().first { $0.id == game.id }!
+        XCTAssertEqual(repository.gameLanguage(for: game), .simplifiedChinese)
+        game = try repository.chooseGameLanguage(nil, for: game)
+        XCTAssertNil(repository.gameLanguage(for: game))
+    }
+
     func testYurisGameStartsFromItsFolderOrAPackedPatch() throws {
         let folder = try directory("Erewhon")
         let pac = folder.appendingPathComponent("pac", isDirectory: true)

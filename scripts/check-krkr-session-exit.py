@@ -60,7 +60,11 @@ void ResetEmotePlayerSession() {
 }
 void ClearSharedEmoteResourceCache(const char*) { emoteCacheRetained=false; ++emoteCacheClears; }
 void TrimSharedEmoteResourceCache(const char*) { emoteCacheRetained=false; ++emoteCacheTrims; }
+struct EmoteSharedResourceCacheStats { std::size_t retainedBytes=0, entries=0; };
+EmoteSharedResourceCacheStats GetSharedEmoteResourceCacheStats() { return {}; }
 }
+int compactLogs;
+void TVPConsoleLog(const char*, ...) { ++compactLogs; }
 void TVPInvalidateMovieSession() {} void TVPFinalizeVideoOverlaySession() {}
 void TVPResetXP3FilterSession() { assert(backendAlive); }
 void* TVPGetScriptEngine() { return vmAlive ? reinterpret_cast<void*>(1) : nullptr; }
@@ -141,17 +145,17 @@ int main() {
     }
     assert(saves==50 && stoppedLoaders==50);
     assert(emoteCacheClears==100);
-    // Games call System.doCompact() routinely, so a compact must shed entries
-    // without discarding the whole decoded-resource cache.
-    const int trimsBefore=emoteCacheTrims, clearsBefore=emoteCacheClears;
+    // Games call System.doCompact() routinely (NEKOPARA Vol. 4: every scene
+    // change), so a compact keeps the decoded-resource cache; it only logs.
+    // Low-memory warnings clear the cache elsewhere.
+    const int trimsBefore=emoteCacheTrims, clearsBefore=emoteCacheClears, logsBefore=compactLogs;
     emoteCacheRetained=true;
     TVPClearEmoteResourceCacheCallback.OnCompact(TVP_COMPACT_LEVEL_MINIMIZE-1);
-    assert(emoteCacheTrims==trimsBefore && emoteCacheRetained);
+    assert(emoteCacheTrims==trimsBefore && emoteCacheRetained && compactLogs==logsBefore);
     TVPClearEmoteResourceCacheCallback.OnCompact(TVP_COMPACT_LEVEL_MINIMIZE);
-    assert(emoteCacheTrims==trimsBefore+1 && !emoteCacheRetained);
-    emoteCacheRetained=true;
+    assert(emoteCacheTrims==trimsBefore && emoteCacheRetained && compactLogs==logsBefore+1);
     TVPClearEmoteResourceCacheCallback.OnCompact(TVP_COMPACT_LEVEL_MAX);
-    assert(emoteCacheTrims==trimsBefore+2 && emoteCacheClears==clearsBefore);
+    assert(emoteCacheTrims==trimsBefore && emoteCacheRetained && emoteCacheClears==clearsBefore);
     // Startup can fail before OnExit; destruction still drops retained entries.
     emoteCacheRetained=true;
     { tTVPApplication partialStartup; }

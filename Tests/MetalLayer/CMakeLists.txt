@@ -99,6 +99,7 @@ add_custom_command(OUTPUT "${GENERATED_AFFINE_MATH}"
     DEPENDS "${UNIV_SHADER_SOURCE}" "${CMAKE_CURRENT_LIST_DIR}/extract-affine-math.py"
     VERBATIM)
 add_executable(metal-layer-tests MetalLayerTests.cpp BitmapOverwriteTests.cpp TriangleProfileTests.cpp TestPlatform.cpp
+    ../Support/RenderBackendBase.cpp
     PrimaryCompletionTests.cpp "${GENERATED_PRIMARY_COMPLETION}"
     CapabilityAuditTests.cpp CompilationFailureTests.cpp OperationContractTests.cpp C0ProfileTests.cpp
     P1AShaderTests.cpp
@@ -111,6 +112,10 @@ add_executable(metal-layer-tests MetalLayerTests.cpp BitmapOverwriteTests.cpp Tr
     "${CORE}/plugins/extrans/ripple.cpp" "${CORE}/plugins/extrans/turn.cpp"
     "${CORE}/plugins/extrans/turntrans_table.cpp" "${CORE}/plugins/extrans/rotatebase.cpp"
     "${CORE}/plugins/extrans/rotatetrans.cpp"
+    "${CORE}/plugins/extNagano/scanline.cpp" "${CORE}/plugins/extNagano/rgbfade.cpp"
+    "${CORE}/plugins/extNagano/zoomfade.cpp" "${CORE}/plugins/extNagano/imagewipe.cpp"
+    "${CORE}/plugins/extNagano/blurfade.cpp" "${CORE}/plugins/extNagano/spin.cpp"
+    "${CORE}/plugins/extNagano/multiripple.cpp" "${CORE}/plugins/extNagano/book.cpp"
     P1BShaderTests.cpp
     P1AGammaTests.cpp
     "${GENERATED_TRIANGLE_BRIDGE}" "${GENERATED_AFFINE_MATH}"
@@ -125,7 +130,7 @@ foreach(dir archive main media/font media/image media/movie media/sound msg rend
     target_include_directories(metal-layer-tests PRIVATE "${CORE}/core/${dir}")
 endforeach()
 target_include_directories(metal-layer-tests PRIVATE "${CMAKE_CURRENT_BINARY_DIR}"
-    "${CORE}/tjs2" "${CORE}/environ" "${CORE}/plugins" "${CORE}/plugins/extrans")
+    "${CORE}/tjs2" "${CORE}/environ" "${CORE}/plugins" "${CORE}/plugins/extrans" "${CORE}/plugins/extNagano")
 target_compile_definitions(metal-layer-tests PRIVATE TJS_NO_REGEXP=1 _ONLYCONSOLE=1)
 if(WIN32)
     target_include_directories(metal-layer-tests PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../EmotePerformance/NodeStubs")
@@ -190,7 +195,6 @@ add_test(NAME plutovg-exact-capture COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_LIST_DIR}/compare-plutovg-oracle.py"
     "$<TARGET_FILE:plutovg-upstream-pixels>" "$<TARGET_FILE:plutovg-patched-pixels>")
 add_test(NAME metal-layer-tests COMMAND metal-layer-tests)
-add_test(NAME metal-layer-capability-audit COMMAND metal-layer-tests --audit-capabilities)
 add_test(NAME layer-diagnostics-parser COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/test-layer-diagnostics.py")
 add_test(NAME c2-window-emitter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/test-c2-window-emitter.py")
 add_test(NAME image-window-emitter COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/test-image-window-emitter.py")

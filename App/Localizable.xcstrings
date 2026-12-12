@@ -50,6 +50,22 @@
         }
       }
     },
+    "%@ free" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空き %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用 %@"
+          }
+        }
+      }
+    },
     "%@ in total" : {
       "localizations" : {
         "ja" : {
@@ -95,6 +111,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%3$@ 共 %2$@，还剩 %1$@"
+          }
+        }
+      }
+    },
+    "%@ of %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@"
+          }
+        }
+      }
+    },
+    "%@ of %@ · %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ · %3$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ / %2$@ · %3$@"
           }
         }
       }
@@ -182,6 +230,54 @@
         }
       }
     },
+    "%@ · %lld files · from Files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld ファイル · ファイルアプリから"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld 个文件 · 来自“文件”"
+          }
+        }
+      }
+    },
+    "%@ · %lld files · in Mikage’s folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld ファイル · Mikage のフォルダ内"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld 个文件 · 在 Mikage 的文件夹中"
+          }
+        }
+      }
+    },
+    "%@ · %lld to extract" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · 展開待ち %2$lld 件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld 个待解压"
+          }
+        }
+      }
+    },
     "%@ · from the Files app" : {
       "localizations" : {
         "ja" : {
@@ -258,6 +354,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@，%2$@"
+          }
+        }
+      }
+    },
+    "%@/ · %lld files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/ · %2$lld ファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@/ · %2$lld 个文件"
+          }
+        }
+      }
+    },
+    "%lld files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个文件"
           }
         }
       }
@@ -430,6 +558,38 @@
         }
       }
     },
+    "%lld more" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか %lld 件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另外 %lld 项"
+          }
+        }
+      }
+    },
+    "%lld names have unreadable characters" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件の名前に読めない文字があります"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个名称含有无法读取的字符"
+          }
+        }
+      }
+    },
     "%lld ratings" : {
       "localizations" : {
         "en" : {
@@ -530,6 +690,22 @@
         }
       }
     },
+    "%lld/2" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/2"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/2"
+          }
+        }
+      }
+    },
     "3-finger tap restores" : {
       "localizations" : {
         "ja" : {
@@ -594,6 +770,22 @@
         }
       }
     },
+    "A Game Folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのフォルダ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件夹"
+          }
+        }
+      }
+    },
     "A KRKR game is already running." : {
       "localizations" : {
         "ja" : {
@@ -622,6 +814,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "写一句感想（可选）"
+          }
+        }
+      }
+    },
+    "A ZIP, RAR or 7z File" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP、RAR、7z ファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP、RAR 或 7z 文件"
+          }
+        }
+      }
+    },
+    "about %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约 %@"
           }
         }
       }
@@ -706,6 +930,22 @@
         }
       }
     },
+    "Add a Game" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加游戏"
+          }
+        }
+      }
+    },
     "Add Game" : {
       "localizations" : {
         "ja" : {
@@ -718,6 +958,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加游戏"
+          }
+        }
+      }
+    },
+    "Add Here" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここに追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到这里"
+          }
+        }
+      }
+    },
+    "Add the Archive" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加压缩包"
           }
         }
       }
@@ -770,6 +1042,22 @@
         }
       }
     },
+    "All %lld names read correctly" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件の名前すべてが正しく読めます"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部 %lld 个名称都能正确读取"
+          }
+        }
+      }
+    },
     "All Games" : {
       "localizations" : {
         "ja" : {
@@ -818,6 +1106,22 @@
         }
       }
     },
+    "Another game" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のゲーム"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个游戏"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "ja" : {
@@ -830,6 +1134,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "外观"
+          }
+        }
+      }
+    },
+    "Archives inside archives are fine too" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ内のアーカイブにも対応"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩包里套压缩包也可以"
+          }
+        }
+      }
+    },
+    "Archives made on a Mac or with 7-Zip" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac や 7-Zip で作ったアーカイブ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Mac 或用 7-Zip 制作的压缩包"
           }
         }
       }
@@ -1006,22 +1342,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "差"
-          }
-        }
-      }
-    },
-    "Bangumi and VNDB" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bangumi と VNDB"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bangumi 和 VNDB"
           }
         }
       }
@@ -1218,6 +1538,102 @@
         }
       }
     },
+    "Bundled with build %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビルド %@ に同梱"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置于构建 %@"
+          }
+        }
+      }
+    },
+    "Can’t Open This Archive" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアーカイブを開けません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开此压缩包"
+          }
+        }
+      }
+    },
+    "Chinese Windows, most CHS patches" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中国語版 Windows、ほとんどの中国語パッチ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中文版 Windows，多数汉化补丁"
+          }
+        }
+      }
+    },
+    "Choose a ZIP, RAR or 7z archive." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP、RAR、7z のアーカイブを選んでください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请选择 ZIP、RAR 或 7z 压缩包。"
+          }
+        }
+      }
+    },
+    "Choose Again" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選び直す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新选择"
+          }
+        }
+      }
+    },
+    "Choose…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择…"
+          }
+        }
+      }
+    },
     "CMVS failed to start." : {
       "localizations" : {
         "ja" : {
@@ -1278,6 +1694,486 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CMVS 已停止：%@"
+          }
+        }
+      }
+    },
+    "Copied from a PC or another device" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PCや他のデバイスからコピーしたもの"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从电脑或其他设备拷贝而来"
+          }
+        }
+      }
+    },
+    "Copy a game’s folder or archive into Mikage › Documents in the Files app, or drag it onto the library." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルAppでゲームのフォルダまたはアーカイブを Mikage › Documents にコピーするか、ライブラリにドラッグします。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“文件”App 中将游戏文件夹或压缩包拷贝到 Mikage › Documents，或直接拖到游戏库上。"
+          }
+        }
+      }
+    },
+    "Copy the Folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダをコピー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝文件夹"
+          }
+        }
+      }
+    },
+    "Documents" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents"
+          }
+        }
+      }
+    },
+    "Drag and Drop" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドラッグ＆ドロップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖放"
+          }
+        }
+      }
+    },
+    "Drag game folders or archives from Files or another app onto the library. Mikage adds them for you." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルAppや他のAppからゲームのフォルダやアーカイブをライブラリにドラッグすると、Mikage が追加します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将游戏文件夹或压缩包从“文件”或其他 App 拖到游戏库上，Mikage 会为你添加。"
+          }
+        }
+      }
+    },
+    "Every license text ships inside Mikage and opens without a connection." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのライセンス本文は Mikage に同梱されており、接続なしで開けます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有许可证文本都内置于 Mikage 中，无需联网即可查看。"
+          }
+        }
+      }
+    },
+    "Files › On My iPad › Mikage" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル › このiPad内 › Mikage"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件 › 我的 iPad › Mikage"
+          }
+        }
+      }
+    },
+    "Files › On My iPhone › Mikage" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル › このiPhone内 › Mikage"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件 › 我的 iPhone › Mikage"
+          }
+        }
+      }
+    },
+    "Fonts & Content" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォントとコンテンツ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字体与内容"
+          }
+        }
+      }
+    },
+    "Game folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームフォルダ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件夹"
+          }
+        }
+      }
+    },
+    "I Don’t Have One Yet" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ持っていません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我还没有游戏"
+          }
+        }
+      }
+    },
+    "In the Files app, copy the whole game folder into Mikage › Documents. It shows up the next time you open the app." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルAppで、ゲームのフォルダごと Mikage › Documents にコピーします。次にAppを開くと表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“文件”App 中，将整个游戏文件夹拷贝到 Mikage › Documents。下次打开 App 时它就会出现。"
+          }
+        }
+      }
+    },
+    "License" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライセンス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "许可证"
+          }
+        }
+      }
+    },
+    "License list unavailable in this build." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このビルドではライセンス一覧を利用できません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本中无法提供许可证列表。"
+          }
+        }
+      }
+    },
+    "No hurry. Games go in Mikage › Documents in the Files app, as a folder or an archive." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "急ぐ必要はありません。ゲームはフォルダまたはアーカイブとして、ファイルAppの Mikage › Documents に入れます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不着急。游戏以文件夹或压缩包的形式放在“文件”App 的 Mikage › Documents 中。"
+          }
+        }
+      }
+    },
+    "On iPad, drag from Files in Split View or Slide Over. Let go on the red strip to cancel." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPadでは、Split View または Slide Over でファイルAppからドラッグします。赤い帯の上で指を離すとキャンセルされます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPad 上，请在“分屏”或“侧拉”中从“文件”拖动。在红色条上松手即可取消。"
+          }
+        }
+      }
+    },
+    "One tap to Quick Save, Skip and more. You pick them on the next page." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワンタップでクイックセーブやスキップなどを実行。次のページで選べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点一下即可快速存档、快进等。你可以在下一页选择。"
+          }
+        }
+      }
+    },
+    "Open Files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“文件”"
+          }
+        }
+      }
+    },
+    "Opens a new GitHub issue with your version, device and system already filled in. You can edit everything before you send it." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン、デバイス、システムの情報が入力済みの新しい GitHub issue を開きます。送信前にすべて編集できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将打开一个新的 GitHub issue，并已填好你的版本、设备和系统信息。发送前你可以修改所有内容。"
+          }
+        }
+      }
+    },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld ページ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 页，共 %lld 页"
+          }
+        }
+      }
+    },
+    "Pick up to two buttons to float beside the game. Each runs with one tap." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームの横に浮かべるボタンを最大2つまで選びます。ワンタップで実行できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多选择两个按钮悬浮在游戏旁边，轻点即可执行。"
+          }
+        }
+      }
+    },
+    "Put the ZIP, RAR or 7z file in Mikage › Documents, or tap + in the library. Mikage unpacks it for you." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP、RAR、7z ファイルを Mikage › Documents に入れるか、ライブラリの + をタップします。展開は Mikage が行います。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 ZIP、RAR 或 7z 文件放入 Mikage › Documents，或点按游戏库中的 +。Mikage 会为你解压。"
+          }
+        }
+      }
+    },
+    "Report an Issue" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題を報告"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题"
+          }
+        }
+      }
+    },
+    "Rust Crates" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rust クレート"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rust 依赖库"
+          }
+        }
+      }
+    },
+    "See where games go, for later" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームの置き場所を確認しておく"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先了解游戏放在哪里，以后再用"
+          }
+        }
+      }
+    },
+    "Silky failed to start." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky の起動に失敗しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky 启动失败。"
+          }
+        }
+      }
+    },
+    "Silky failed to start: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky の起動に失敗しました：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky 启动失败：%@"
+          }
+        }
+      }
+    },
+    "Silky stopped." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky が停止しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky 已停止。"
+          }
+        }
+      }
+    },
+    "Silky stopped: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky が停止しました：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky 已停止：%@"
           }
         }
       }
@@ -1586,6 +2482,22 @@
         }
       }
     },
+    "Contents" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内容"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内容"
+          }
+        }
+      }
+    },
     "Continue from Latest Save" : {
       "localizations" : {
         "ja" : {
@@ -1662,6 +2574,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法更改文本编码：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t change the language: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語を変更できませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更改语言：%@"
           }
         }
       }
@@ -1938,22 +2866,6 @@
         }
       }
     },
-    "Covers and synopses load without an account. Connect to sync your status, ratings and comments to your lists." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ログインしなくてもカバーとあらすじは取得できます。接続すると、ステータス・評価・ひとことがリストに同期されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "不登录也能获取封面和简介。连接账号后，游玩状态、评分和短评会同步到你的收藏。"
-          }
-        }
-      }
-    },
     "Create a Bangumi Account" : {
       "localizations" : {
         "ja" : {
@@ -2066,6 +2978,22 @@
         }
       }
     },
+    "Delete Archive After Import" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み込み後にアーカイブを削除"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入后删除压缩包"
+          }
+        }
+      }
+    },
     "Delete Game and Saves" : {
       "localizations" : {
         "ja" : {
@@ -2174,22 +3102,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除这些游戏的文件，存档、游玩记录和封面会保留。之后重新导入游戏，存档会自动恢复。"
-          }
-        }
-      }
-    },
-    "Details" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "作品情報"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "资料"
           }
         }
       }
@@ -2434,22 +3346,6 @@
         }
       }
     },
-    "Each card takes the shape of its cover, so nothing is cropped." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "各カードはカバー本来の比率で表示され、トリミングされません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "每张卡片按封面原本的比例显示，不做裁切。"
-          }
-        }
-      }
-    },
     "Each game’s savedata" : {
       "localizations" : {
         "ja" : {
@@ -2612,22 +3508,6 @@
         }
       }
     },
-    "Every cover fills a 16:9 card and is cropped around its center." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "すべてのカバーを 16:9 のカードいっぱいに表示し、中央を基準にトリミングします。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "所有封面铺满 16:9 卡片，从中间裁切。"
-          }
-        }
-      }
-    },
     "Everything Else" : {
       "localizations" : {
         "ja" : {
@@ -2740,6 +3620,166 @@
         }
       }
     },
+    "Extract" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解压"
+          }
+        }
+      }
+    },
+    "Extracting %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を展開中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在解压 %@"
+          }
+        }
+      }
+    },
+    "Extracting %@, %lld%%" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ を展開中、%2$lld%%"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在解压 %1$@，%2$lld%%"
+          }
+        }
+      }
+    },
+    "Extracting goes on in the background. You can leave Mikage." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開はバックグラウンドで続きます。Mikage を離れても大丈夫です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解压会在后台继续，你可以离开 Mikage。"
+          }
+        }
+      }
+    },
+    "Extracting needs %@, and %@ is free. Remove games or saves in Settings › Storage, then try again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開には %1$@ 必要ですが、空きは %2$@ です。「設定 › ストレージ」でゲームやセーブを削除してから、もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解压需要 %1$@，但仅剩 %2$@ 可用。请在“设置 › 储存空间”中删除游戏或存档后再试。"
+          }
+        }
+      }
+    },
+    "Extracting was stopped." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開を中止しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解压已停止。"
+          }
+        }
+      }
+    },
+    "Extracting · %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開中 · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解压中 · %@"
+          }
+        }
+      }
+    },
+    "Extracting “%@” needs %@, and %@ is free. Remove games or saves in Settings › Storage, then try again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」の展開には %2$@ 必要ですが、空きは %3$@ です。「設定 › ストレージ」でゲームやセーブを削除してから、もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解压“%1$@”需要 %2$@，但仅剩 %3$@ 可用。请在“设置 › 储存空间”中删除游戏或存档后再试。"
+          }
+        }
+      }
+    },
+    "Extracting…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開中…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在解压…"
+          }
+        }
+      }
+    },
+    "Extraction Stopped" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開を中断しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "解压已中断"
+          }
+        }
+      }
+    },
     "Fetching covers and details from Bangumi and VNDB…" : {
       "localizations" : {
         "ja" : {
@@ -2752,6 +3792,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在从 Bangumi 和 VNDB 获取封面与资料…"
+          }
+        }
+      }
+    },
+    "File Names" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル名"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件名"
           }
         }
       }
@@ -2934,6 +3990,38 @@
         }
       }
     },
+    "Found from the file list, before anything is extracted. Change the folder name if one with the same name is already in your library." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル一覧から検出しました（まだ何も展開していません）。同じ名前のフォルダがライブラリにある場合は、フォルダ名を変更してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "根据文件列表识别，尚未解压任何内容。如果资料库中已有同名文件夹，请修改文件夹名称。"
+          }
+        }
+      }
+    },
+    "Found: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検出：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "识别为：%@"
+          }
+        }
+      }
+    },
     "Frame time" : {
       "localizations" : {
         "ja" : {
@@ -2978,6 +4066,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "释放 %@"
+          }
+        }
+      }
+    },
+    "From the Files app · %lld to extract" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルアプリから · 展開待ち %lld 件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自“文件”App · %lld 个待解压"
           }
         }
       }
@@ -3078,6 +4182,22 @@
         }
       }
     },
+    "Game" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲーム"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏"
+          }
+        }
+      }
+    },
     "Game Cover" : {
       "localizations" : {
         "ja" : {
@@ -3154,6 +4274,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "游戏文件和存档都会被永久删除，游玩记录仍会保留在 Bangumi 和 VNDB。"
+          }
+        }
+      }
+    },
+    "Game Folder in Archive" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ内のゲームフォルダ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩包内的游戏文件夹"
           }
         }
       }
@@ -3478,6 +4614,22 @@
         }
       }
     },
+    "Import Archive" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブを読み込む"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入压缩包"
+          }
+        }
+      }
+    },
     "Import Folder" : {
       "localizations" : {
         "ja" : {
@@ -3624,6 +4776,38 @@
         }
       }
     },
+    "Japanese (Shift-JIS)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本語 (Shift-JIS)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日文 (Shift-JIS)"
+          }
+        }
+      }
+    },
+    "Japanese Windows" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本語版 Windows"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日文版 Windows"
+          }
+        }
+      }
+    },
     "Jump Back" : {
       "localizations" : {
         "ja" : {
@@ -3685,6 +4869,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刚刚"
+          }
+        }
+      }
+    },
+    "Keep Extracting" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開を続ける"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "继续解压"
+          }
+        }
+      }
+    },
+    "Keep Mikage open. The screen stays on until it’s done. If you leave, extracting pauses and goes on when you come back." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage を開いたままにしてください。完了するまで画面は消えません。離れると展開は一時停止し、戻ると再開します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请保持 Mikage 打开。完成前屏幕会保持常亮。如果离开，解压会暂停，回来后继续。"
           }
         }
       }
@@ -4283,22 +5499,6 @@
         }
       }
     },
-    "Mikage 0.1\nDevice: %@\nSystem: %@\nRenderer: %@\nFull diagnostic log: Settings → Advanced → turn on Full Diagnostic Log, reproduce the issue, then export\nDescription:\nSteps to reproduce:" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mikage 0.1\nデバイス：%1$@\nシステム：%2$@\nレンダラー：%3$@\n完全な診断ログ：設定 → 詳細設定 → 完全な診断ログをオンにし、問題を再現してから書き出す\n問題の内容：\n再現手順："
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mikage 0.1\n设备：%1$@\n系统：%2$@\n渲染偏好：%3$@\n完整诊断日志：设置 → 高级 → 开启完整诊断日志，复现问题后导出\n问题描述：\n复现步骤："
-          }
-        }
-      }
-    },
     "Mikage 0.1 · Multi-engine visual novel player\n\nIncludes the KRKRSDL3 runtime for KiriKiri games, ONScripter Yuri for ONScripter games, openArtemis for Artemis games, Ren’Py 8 for Ren’Py games, siglus_rs for SiglusEngine games, rfvp for FVP games, ethornell-rs for BGI games and MikageYURIS for YU-RIS games.\n\nThe app includes no game content." : {
       "localizations" : {
         "ja" : {
@@ -4343,6 +5543,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mikage 无法保存该图片：%@"
+          }
+        }
+      }
+    },
+    "Missing Archive Part" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブのパートがありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少压缩包分卷"
           }
         }
       }
@@ -4455,6 +5671,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名称"
+          }
+        }
+      }
+    },
+    "Names read as text, but may be the wrong language. Check they look right." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前は文字として読めますが、言語が違うかもしれません。正しく見えるか確認してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称能读成文字，但语言可能不对。请检查是否正常。"
+          }
+        }
+      }
+    },
+    "Needs %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "必要：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要 %@"
           }
         }
       }
@@ -4593,6 +5841,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未找到 SoftPAL 数据（data.pac）"
+          }
+        }
+      }
+    },
+    "No Silky data found (script.arc)" : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Silky のデータ（script.arc）が見つかりません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到 Silky 数据（script.arc）"
           }
         }
       }
@@ -4813,6 +6079,22 @@
         }
       }
     },
+    "Not Enough Space" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空き容量が足りません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空间不足"
+          }
+        }
+      }
+    },
     "Not played yet" : {
       "localizations" : {
         "ja" : {
@@ -4957,6 +6239,22 @@
         }
       }
     },
+    "On by default. Shown only for archives in Mikage’s own folder; an archive picked from elsewhere is read in place and always left as it is." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "初期設定ではオンです。Mikage 自身のフォルダにあるアーカイブにだけ表示されます。ほかの場所から選んだアーカイブはその場で読み込み、そのまま残します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认开启。仅对位于 Mikage 自己文件夹中的压缩包显示；从其他位置选择的压缩包会就地读取，并始终保持原样。"
+          }
+        }
+      }
+    },
     "On Hold" : {
       "localizations" : {
         "ja" : {
@@ -5003,6 +6301,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开启 · %lld 个操作"
+          }
+        }
+      }
+    },
+    "Only for ZIP: RAR and 7z store names in Unicode. ZIPs made on Japanese or Chinese Windows often keep names in the local code page. Automatic picks the one where every name reads as real text; change it if the names below still look wrong." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP 専用です。RAR と 7z は名前を Unicode で保存します。日本語版・中国語版 Windows で作った ZIP は、名前をその地域のコードページで保存していることがよくあります。「自動」は、すべての名前が正しい文字として読める方式を選びます。下の名前がまだおかしい場合は変更してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅适用于 ZIP：RAR 和 7z 以 Unicode 存储名称。在日文或中文版 Windows 上制作的 ZIP 常以本地代码页保存名称。“自动”会选择所有名称都能读成正常文字的编码；如果下面的名称仍然不对，请手动更改。"
+          }
+        }
+      }
+    },
+    "Only the files inside this folder are extracted." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このフォルダ内のファイルだけを展開します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只会解压此文件夹内的文件。"
           }
         }
       }
@@ -5249,6 +6579,38 @@
         }
       }
     },
+    "Password Required" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードが必要です"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要密码"
+          }
+        }
+      }
+    },
+    "Password-protected RAR and 7z archives can’t be opened yet. Extract it on a computer and copy the folder in." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワード付きの RAR と 7z はまだ開けません。パソコンで展開して、フォルダをコピーしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暂时无法打开带密码的 RAR 和 7z 压缩包。请在电脑上解压，再把文件夹拷进来。"
+          }
+        }
+      }
+    },
     "Peak" : {
       "localizations" : {
         "ja" : {
@@ -5265,22 +6627,6 @@
         }
       }
     },
-    "Portrait covers show whole over a blurred copy of themselves; wider covers are cropped around their subject." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "縦長のカバーは全体を表示し、背景に同じ画像のぼかしを敷きます。横長のカバーは被写体を中心にトリミングします。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "竖版封面完整显示，背后铺一层自身的模糊图；较宽的封面围绕画面主体裁切。"
-          }
-        }
-      }
-    },
     "Present wait" : {
       "localizations" : {
         "ja" : {
@@ -5293,6 +6639,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "呈现等待"
+          }
+        }
+      }
+    },
+    "Preview" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレビュー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预览"
+          }
+        }
+      }
+    },
+    "Put game folders or ZIP, RAR and 7z archives directly in Documents. They’re scanned automatically when you return to the app." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのフォルダや ZIP・RAR・7z のアーカイブを Documents に直接入れてください。アプリに戻ると自動でスキャンされます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把游戏文件夹或 ZIP、RAR、7z 压缩包直接放入 Documents，返回 App 后会自动扫描。"
           }
         }
       }
@@ -5457,6 +6835,22 @@
         }
       }
     },
+    "Reading archive…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブを読み込み中…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取压缩包…"
+          }
+        }
+      }
+    },
     "Remove %@" : {
       "localizations" : {
         "ja" : {
@@ -5553,6 +6947,22 @@
         }
       }
     },
+    "Shows names with Japanese or Chinese characters; plain English names read the same in every setting." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日本語や中国語の文字を含む名前を表示します。英数字だけの名前はどの設定でも同じに読めます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只显示含日文或中文字符的名称；纯英文名称在任何设置下都一样。"
+          }
+        }
+      }
+    },
     "Shows only the frame rate" : {
       "localizations" : {
         "ja" : {
@@ -5633,6 +7043,22 @@
         }
       }
     },
+    "Simplified Chinese (GBK)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "簡体字中国語 (GBK)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简体中文 (GBK)"
+          }
+        }
+      }
+    },
     "Skip" : {
       "localizations" : {
         "ja" : {
@@ -5645,6 +7071,44 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "快进"
+          }
+        }
+      }
+    },
+    "Skip also skips unread text, like holding Ctrl. Change these later in Settings › Floating Button." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップは未読テキストも飛ばします（Ctrl キーを押し続けるのと同じ）。あとから「設定 › フローティングボタン」で変更できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“快进”也会跳过未读文本，如同按住 Ctrl。之后可在“设置 › 悬浮球”中更改。"
+          }
+        }
+      }
+    },
+    "Skip Guide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过"
           }
         }
       }
@@ -5729,6 +7193,22 @@
         }
       }
     },
+    "Space" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "容量"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空间"
+          }
+        }
+      }
+    },
     "Stats" : {
       "localizations" : {
         "ja" : {
@@ -5741,6 +7221,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "性能统计"
+          }
+        }
+      }
+    },
+    "Stop" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中止"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止"
+          }
+        }
+      }
+    },
+    "Stop Extracting" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開を中止"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止解压"
+          }
+        }
+      }
+    },
+    "Stop Extracting?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開を中止しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止解压？"
           }
         }
       }
@@ -5777,6 +7305,54 @@
         }
       }
     },
+    "Taiwan and Hong Kong Windows" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "台湾・香港の Windows"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "台湾与香港的 Windows"
+          }
+        }
+      }
+    },
+    "Tap Screen to Stop Skip" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面タップでスキップを止める"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点屏幕停止快进"
+          }
+        }
+      }
+    },
+    "Tap to add or remove" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップして追加・削除"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点添加或移除"
+          }
+        }
+      }
+    },
     "Tap with three fingers to bring the button back" : {
       "localizations" : {
         "ja" : {
@@ -5809,6 +7385,102 @@
         }
       }
     },
+    "Language" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
+        }
+      }
+    },
+    "A translation folder such as kimaten2_chs adds Simplified Chinese." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kimaten2_chs のような翻訳フォルダを置くと、簡体字中国語が加わります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kimaten2_chs 这样的翻译文件夹会加入简体中文。"
+          }
+        }
+      }
+    },
+    "Text from" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本文の出典"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本来源"
+          }
+        }
+      }
+    },
+    "That password isn’t right. Try again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードが違います。もう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码不正确，请重试。"
+          }
+        }
+      }
+    },
+    "The archive is damaged at %@. Nothing was added. Download it again and retry." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブは %@ で壊れています。何も追加されませんでした。もう一度ダウンロードしてやり直してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩包在 %@ 处已损坏，未添加任何内容。请重新下载后再试。"
+          }
+        }
+      }
+    },
+    "The archive is damaged. Nothing was added. Download it again and retry." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブが壊れています。何も追加されませんでした。もう一度ダウンロードしてやり直してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩包已损坏，未添加任何内容。请重新下载后再试。"
+          }
+        }
+      }
+    },
     "The button fades to this opacity after a few seconds without a touch. Drag it anywhere; it snaps to the nearest edge, or into the bar beside the game." : {
       "localizations" : {
         "ja" : {
@@ -5821,6 +7493,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "几秒钟没有触碰后，按钮会淡出到此透明度。可将它拖到任意位置，松手后会吸附到最近的边缘，或游戏旁的黑边中。"
+          }
+        }
+      }
+    },
+    "This archive is protected by a password." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアーカイブはパスワードで保護されています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此压缩包受密码保护。"
+          }
+        }
+      }
+    },
+    "This file can’t be read as a ZIP, RAR or 7z archive." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルは ZIP、RAR、7z として読み込めません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将此文件作为 ZIP、RAR 或 7z 压缩包读取。"
           }
         }
       }
@@ -5857,6 +7561,38 @@
         }
       }
     },
+    "Traditional Chinese (Big5)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繁体字中国語 (Big5)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繁体中文 (Big5)"
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度試す"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        }
+      }
+    },
     "Tuck Away Performance Stats" : {
       "localizations" : {
         "ja" : {
@@ -5869,6 +7605,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "收起性能统计"
+          }
+        }
+      }
+    },
+    "Unicode (UTF-8)" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unicode (UTF-8)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unicode (UTF-8)"
           }
         }
       }
@@ -5889,6 +7641,22 @@
         }
       }
     },
+    "Unreadable" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読めません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取"
+          }
+        }
+      }
+    },
     "Upload" : {
       "localizations" : {
         "ja" : {
@@ -5905,6 +7673,54 @@
         }
       }
     },
+    "Use “%@”" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を使う"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改用“%@”"
+          }
+        }
+      }
+    },
+    "Used for" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用途"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用途"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
+        }
+      }
+    },
     "View" : {
       "localizations" : {
         "ja" : {
@@ -5917,6 +7733,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查看"
+          }
+        }
+      }
+    },
+    "What does the first game you want to play look like?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初に遊びたいゲームはどんな形ですか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你想玩的第一个游戏是什么形式的？"
+          }
+        }
+      }
+    },
+    "What was extracted so far is removed." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここまでに展開した内容は削除されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已解压的内容将被删除。"
+          }
+        }
+      }
+    },
+    "When You Have One" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームを手に入れたら"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等你有了游戏"
+          }
+        }
+      }
+    },
+    "When you start Skip with its quick action, a tap on the game stops it. Skip that the game turns on by itself is left to the game." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップをクイックアクションで始めたときは、ゲーム画面をタップすると止まります。ゲームが自分で始めたスキップはゲームに任せます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用快捷操作开启快进后，轻点游戏画面即可停止。游戏自行开启的快进仍由游戏处理。"
+          }
+        }
+      }
+    },
+    "Whole Archive" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ全体"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整个压缩包"
+          }
+        }
+      }
+    },
+    "Whole Archive · %lld files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ全体 · %lld ファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整个压缩包 · %lld 个文件"
+          }
+        }
+      }
+    },
+    "Wrong Password" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードが違います"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "密码错误"
           }
         }
       }
@@ -6221,22 +8149,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这之后的进度会被替换，未存档的内容将丢失。"
-          }
-        }
-      }
-    },
-    "Put game folders directly in Documents. They’re scanned automatically when you return to the app." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ゲームフォルダを Documents に直接入れてください。アプリに戻ると自動でスキャンされます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "把游戏文件夹直接放入 Documents，返回 App 后会自动扫描。"
           }
         }
       }
@@ -6957,22 +8869,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在搜索 Bangumi 和 VNDB…"
-          }
-        }
-      }
-    },
-    "Send Feedback" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フィードバックを送信"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "问题反馈"
           }
         }
       }
@@ -7915,22 +9811,6 @@
         }
       }
     },
-    "Tokens are stored in this device’s Keychain and only used to read and update your lists." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "トークンはこの端末のキーチェーンに保存され、リストの読み書きにのみ使われます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "令牌保存在本机钥匙串中，只用于读写你的收藏。"
-          }
-        }
-      }
-    },
     "Total" : {
       "localizations" : {
         "ja" : {
@@ -8299,22 +10179,6 @@
         }
       }
     },
-    "Wi-Fi upload and ZIP import aren’t available yet. Import with the plus button at the top right of the Library, or put game folders directly in Documents." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wi-Fi アップロードと ZIP の読み込みにはまだ対応していません。ライブラリ右上のプラスボタンから読み込むか、ゲームフォルダを Documents に直接入れてください。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "局域网上传与 ZIP 导入尚未接入。可以通过游戏库右上角的加号导入，或直接将游戏文件夹放入 Documents。"
-          }
-        }
-      }
-    },
     "Wide" : {
       "localizations" : {
         "ja" : {
@@ -8327,6 +10191,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "宽幅"
+          }
+        }
+      }
+    },
+    "You can add more games at any time." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームはいつでも追加できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你随时可以添加更多游戏。"
+          }
+        }
+      }
+    },
+    "You can also drop game folders and archives into Mikage in the Files app." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルアプリで、ゲームのフォルダやアーカイブを Mikage に入れることもできます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你也可以在“文件”App 中把游戏文件夹和压缩包放进 Mikage。"
           }
         }
       }
@@ -8491,34 +10387,18 @@
         }
       }
     },
-    "ZIP & Wi-Fi Import" : {
+    "ZIP, RAR or 7z" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZIP・Wi-Fi から読み込む"
+            "value" : "ZIP、RAR、7z"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ZIP 与 Wi-Fi 导入"
-          }
-        }
-      }
-    },
-    "ZIP extraction and Wi-Fi upload aren’t available yet. You can also put game folders directly in Documents." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ZIP の展開と Wi-Fi アップロードにはまだ対応していません。ゲームフォルダを Documents に直接入れることもできます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ZIP 解压与局域网上传尚未接入。也可以直接把游戏文件夹放入 Documents。"
+            "value" : "ZIP、RAR 或 7z"
           }
         }
       }
@@ -8537,6 +10417,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”已存在于 Documents 中，请先重命名文件夹。"
+          }
+        }
+      }
+    },
+    "“%@” is already in your library." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」はすでにライブラリにあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "资料库中已有“%@”。"
+          }
+        }
+      }
+    },
+    "“%@” is damaged at %@. Nothing was added. Download it again and retry." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」は %2$@ で壊れています。何も追加されませんでした。もう一度ダウンロードしてやり直してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”在 %2$@ 处已损坏，未添加任何内容。请重新下载后再试。"
+          }
+        }
+      }
+    },
+    "“%@” is damaged. Nothing was added. Download it again and retry." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」は壊れています。何も追加されませんでした。もう一度ダウンロードしてやり直してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”已损坏，未添加任何内容。请重新下载后再试。"
+          }
+        }
+      }
+    },
+    "“%@” is protected. Enter the password from where you got it." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」は保護されています。入手元で案内されたパスワードを入力してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”受密码保护。请输入来源处提供的密码。"
           }
         }
       }
@@ -9505,34 +11449,34 @@
         }
       }
     },
-    "Ten Engines, One Library" : {
+    "Twelve Engines, One Library" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "10 のエンジン、ひとつのライブラリ"
+            "value" : "12 のエンジン、ひとつのライブラリ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "十种引擎，一个游戏库"
+            "value" : "十二种引擎，一个游戏库"
           }
         }
       }
     },
-    "KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS and SoftPAL games run natively." : {
+    "KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky and TyranoScript games run natively." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL のゲームがネイティブで動きます。"
+            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript のゲームがネイティブで動きます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS 和 SoftPAL 游戏均可原生运行。"
+            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky 和 TyranoScript 游戏均可原生运行。"
           }
         }
       }
@@ -9549,22 +11493,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ゲームフォルダを入れるだけ"
-          }
-        }
-      }
-    },
-    "Copy a game’s folder into Mikage in the Files app. It shows up the next time you open the app." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在“文件” App 中把游戏文件夹拷贝到 Mikage，下次打开 App 时就会出现。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ファイル App でゲームのフォルダを Mikage にコピーすると、次に App を開いたときに表示されます。"
           }
         }
       }
@@ -9725,22 +11653,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フローティングボタンはゲームの横の黒帯に置かれます。"
-          }
-        }
-      }
-    },
-    "One tap to Skip, go Back and more. Pick two in Settings › Floating Button." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点即可快进、返回等。可在“设置 › 悬浮按钮”中选择两个。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タップでスキップや戻るなど。「設定 › フローティングボタン」で 2 つ選べます。"
           }
         }
       }
@@ -9981,22 +11893,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ライブラリ"
-          }
-        }
-      }
-    },
-    "Tap a row to read its full license text." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点一行以阅读完整的许可文本。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "行をタップするとライセンスの全文を読めます。"
           }
         }
       }
@@ -10317,6 +12213,1498 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "如果在你所在的地区无法加载 Bangumi，可以在这里测试连接。"
+          }
+        }
+      }
+    },
+    "NextMoe is busy. Try again in a minute." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextMoe が混み合っています。少し待ってからもう一度お試しください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextMoe 繁忙，请稍后再试。"
+          }
+        }
+      }
+    },
+    "NextMoe returned error %lld." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextMoe がエラー %lld を返しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextMoe 返回了错误 %lld。"
+          }
+        }
+      }
+    },
+    "NextMoe returned error %lld: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextMoe がエラー %1$lld を返しました：%2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextMoe 返回了错误 %1$lld：%2$@"
+          }
+        }
+      }
+    },
+    "NextMoe sent a response Mikage couldn’t read." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextMoe から Mikage が読み取れない応答が返されました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextMoe 返回的内容 Mikage 无法读取。"
+          }
+        }
+      }
+    },
+    "Ratings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "評価"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "评分"
+          }
+        }
+      }
+    },
+    "All out of 10" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて 10 点満点"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "均为 10 分制"
+          }
+        }
+      }
+    },
+    "Ranks and Spread" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "順位と分布"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排名与分布"
+          }
+        }
+      }
+    },
+    "%@, rank %lld, %lld ratings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、%2$lld 位、評価 %3$lld 件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，排名 %2$lld，%3$lld 人评分"
+          }
+        }
+      }
+    },
+    "%@, %lld ratings" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@、評価 %2$lld 件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，%2$lld 人评分"
+          }
+        }
+      }
+    },
+    "# is the rank on that site, then the number of ratings." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "# はそのサイトでの順位、続く数字は評価数です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "# 为该站排名，其后为评分人数。"
+          }
+        }
+      }
+    },
+    "The shaded band is the range of the review sites (%@–%@)." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網掛けは評価サイトの範囲（%1$@–%2$@）です。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "阴影是各评分站的范围（%1$@–%2$@）。"
+          }
+        }
+      }
+    },
+    "DLsite, in grey, is a store rating and usually runs high." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グレーの DLsite はストア評価で、高めに出がちです。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "灰色的 DLsite 为店铺评分，通常偏高。"
+          }
+        }
+      }
+    },
+    "EGS" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批評空間"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批评空间"
+          }
+        }
+      }
+    },
+    "About %lld hr" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約 %lld 時間"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约 %lld 小时"
+          }
+        }
+      }
+    },
+    "About %lld min" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "約 %lld 分"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约 %lld 分钟"
+          }
+        }
+      }
+    },
+    "Typical Length" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クリア目安"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通关参考"
+          }
+        }
+      }
+    },
+    "%@ · %lld votes" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld 件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld 人"
+          }
+        }
+      }
+    },
+    "Open in ErogameScape" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批評空間で開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在批评空间打开"
+          }
+        }
+      }
+    },
+    "Official Website" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公式サイト"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "官方网站"
+          }
+        }
+      }
+    },
+    "Other ratings, ranks, lengths and links via 鲲 Galgame 论坛 (NextMoe)." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の評価・順位・プレイ時間・リンクは鯤 Galgame 論壇（NextMoe）経由。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他评分、排名、通关时长与链接数据来自鲲 Galgame 论坛（NextMoe）。"
+          }
+        }
+      }
+    },
+    "More Ratings and Lengths" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他の評価とクリア目安"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更多评分与通关时长"
+          }
+        }
+      }
+    },
+    "ErogameScape, DLsite, NextMoe" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批評空間、DLsite、NextMoe"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "批评空间、DLsite、NextMoe"
+          }
+        }
+      }
+    },
+    "A cover you set yourself is never replaced. Extra ratings, lengths and links come from 鲲 Galgame 论坛 (NextMoe), which also pairs Bangumi and VNDB entries by ID. No account needed; machine-translated Chinese titles are never used." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分で設定したカバーは置き換えられません。追加の評価・クリア目安・リンクは鯤 Galgame 論壇（NextMoe）から取得し、Bangumi と VNDB の項目も ID で照合します。アカウントは不要で、機械翻訳の中国語名は使いません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己设置的封面不会被替换。额外的评分、通关时长和链接来自鲲 Galgame 论坛（NextMoe），它也会按 ID 对齐 Bangumi 与 VNDB 条目。不需要账号，机翻的中文名不会被采用。"
+          }
+        }
+      }
+    },
+    "Sites Aligned" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各サイト照合済み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各站已对齐"
+          }
+        }
+      }
+    },
+    "NextMoe lists the VNDB and Bangumi entries as the same work." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextMoe はこの VNDB と Bangumi の項目を同じ作品として登録しています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NextMoe 将这两个 VNDB 与 Bangumi 条目记为同一作品。"
+          }
+        }
+      }
+    },
+    "AI" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI"
+          }
+        }
+      }
+    },
+    "AI redraw" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 再描画"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI 重绘"
+          }
+        }
+      }
+    },
+    "Controls" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制"
+          }
+        }
+      }
+    },
+    "%lld Waiting" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件待機中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个待同步"
+          }
+        }
+      }
+    },
+    "Sign-In Expired" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サインインの期限切れ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "登录已过期"
+          }
+        }
+      }
+    },
+    "Logs" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ログ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日志"
+          }
+        }
+      }
+    },
+    "Covers" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カバー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封面"
+          }
+        }
+      }
+    },
+    "Fill 16:9, crop the center" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16:9 に合わせ、中央を切り抜き"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "填满 16:9，裁切中心"
+          }
+        }
+      }
+    },
+    "Show portrait covers whole" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縦長のカバーを全体表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整显示竖版封面"
+          }
+        }
+      }
+    },
+    "Each card takes its cover’s shape" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各カードはカバーの形になります"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每张卡片随封面形状"
+          }
+        }
+      }
+    },
+    "Covers and synopses load without an account. Tokens stay in this device’s Keychain and are only used to read and update your lists." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カバーとあらすじはアカウントなしで読み込まれます。トークンはこのデバイスのキーチェーンに保存され、リストの読み取りと更新にのみ使われます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "封面和简介无需账号即可加载。令牌保存在此设备的钥匙串中，仅用于读取和更新你的列表。"
+          }
+        }
+      }
+    },
+    "Troubleshooting" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラブルシューティング"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "故障排查"
+          }
+        }
+      }
+    },
+    "“%@”: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」：%2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”：%2$@"
+          }
+        }
+      }
+    },
+    "“%@” is missing or incomplete. Put every part (.part1.rar, .z01, .7z.001 …) in Mikage’s folder, or select all of them together when you pick the archive." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」が見つからないか、不完全です。すべてのパート（.part1.rar、.z01、.7z.001 など）を Mikage のフォルダに入れるか、アーカイブを選ぶときにまとめて選択してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”缺失或不完整。请把所有分卷（.part1.rar、.z01、.7z.001 等）放进 Mikage 的文件夹，或在选择压缩包时一起选中全部分卷。"
+          }
+        }
+      }
+    },
+    "%@ · %lld files · inside %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld ファイル · %3$@ 内"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld 个文件 · 位于 %3$@ 内"
+          }
+        }
+      }
+    },
+    "On by default. Deletes “%@” from Mikage’s folder once everything in it is imported." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デフォルトでオン。中身がすべて読み込まれたら、Mikage のフォルダから「%@」を削除します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "默认开启。其中内容全部导入后，从 Mikage 的文件夹中删除“%@”。"
+          }
+        }
+      }
+    },
+    "No TyranoScript game found (data/system/Config.tjs and a tyrano folder, app.asar or package.nw)" : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TyranoScript のゲームが見つかりません（data/system/Config.tjs と tyrano フォルダ、app.asar または package.nw）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到 TyranoScript 游戏（需要 data/system/Config.tjs 和 tyrano 文件夹、app.asar 或 package.nw）"
+          }
+        }
+      }
+    },
+    "No TyranoScript game was found in the folder." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダに TyranoScript のゲームが見つかりませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹中未找到 TyranoScript 游戏。"
+          }
+        }
+      }
+    },
+    "The game’s app.asar file is damaged or not supported." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームの app.asar ファイルが壊れているか、対応していません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏的 app.asar 文件已损坏或不受支持。"
+          }
+        }
+      }
+    },
+    "The translation patch in resources/app doesn’t match this version of the game’s app.asar." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resources/app の翻訳パッチは、このゲームの app.asar のバージョンに対応していません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resources/app 中的汉化补丁与该游戏 app.asar 的版本不符。"
+          }
+        }
+      }
+    },
+    "The translation patch in resources/app is damaged or not supported." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resources/app の翻訳パッチが壊れているか、対応していません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "resources/app 中的汉化补丁已损坏或不受支持。"
+          }
+        }
+      }
+    },
+    "The game’s zip archive is damaged or not supported." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームの zip アーカイブが壊れているか、対応していません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏的 zip 压缩包已损坏或不受支持。"
+          }
+        }
+      }
+    },
+    "The game’s archive stores “%@” in a way Mikage can’t unpack." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのアーカイブ内の「%@」は、Mikage で展開できない形式で保存されています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏压缩包中的“%@”采用了 Mikage 无法解压的存储方式。"
+          }
+        }
+      }
+    },
+    "The game’s archive has an unsafe file path: %@" : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのアーカイブに安全でないファイルパスがあります：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏压缩包中有不安全的文件路径：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t open the TyranoScript game." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TyranoScript のゲームを開けませんでした。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开 TyranoScript 游戏。"
+          }
+        }
+      }
+    },
+    "Couldn’t open the TyranoScript game: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TyranoScript のゲームを開けませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开 TyranoScript 游戏：%@"
+          }
+        }
+      }
+    },
+    "Mikage’s TyranoScript bridge is missing from the app." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage の TyranoScript ブリッジが App に含まれていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 中缺少 Mikage 的 TyranoScript 桥接脚本。"
+          }
+        }
+      }
+    },
+    "The game’s page stopped and was reloaded." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのページが停止したため、再読み込みしました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏页面已停止并重新加载。"
+          }
+        }
+      }
+    },
+    "The game has no HTML page." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームに HTML ページがありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏中没有 HTML 页面。"
+          }
+        }
+      }
+    },
+    "The game’s page name can’t be opened." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのページ名を開けません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开游戏的页面名称。"
+          }
+        }
+      }
+    },
+    "TyranoScript games run with the game’s own engine in WebKit; no TyranoScript code ships with Mikage." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TyranoScript のゲームは、ゲーム自身のエンジンを WebKit 上で動かします。Mikage には TyranoScript のコードは含まれていません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "TyranoScript 游戏使用游戏自带的引擎在 WebKit 中运行；Mikage 不包含任何 TyranoScript 代码。"
+          }
+        }
+      }
+    },
+    "Drop to Add Games" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドロップしてゲームを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖放以添加游戏"
+          }
+        }
+      }
+    },
+    "Game folders, ZIP, RAR and 7z archives, and archive parts" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームフォルダ、ZIP・RAR・7z アーカイブ、分割アーカイブ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件夹、ZIP/RAR/7z 压缩包及分卷"
+          }
+        }
+      }
+    },
+    "%lld folders" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個のフォルダ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个文件夹"
+          }
+        }
+      }
+    },
+    "%lld archive files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 個のアーカイブファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 个压缩文件"
+          }
+        }
+      }
+    },
+    "%lld other" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他 %lld 個"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他 %lld 个"
+          }
+        }
+      }
+    },
+    "Add %lld Games" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 本のゲームを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加 %lld 个游戏"
+          }
+        }
+      }
+    },
+    "from %lld dropped items" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドロップした %lld 項目から"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自拖入的 %lld 项"
+          }
+        }
+      }
+    },
+    "Looking for games…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームを探しています…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在查找游戏…"
+          }
+        }
+      }
+    },
+    "Folders · %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダ · %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件夹 · %lld"
+          }
+        }
+      }
+    },
+    "Choose the engine for folders Mikage didn’t recognize, or leave them out." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage が認識できなかったフォルダはエンジンを選ぶか、追加から外してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请为 Mikage 无法识别的文件夹选择引擎，或不添加它们。"
+          }
+        }
+      }
+    },
+    "Archives · %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ · %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩包 · %lld"
+          }
+        }
+      }
+    },
+    "Archives whose game folder, engine and names are clear are imported straight away. Any that need a choice open the Import Archive sheet, one at a time." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームフォルダ・エンジン・ファイル名がはっきりしているアーカイブはそのまま読み込みます。選択が必要なものは「アーカイブを読み込む」画面を 1 つずつ開きます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件夹、引擎和文件名都明确的压缩包会直接导入。需要选择的会逐个打开“导入压缩包”页面。"
+          }
+        }
+      }
+    },
+    "Needs Attention · %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要確認 · %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要处理 · %lld"
+          }
+        }
+      }
+    },
+    "Drop the missing part on this sheet, or pick it. Without it the other parts are skipped." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "足りないパートをこの画面にドロップするか、選んでください。ないとほかのパートも読み込まれません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把缺少的分卷拖到此页面，或选择它。缺少它时其他分卷也不会导入。"
+          }
+        }
+      }
+    },
+    "Not a folder or an archive" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダでもアーカイブでもありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不是文件夹或压缩包"
+          }
+        }
+      }
+    },
+    "Not Added · %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加しない · %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不添加 · %lld"
+          }
+        }
+      }
+    },
+    "Included" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加する"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选中"
+          }
+        }
+      }
+    },
+    "Left out" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加しない"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未选中"
+          }
+        }
+      }
+    },
+    "Already in your library · added as “%@”" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブラリに同名あり · 「%@」として追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "资料库中已有同名 · 将以“%@”添加"
+          }
+        }
+      }
+    },
+    "Copy · %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピー · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制 · %@"
+          }
+        }
+      }
+    },
+    "Choose Engine" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "エンジンを選択"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择引擎"
+          }
+        }
+      }
+    },
+    "%lld games inside · %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中に %1$lld 本 · %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内含 %1$lld 个游戏 · %2$@"
+          }
+        }
+      }
+    },
+    "Add All %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 本すべて追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部添加 %lld 个"
+          }
+        }
+      }
+    },
+    "Add %lld of %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld 本中 %1$lld 本を追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加 %2$lld 个中的 %1$lld 个"
+          }
+        }
+      }
+    },
+    "%@ in %lld parts · %@ · all parts here" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@（%2$lld 分割）· %3$@ · すべてのパートあり"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，共 %2$lld 卷 · %3$@ · 分卷齐全"
+          }
+        }
+      }
+    },
+    "“%@” is missing." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」がありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "缺少“%@”。"
+          }
+        }
+      }
+    },
+    "Add Missing Part…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "足りないパートを追加…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加缺少的分卷…"
+          }
+        }
+      }
+    },
+    "Don’t Add" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加しない"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不添加"
+          }
+        }
+      }
+    },
+    "Copying · %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピー中 · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在复制 · %@"
+          }
+        }
+      }
+    },
+    "Adding %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件を追加中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在添加 %lld 个"
+          }
+        }
+      }
+    },
+    "Stop All" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて停止"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部停止"
+          }
+        }
+      }
+    },
+    "Couldn’t add “%@”: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%1$@」を追加できませんでした：%2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法添加“%1$@”：%2$@"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
+          }
+        }
+      }
+    },
+    "Mikage couldn’t read what was dropped. Drop game folders or archive files. A link to a web page can’t be added: download the file first, then drop it from Files." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドロップされたものを読み込めませんでした。ゲームフォルダかアーカイブファイルをドロップしてください。Web ページへのリンクは追加できません。ファイルをダウンロードしてから「ファイル」App からドロップしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage 无法读取拖入的内容。请拖入游戏文件夹或压缩文件。网页链接无法添加：请先下载文件，再从“文件”App 拖入。"
+          }
+        }
+      }
+    },
+    "Release to Cancel" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "離すとキャンセル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "松开以取消"
+          }
+        }
+      }
+    },
+    "Drop Here to Cancel" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここにドロップでキャンセル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖到这里取消"
           }
         }
       }

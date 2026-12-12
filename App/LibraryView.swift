@@ -11,6 +11,8 @@ struct RootView: View {
 
     var body: some View {
         tabs
+            .acceptsGameDrops()
+            .background(WindowDropInstaller(model: model).frame(width: 0, height: 0))
             .overlay {
                 if let transition = model.launchTransition {
                     LaunchTransitionOverlay(transition: transition)
@@ -28,6 +30,9 @@ struct RootView: View {
             }
             .onChange(of: scenePhase) { phase in
                 AppDiagnostics.shared.event("app", "scenePhase.changed", ["phase": String(describing: phase)])
+                // A drag that left with Mikage (to the Home Screen or another
+                // app) may never report that it ended.
+                if phase != .active { model.dropPreview = nil }
                 if phase == .active {
                     Task {
                         await model.refreshLibrary(showErrors: false)
@@ -37,10 +42,19 @@ struct RootView: View {
                 }
             }
             .sheet(item: $model.matchRequest) { game in
-                MatchView(game: game).environmentObject(model)
+                MatchView(game: game).acceptsGameDrops().environmentObject(model)
             }
             .sheet(item: $model.importReview) { review in
-                ImportReviewView(review: review).environmentObject(model)
+                ImportReviewView(review: review).acceptsGameDrops().environmentObject(model)
+            }
+            .modifier(ArchiveImportPresentations())
+            // Waits for a sheet already up (Import Archive, a match, the
+            // progress sheet) to close, then opens.
+            .sheet(isPresented: Binding(
+                get: { model.dropReview != nil && !model.isShowingImportSheet },
+                set: { if !$0, model.dropReview != nil { model.cancelDrop() } }
+            )) {
+                DropReviewView().environmentObject(model)
             }
             .sheet(isPresented: $showingWelcome) {
                 WelcomeGuideView().environmentObject(model)
@@ -111,10 +125,23 @@ struct RootView: View {
 struct LibraryView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.horizontalSizeClass) private var sizeClass
-    @State private var importPicker = false
     @State private var showMissingGames = false
 
     private var regular: Bool { sizeClass == .regular }
+
+    /// ZIP, RAR and 7z. RAR and 7z have no system type before iOS 26, so
+    /// they are declared by identifier.
+    static var archiveTypes: [UTType] {
+        [.zip,
+         UTType("com.rarlab.rar-archive") ?? UTType(importedAs: "com.rarlab.rar-archive"),
+         UTType("org.7-zip.7-zip-archive") ?? UTType(importedAs: "org.7-zip.7-zip-archive")]
+    }
+
+    private var progressRowText: LocalizedStringKey {
+        if model.importing { return "Copying game files…" }
+        if model.archiveReading != nil { return "Reading archive…" }
+        return "Scanning game folders…"
+    }
 
     /// Everything that is not waiting on an engine runtime. Games with a broken
     /// launch target stay here, disabled, with the reason under the title.
@@ -125,6 +152,13 @@ struct LibraryView: View {
     /// Games added in the last week and not played yet, newest first. They
     /// stay above the rest until they're played or a week has passed. When
     /// every game is new, as on a first scan, there is nothing to set apart.
+    /// How many of `recent` go before the cards of games being added.
+    private func importCardsIndex(in recent: [GameRecord]) -> Int {
+        guard model.extraction == nil, model.queuedArchiveNames.isEmpty,
+              let newest = model.folderCopies.map(\.addedAt).max() else { return 0 }
+        return recent.prefix { $0.addedAt > newest }.count
+    }
+
     private var recentlyAdded: [GameRecord] {
         let cutoff = Date().addingTimeInterval(-7 * 24 * 60 * 60)
         let playable = playableGames
@@ -161,15 +195,15 @@ struct LibraryView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 12) {
-                            if model.importing || model.scanning {
+                            if model.importing || model.scanning || model.archiveReading != nil {
                                 HStack {
                                     ProgressView()
-                                    Text(model.importing ? LocalizedStringKey("Copying game files…") : LocalizedStringKey("Scanning game folders…"))
+                                    Text(progressRowText)
                                 }
                                 .font(.subheadline)
                             }
 
-                            if model.displayedGames.isEmpty {
+                            if model.displayedGames.isEmpty && model.extraction == nil {
                                 emptyLibrary
                             } else {
                                 sections
@@ -199,10 +233,22 @@ struct LibraryView: View {
             .background(AppBackground())
             .toolbar(.hidden, for: .navigationBar)
         }
-        .fileImporter(isPresented: $importPicker, allowedContentTypes: [.folder]) { result in
+        .fileImporter(isPresented: $model.showFolderPicker, allowedContentTypes: [.folder]) { result in
             switch result {
             case .success(let url):
                 Task { await model.beginImport(url) }
+            case .failure(let error):
+                model.alert = error.localizedDescription
+            }
+        }
+        .fileImporter(
+            isPresented: $model.showArchivePicker,
+            allowedContentTypes: Self.archiveTypes,
+            allowsMultipleSelection: true
+        ) { result in
+            switch result {
+            case .success(let urls):
+                model.beginArchiveImport(urls, fromFiles: true)
             case .failure(let error):
                 model.alert = error.localizedDescription
             }
@@ -295,6 +341,20 @@ struct LibraryView: View {
                     Label("List", systemImage: "list.bullet").tag(true)
                 }
             }
+            if !model.settings.listLayout {
+                Section("Covers") {
+                    Picker("Cover Layout", selection: $model.settings.coverLayout) {
+                        ForEach(CoverLayout.allCases, id: \.self) { layout in
+                            // Two Texts render as a title and subtitle in a menu.
+                            VStack {
+                                Text(layout.displayName)
+                                Text(layout.menuSubtitle)
+                            }
+                            .tag(layout)
+                        }
+                    }
+                }
+            }
             Section("Sort By") {
                 Picker("Sort By", selection: $model.settings.sort) {
                     ForEach(LibrarySort.allCases, id: \.self) {
@@ -313,13 +373,22 @@ struct LibraryView: View {
 
     private var importMenu: some View {
         Menu {
-            Button { importPicker = true } label: {
+            Button { model.showFolderPicker = true } label: {
                 Label("Import Folder", systemImage: "folder.badge.plus")
             }
-            Button {
-                model.alert = String(localized: "ZIP extraction and Wi-Fi upload aren’t available yet. You can also put game folders directly in Documents.")
-            } label: {
-                Label("ZIP & Wi-Fi Import", systemImage: "wifi")
+            Button { model.showArchivePicker = true } label: {
+                Label {
+                    // Two Texts render as a title and subtitle in a menu.
+                    VStack {
+                        Text("Import Archive")
+                        Text("ZIP, RAR or 7z")
+                    }
+                } icon: {
+                    Image(systemName: "doc.zipper")
+                }
+            }
+            Section {
+                Text("You can also drop game folders and archives into Mikage in the Files app.")
             }
         } label: {
             Label("Add Game", systemImage: "plus")
@@ -340,18 +409,34 @@ struct LibraryView: View {
         let playable = playableGames.filter { !recentIDs.contains($0.id) }
         let comingSoon = comingSoonGames
 
-        if !recent.isEmpty {
+        let adding = (model.extraction == nil ? 0 : 1) + model.folderCopies.count + model.queuedArchiveNames.count
+        if !recent.isEmpty || adding > 0 {
             HStack(alignment: .firstTextBaseline) {
                 Text("Recently Added")
                     .font(.title2.bold())
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text("\(recent.count) games")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                if adding > 1 {
+                    Text("Adding \(adding)")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Button("Stop All", role: .destructive) { model.stopAllImports() }
+                        .font(.footnote.weight(.semibold))
+                        .buttonStyle(.bordered)
+                        .controlSize(.small)
+                } else {
+                    Text("\(recent.count + adding) games")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
             }
-            GameGrid(games: recent)
-                .padding(.bottom, 12)
+            if !recent.isEmpty || adding > 0 {
+                // The cards sit where their games will land: after the games
+                // picked before them, before older ones. Archives get their
+                // date when done, so their cards lead.
+                GameGrid(games: recent, importCardsAt: adding > 0 ? importCardsIndex(in: recent) : nil)
+                    .padding(.bottom, 12)
+            }
         }
 
         if !playable.isEmpty {
@@ -388,9 +473,9 @@ struct LibraryView: View {
             ContentUnavailableView {
                 Label("Your Stories Start Here", systemImage: "books.vertical")
             } description: {
-                Text("Put game folders directly in Documents. They’re scanned automatically when you return to the app.")
+                Text("Put game folders or ZIP, RAR and 7z archives directly in Documents. They’re scanned automatically when you return to the app.")
             } actions: {
-                Button("Import Game") { importPicker = true }
+                Button("Import Game") { model.showFolderPicker = true }
                     .buttonStyle(.borderedProminent)
                     .disabled(model.importing)
             }
@@ -399,10 +484,10 @@ struct LibraryView: View {
             VStack(spacing: 15) {
                 Label("Your Stories Start Here", systemImage: "books.vertical")
                     .font(.title3.weight(.semibold))
-                Text("Put game folders directly in Documents. They’re scanned automatically when you return to the app.")
+                Text("Put game folders or ZIP, RAR and 7z archives directly in Documents. They’re scanned automatically when you return to the app.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                Button("Import Game") { importPicker = true }
+                Button("Import Game") { model.showFolderPicker = true }
                     .buttonStyle(.borderedProminent)
                     .disabled(model.importing)
             }
@@ -727,6 +812,11 @@ struct GameGrid: View {
     @State private var deleteRequest: GameRecord?
     @ObservedObject private var covers = CoverCache.shared
     let games: [GameRecord]
+    /// Where the cards of games being added go among `games`, if anywhere.
+    var importCardsAt: Int? = nil
+
+    private var gamesBefore: ArraySlice<GameRecord> { games.prefix(importCardsAt ?? games.count) }
+    private var gamesAfter: ArraySlice<GameRecord> { games.dropFirst(importCardsAt ?? games.count) }
 
     private var columns: [GridItem] {
         if model.settings.listLayout {
@@ -795,7 +885,11 @@ struct GameGrid: View {
     private var cards: some View {
         if masonry {
             MasonryLayout(minimumColumnWidth: minimumCardWidth, spacing: 12) {
-                ForEach(games) { game in
+                ForEach(gamesBefore) { game in
+                    card(for: game, coverAspect: masonryAspect(game))
+                }
+                if importCardsAt != nil { ImportCards() }
+                ForEach(gamesAfter) { game in
                     card(for: game, coverAspect: masonryAspect(game))
                 }
             }
@@ -804,7 +898,11 @@ struct GameGrid: View {
             }
         } else {
             LazyVGrid(columns: columns, spacing: 12) {
-                ForEach(games) { game in
+                ForEach(gamesBefore) { game in
+                    card(for: game, coverAspect: nil)
+                }
+                if importCardsAt != nil { ImportCards() }
+                ForEach(gamesAfter) { game in
                     card(for: game, coverAspect: nil)
                 }
             }
@@ -925,7 +1023,7 @@ private struct GamePreview: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GameCover(game: game)
+            GameCover(game: game, adaptive: model.settings.coverLayout == .adaptive)
                 .frame(width: 320, height: 180)
             VStack(alignment: .leading, spacing: 3) {
                 Text(model.displayTitle(game))

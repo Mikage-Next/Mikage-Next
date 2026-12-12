@@ -1,0 +1,1575 @@
+{
+  "comment": "Curated entries scripts/generate-licenses.py cannot discover. 'checkouts' name the source roots expected under --sources (plus 'app' = this repository). Text specs: checkout+path, file(+url) under scripts/license-texts/, canonical SPDX id (+copyright line), rst section of Ren'Py's license.rst, extract (line range or regex) and inline.",
+  "checkouts": {
+    "krkr_build": {
+      "submodule": "Engine/KRKRRuntime/Source",
+      "repo": "Mikage-Next/krkrsdl3_build"
+    },
+    "krkr_core": {
+      "parent": "krkr_build",
+      "path": "cpp",
+      "repo": "Mikage-Next/krkrsdl3"
+    },
+    "ons": {
+      "submodule": "Engine/ONSRuntime/Source",
+      "repo": "Mikage-Next/OnscripterYuri"
+    },
+    "sdl2_compat": {
+      "pin": "13c76b7b525878d30c3b13ed934735ae933c97a9",
+      "repo": "Mikage-Next/sdl2-compat",
+      "note": "pinned by FetchContent in ONSRuntime's src/onsyuri_mikage/CMakeLists.txt, not a submodule"
+    },
+    "artemis": {
+      "submodule": "Engine/ArtemisRuntime/Source",
+      "repo": "Mikage-Next/openartemis"
+    },
+    "renpy": {
+      "submodule": "Engine/RenPyRuntime/Source",
+      "repo": "Mikage-Next/renpy"
+    },
+    "siglus": {
+      "submodule": "Engine/SiglusRuntime/Source",
+      "repo": "Mikage-Next/MikageSiglus"
+    },
+    "fvp": {
+      "submodule": "Engine/RFVPRuntime/Source",
+      "repo": "Mikage-Next/MikageFVP"
+    },
+    "bgi": {
+      "submodule": "Engine/EthornellRuntime/Source",
+      "repo": "Mikage-Next/MikageBGI"
+    },
+    "yuris": {
+      "submodule": "Engine/YurisRuntime/Source",
+      "repo": "Mikage-Next/MikageYURIS"
+    },
+    "cmvs": {
+      "submodule": "Engine/CMVSRuntime/Source",
+      "repo": "Mikage-Next/MikageCMVS"
+    },
+    "softpal": {
+      "submodule": "Engine/SoftPALRuntime/Source",
+      "repo": "Mikage-Next/MikageSoftPAL"
+    },
+    "silky": {
+      "submodule": "Engine/SilkyRuntime/Source",
+      "repo": "Mikage-Next/MikageSilky",
+      "note": "vendor/eluna must be populated (Eluna submodule), cargo needs it"
+    },
+    "eluna": {
+      "parent": "silky",
+      "path": "vendor/eluna",
+      "repo": "Mikage-Next/eluna",
+      "optional": true
+    }
+  },
+  "app": [
+    {
+      "id": "mikage",
+      "name": "Mikage",
+      "version": "",
+      "spdx": "GPL-3.0-or-later",
+      "usedFor": "The app itself",
+      "homepage": "https://github.com/Mikage-Next/Mikage-Next",
+      "texts": [
+        {
+          "checkout": "app",
+          "path": "LICENSE"
+        }
+      ]
+    }
+  ],
+  "engines": [
+    {
+      "id": "krkrsdl3",
+      "name": "KRKRSDL3",
+      "version": "@sha:krkr_build",
+      "spdx": "LicenseRef-KRKRSDL3 AND GPL-3.0-or-later",
+      "usedFor": "KiriKiri (KAG/TJS) games",
+      "homepage": "https://github.com/krkrsdl3/krkrsdl3",
+      "texts": [
+        {
+          "checkout": "krkr_build",
+          "path": "LICENSE",
+          "label": "KRKRSDL3 license"
+        },
+        {
+          "canonical": "GPL-3.0-or-later"
+        }
+      ],
+      "engine": "KiriKiri",
+      "runtime": "KRKRSDL3",
+      "source_note": "Upstream code keeps the KiriKiri/KRKRSDL3 licence (with its source-availability clause); code written for Mikage is GPL-3.0-or-later (MIKAGE-NOTICE.md in the runtime)."
+    },
+    {
+      "id": "onscripter-yuri",
+      "name": "ONScripter Yuri",
+      "version": "@sha:ons",
+      "spdx": "GPL-2.0-or-later",
+      "usedFor": "ONScripter games",
+      "homepage": "https://github.com/YuriSizuku/OnscripterYuri",
+      "texts": [
+        {
+          "checkout": "ons",
+          "path": "LICENSE"
+        }
+      ],
+      "engine": "ONScripter",
+      "runtime": "ONScripter Yuri"
+    },
+    {
+      "id": "openartemis",
+      "name": "openArtemis",
+      "version": "@sha:artemis",
+      "spdx": "MIT OR GPL-3.0-or-later",
+      "usedFor": "Artemis games",
+      "homepage": "https://github.com/Mikage-Next/openartemis",
+      "texts": [
+        {
+          "checkout": "artemis",
+          "path": "LICENSE"
+        }
+      ],
+      "engine": "Artemis",
+      "runtime": "openArtemis",
+      "source_note": "Mikage uses it under GPL-3.0-or-later."
+    },
+    {
+      "id": "renpy",
+      "name": "Ren’Py",
+      "version": "@sha:renpy",
+      "spdx": "MIT AND LGPL-2.1-or-later",
+      "usedFor": "Ren’Py games",
+      "homepage": "https://www.renpy.org",
+      "texts": [
+        {
+          "extract": {
+            "checkout": "renpy",
+            "path": "renpy/__init__.py",
+            "start": "^# Copyright 2004",
+            "end": "^# WITH THE SOFTWARE OR THE USE"
+          },
+          "label": "Ren’Py MIT license (renpy/__init__.py header)"
+        },
+        {
+          "rst": {
+            "checkout": "renpy",
+            "path": "sphinx/source/license.rst",
+            "section": "GNU Lesser General Public License"
+          },
+          "label": "LGPL text (sphinx/source/license.rst)"
+        },
+        {
+          "canonical": "GPL-3.0-or-later"
+        }
+      ],
+      "engine": "Ren’Py",
+      "runtime": "Ren’Py",
+      "source_note": "Most of Ren’Py is MIT; portions derived from LGPL code (pygame_sdl2). Mikage’s Python 2 compatibility files are GPL-3.0-or-later."
+    },
+    {
+      "id": "siglus-rs",
+      "name": "siglus_rs",
+      "version": "@sha:siglus",
+      "spdx": "MPL-2.0",
+      "usedFor": "SiglusEngine games",
+      "homepage": "https://github.com/xmoezzz/siglus_rs",
+      "texts": [
+        {
+          "checkout": "siglus",
+          "path": "LICENSE-MPL-2.0"
+        }
+      ],
+      "engine": "SiglusEngine",
+      "runtime": "siglus_rs",
+      "cargo": {
+        "checkout": "siglus",
+        "package": "siglus_scene_vm",
+        "label": "Siglus"
+      }
+    },
+    {
+      "id": "rfvp",
+      "name": "rfvp",
+      "version": "@sha:fvp",
+      "spdx": "MPL-2.0",
+      "usedFor": "FVP games",
+      "homepage": "https://github.com/xmoezzz/rfvp",
+      "texts": [
+        {
+          "checkout": "fvp",
+          "path": "LICENSE"
+        }
+      ],
+      "engine": "FVP",
+      "runtime": "rfvp",
+      "cargo": {
+        "checkout": "fvp",
+        "package": "rfvp",
+        "label": "FVP"
+      }
+    },
+    {
+      "id": "ethornell-rs",
+      "name": "ethornell-rs",
+      "version": "@sha:bgi",
+      "spdx": "MPL-2.0",
+      "usedFor": "BGI (Ethornell) games",
+      "homepage": "https://github.com/xmoezzz/ethornell-rs",
+      "texts": [
+        {
+          "checkout": "bgi",
+          "path": "LICENSE"
+        }
+      ],
+      "engine": "BGI",
+      "runtime": "ethornell-rs",
+      "cargo": {
+        "checkout": "bgi",
+        "package": "ethornell-mobile",
+        "label": "BGI"
+      }
+    },
+    {
+      "id": "yuris-kernel",
+      "name": "MikageYURIS",
+      "version": "@sha:yuris",
+      "spdx": "GPL-3.0-or-later AND MPL-2.0",
+      "usedFor": "YU-RIS games",
+      "homepage": "https://github.com/Mikage-Next/MikageYURIS",
+      "texts": [
+        {
+          "checkout": "yuris",
+          "path": "LICENSE"
+        },
+        {
+          "checkout": "yuris",
+          "path": "NOTICE"
+        },
+        {
+          "canonical": "MPL-2.0"
+        }
+      ],
+      "engine": "YU-RIS",
+      "runtime": "yuris-kernel",
+      "cargo": {
+        "checkout": "yuris",
+        "package": "yuris-mobile",
+        "label": "YU-RIS"
+      },
+      "source_note": "GPL-3.0-or-later except crates/yuris-format/src/evb.rs (MPL-2.0, from ethornell-rs; canonical MPL text)."
+    },
+    {
+      "id": "cmvs-rs",
+      "name": "MikageCMVS",
+      "version": "@sha:cmvs",
+      "spdx": "MIT OR Apache-2.0",
+      "usedFor": "CMVS games",
+      "homepage": "https://github.com/Shizuku-in/cmvs-rs",
+      "texts": [
+        {
+          "checkout": "cmvs",
+          "path": "LICENSE-MIT"
+        },
+        {
+          "checkout": "cmvs",
+          "path": "LICENSE-APACHE"
+        },
+        {
+          "checkout": "cmvs",
+          "path": "THIRD_PARTY_NOTICES.txt",
+          "label": "third-party notice (MIT, X'moe)"
+        }
+      ],
+      "engine": "CMVS",
+      "runtime": "cmvs-rs",
+      "cargo": {
+        "checkout": "cmvs",
+        "package": "cmvs-mobile",
+        "label": "CMVS"
+      }
+    },
+    {
+      "id": "sena",
+      "name": "MikageSoftPAL",
+      "version": "@sha:softpal",
+      "spdx": "MPL-2.0",
+      "usedFor": "SoftPAL games",
+      "homepage": "https://github.com/Mikage-Next/MikageSoftPAL",
+      "texts": [
+        {
+          "checkout": "softpal",
+          "path": "LICENSE-MPL-2.0"
+        }
+      ],
+      "engine": "SoftPAL",
+      "runtime": "sena",
+      "cargo": {
+        "checkout": "softpal",
+        "package": "sena-mobile",
+        "label": "SoftPAL"
+      }
+    },
+    {
+      "id": "silky-rs",
+      "name": "MikageSilky",
+      "version": "@sha:silky",
+      "spdx": "GPL-3.0-or-later",
+      "usedFor": "Silky Engine games",
+      "homepage": "https://github.com/itsCheney/silky-rs",
+      "texts": [
+        {
+          "checkout": "silky",
+          "path": "LICENSE"
+        }
+      ],
+      "engine": "Silky",
+      "runtime": "silky-rs",
+      "cargo": {
+        "checkout": "silky",
+        "package": "silky-mobile",
+        "features": [
+          "ffmpeg"
+        ],
+        "label": "Silky"
+      }
+    }
+  ],
+  "libraries": [
+    {
+      "id": "sdl3",
+      "name": "SDL",
+      "version": "3.4.12",
+      "spdx": "Zlib",
+      "usedFor": "Window, input, audio and rendering for every SDL-based engine (KiriKiri, ONScripter, Artemis, Ren’Py)",
+      "homepage": "https://libsdl.org",
+      "texts": [
+        {
+          "file": "upstream/sdl3-release-3.4.12-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/libsdl-org/SDL/f87239e71e42da91ca317a12eefb82cfbf3393eb/LICENSE.txt"
+        }
+      ],
+      "source_note": "Built as one shared SDL3.framework, patched to run OpenGL ES on MetalANGLE (Engine/SDL3/patches)."
+    },
+    {
+      "id": "sdl2-compat",
+      "name": "sdl2-compat",
+      "version": "@sha:sdl2_compat",
+      "spdx": "Zlib",
+      "usedFor": "SDL2 API on top of SDL3 for ONScripter",
+      "homepage": "https://github.com/libsdl-org/sdl2-compat",
+      "texts": [
+        {
+          "checkout": "sdl2_compat",
+          "path": "LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "id": "metalangle",
+      "name": "MetalANGLE",
+      "version": "fec7881",
+      "spdx": "BSD-3-Clause",
+      "usedFor": "OpenGL ES on Metal for SDL3 and Ren’Py",
+      "homepage": "https://github.com/kakashidinho/metalangle",
+      "texts": [
+        {
+          "checkout": "app",
+          "path": "Engine/MetalANGLE/LICENSE"
+        }
+      ],
+      "source_note": "Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh)."
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "version": "7.1.2",
+      "spdx": "LGPL-2.1-or-later",
+      "usedFor": "Movie and sound decoding in KiriKiri, ONScripter, Artemis, Ren’Py, Siglus and Silky",
+      "homepage": "https://ffmpeg.org",
+      "texts": [
+        {
+          "file": "upstream/ffmpeg-n7.1.2-COPYING.LGPLv2.1",
+          "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n7.1.2/COPYING.LGPLv2.1"
+        },
+        {
+          "file": "upstream/ffmpeg-n7.1.2-LICENSE.md",
+          "url": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n7.1.2/LICENSE.md"
+        }
+      ],
+      "source_note": "Our build is LGPL-2.1-or-later: configured without --enable-gpl and --enable-nonfree (scripts/build-ffmpeg-ios.sh), linked dynamically as FFmpeg.framework."
+    },
+    {
+      "id": "libarchive",
+      "name": "libarchive",
+      "version": "3.8.11",
+      "spdx": "BSD-2-Clause",
+      "usedFor": "ZIP, RAR and 7z import",
+      "homepage": "https://libarchive.org",
+      "texts": [
+        {
+          "file": "upstream/libarchive-3.8.11-COPYING",
+          "url": "https://raw.githubusercontent.com/libarchive/libarchive/v3.8.11/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "liblzma",
+      "name": "liblzma (XZ Utils)",
+      "version": "5.8.4",
+      "spdx": "0BSD",
+      "usedFor": "LZMA decoding for 7z import (inside libarchive)",
+      "homepage": "https://tukaani.org/xz/",
+      "texts": [
+        {
+          "file": "upstream/xz-5.8.4-COPYING",
+          "url": "https://raw.githubusercontent.com/tukaani-project/xz/v5.8.4/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "liblzma-renpy",
+      "name": "liblzma (XZ Utils)",
+      "version": "5.8.3",
+      "spdx": "0BSD",
+      "usedFor": "Python’s lzma module in Ren’Py",
+      "homepage": "https://tukaani.org/xz/",
+      "texts": [
+        {
+          "file": "upstream/xz-5.8.3-COPYING",
+          "url": "https://raw.githubusercontent.com/tukaani-project/xz/v5.8.3/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "cpython",
+      "name": "Python",
+      "version": "3.12.8",
+      "spdx": "PSF-2.0",
+      "usedFor": "The Python runtime of Ren’Py (statically linked)",
+      "homepage": "https://www.python.org",
+      "texts": [
+        {
+          "file": "upstream/cpython-3.12.8-LICENSE",
+          "url": "https://raw.githubusercontent.com/python/cpython/v3.12.8/LICENSE"
+        }
+      ],
+      "source_note": "Bundled CPython modules include expat (MIT), HACL* hashes (MIT/Apache-2.0) and blake2 (CC0/Apache-2.0); their notices are in this LICENSE file."
+    },
+    {
+      "id": "openssl",
+      "name": "OpenSSL",
+      "version": "3.6.3",
+      "spdx": "Apache-2.0",
+      "usedFor": "TLS and hashing for Ren’Py’s Python (ssl, hashlib)",
+      "homepage": "https://www.openssl.org",
+      "texts": [
+        {
+          "file": "upstream/openssl-3.6.3-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/openssl/openssl/openssl-3.6.3/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "id": "certifi",
+      "name": "certifi",
+      "version": "2026.11.20",
+      "spdx": "MPL-2.0",
+      "usedFor": "TLS certificate bundle for Ren’Py",
+      "homepage": "https://github.com/certifi/python-certifi",
+      "texts": [
+        {
+          "checkout": "renpy",
+          "path": "mikage/pylib/certifi/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "six",
+      "name": "six",
+      "version": "1.17.0",
+      "spdx": "MIT",
+      "usedFor": "Python 2/3 compatibility layer for Ren’Py",
+      "homepage": "https://github.com/benjaminp/six",
+      "texts": [
+        {
+          "canonical": "MIT",
+          "copyright": "Copyright (c) 2010-2024 Benjamin Peterson"
+        }
+      ]
+    },
+    {
+      "id": "pyobjus",
+      "name": "pyobjus",
+      "version": "b61d65f",
+      "spdx": "MIT",
+      "usedFor": "Objective-C bridge for Ren’Py on iOS",
+      "homepage": "https://github.com/kivy/pyobjus",
+      "texts": [
+        {
+          "file": "upstream/pyobjus-b61d65f-LICENSE",
+          "url": "https://raw.githubusercontent.com/kivy/pyobjus/b61d65fdc620dbe19892d2419b77340341e76084/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "libffi",
+      "name": "libffi",
+      "version": "3.7.1",
+      "spdx": "MIT",
+      "usedFor": "Python’s ctypes in Ren’Py",
+      "homepage": "https://sourceware.org/libffi/",
+      "texts": [
+        {
+          "file": "upstream/libffi-3.7.1-LICENSE",
+          "url": "https://raw.githubusercontent.com/libffi/libffi/v3.7.1/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "libhydrogen",
+      "name": "libhydrogen",
+      "version": "",
+      "spdx": "ISC",
+      "usedFor": "Signatures and hashing in Ren’Py",
+      "homepage": "https://github.com/jedisct1/libhydrogen",
+      "texts": [
+        {
+          "checkout": "renpy",
+          "path": "src/libhydrogen/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "mldsa-native",
+      "name": "mldsa-native",
+      "version": "2.1.0",
+      "spdx": "Apache-2.0 OR ISC OR MIT",
+      "usedFor": "Post-quantum signatures in Ren’Py",
+      "homepage": "https://github.com/pq-code-package/mldsa-native",
+      "texts": [
+        {
+          "checkout": "renpy",
+          "path": "src/mldsa-native/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "tinyfiledialogs",
+      "name": "tinyfiledialogs",
+      "version": "3.21.3",
+      "spdx": "Zlib",
+      "usedFor": "Native dialogs in Ren’Py",
+      "homepage": "https://sourceforge.net/projects/tinyfiledialogs/",
+      "texts": [
+        {
+          "canonical": "Zlib",
+          "copyright": "Copyright (c) 2014 - 2025 Guillaume Vareille http://ysengrin.com"
+        }
+      ]
+    },
+    {
+      "id": "sdl-gfx",
+      "name": "SDL_gfx (rotozoom and primitives)",
+      "version": "",
+      "spdx": "Zlib",
+      "usedFor": "Image scaling in Ren’Py’s pygame layer",
+      "homepage": "https://www.ferzkopp.net/",
+      "texts": [
+        {
+          "extract": {
+            "checkout": "renpy",
+            "path": "src/pygame/SDL3_rotozoom.c",
+            "start": "^Copyright \\(C\\) 2012",
+            "end": "^distribution\\."
+          }
+        }
+      ]
+    },
+    {
+      "id": "harfbuzz",
+      "name": "HarfBuzz",
+      "version": "14.2.1",
+      "spdx": "MIT-Modern-Variant",
+      "usedFor": "Text shaping in Ren’Py",
+      "homepage": "https://harfbuzz.github.io",
+      "texts": [
+        {
+          "rst": {
+            "checkout": "renpy",
+            "path": "sphinx/source/license.rst",
+            "section": "Harfbuzz License"
+          }
+        }
+      ],
+      "source_note": "Text taken from the dependency licenses section of Ren’Py’s license.rst (Harfbuzz License)."
+    },
+    {
+      "id": "fribidi",
+      "name": "FriBidi",
+      "version": "1.0.16",
+      "spdx": "LGPL-2.1-or-later",
+      "usedFor": "Right-to-left text in Ren’Py",
+      "homepage": "https://github.com/fribidi/fribidi",
+      "texts": [
+        {
+          "file": "upstream/fribidi-1.0.16-COPYING",
+          "url": "https://raw.githubusercontent.com/fribidi/fribidi/v1.0.16/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "assimp",
+      "name": "Open Asset Import Library (assimp)",
+      "version": "6.0.4",
+      "spdx": "BSD-3-Clause",
+      "usedFor": "3D model loading in Ren’Py",
+      "homepage": "https://www.assimp.org",
+      "texts": [
+        {
+          "file": "upstream/assimp-6.0.4-LICENSE",
+          "url": "https://raw.githubusercontent.com/assimp/assimp/v6.0.4/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "poly2tri",
+      "name": "poly2tri (jhasse fork)",
+      "version": "2023-12-27",
+      "spdx": "BSD-3-Clause",
+      "usedFor": "Triangulation inside assimp",
+      "homepage": "https://github.com/jhasse/poly2tri",
+      "texts": [
+        {
+          "canonical": "BSD-3-Clause",
+          "copyright": "Copyright (c) 2009-2010, Poly2Tri Contributors"
+        }
+      ]
+    },
+    {
+      "id": "polyclipping",
+      "name": "Clipper (polyclipping)",
+      "version": "6.4.2",
+      "spdx": "BSL-1.0",
+      "usedFor": "Polygon clipping inside assimp",
+      "homepage": "https://www.angusj.com/clipper2/",
+      "texts": [
+        {
+          "canonical": "BSL-1.0",
+          "copyright": "Copyright (c) 2010-2017 Angus Johnson"
+        }
+      ]
+    },
+    {
+      "id": "kubazip",
+      "name": "kubazip (zip)",
+      "version": "0.3.15",
+      "spdx": "MIT",
+      "usedFor": "ZIP writing inside assimp",
+      "homepage": "https://github.com/kuba--/zip",
+      "texts": [
+        {
+          "file": "upstream/kubazip-0.3.15-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/kuba--/zip/v0.3.15/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "id": "minizip-zlib",
+      "name": "minizip (zlib contrib)",
+      "version": "1.3.2",
+      "spdx": "Zlib",
+      "usedFor": "ZIP reading inside assimp",
+      "homepage": "https://www.zlib.net",
+      "texts": [
+        {
+          "file": "upstream/zlib-1.3.2-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/madler/zlib/v1.3.2/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "pugixml",
+      "name": "pugixml",
+      "version": "1.16",
+      "spdx": "MIT",
+      "usedFor": "XML parsing inside assimp",
+      "homepage": "https://pugixml.org",
+      "texts": [
+        {
+          "file": "upstream/pugixml-1.16-LICENSE.md",
+          "url": "https://raw.githubusercontent.com/zeux/pugixml/v1.16/LICENSE.md"
+        }
+      ]
+    },
+    {
+      "id": "rapidjson",
+      "name": "RapidJSON",
+      "version": "2025-02-26",
+      "spdx": "MIT",
+      "usedFor": "JSON parsing inside assimp",
+      "homepage": "https://rapidjson.org",
+      "texts": [
+        {
+          "canonical": "MIT",
+          "copyright": "Copyright (C) 2015 THL A29 Limited, a Tencent company, and Milo Yip."
+        }
+      ]
+    },
+    {
+      "id": "stb",
+      "name": "stb",
+      "version": "2024-07-29",
+      "spdx": "MIT OR Unlicense",
+      "usedFor": "Image and Vorbis decoding in assimp, SDL2_image and SDL2_mixer",
+      "homepage": "https://github.com/nothings/stb",
+      "texts": [
+        {
+          "canonical": "MIT",
+          "copyright": "Copyright (c) 2017 Sean Barrett"
+        },
+        {
+          "canonical": "Unlicense"
+        }
+      ]
+    },
+    {
+      "id": "utfcpp",
+      "name": "UTF8-CPP",
+      "version": "4.1.1",
+      "spdx": "BSL-1.0",
+      "usedFor": "UTF-8 handling inside assimp",
+      "homepage": "https://github.com/nemtrif/utfcpp",
+      "texts": [
+        {
+          "file": "upstream/utfcpp-4.1.1-LICENSE",
+          "url": "https://raw.githubusercontent.com/nemtrif/utfcpp/v4.1.1/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "sdl3-image",
+      "name": "SDL3_image",
+      "version": "3.4.4",
+      "spdx": "Zlib",
+      "usedFor": "PNG, JPEG and WebP loading in Ren’Py",
+      "homepage": "https://github.com/libsdl-org/SDL_image",
+      "texts": [
+        {
+          "file": "upstream/sdl3-image-3.4.4-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/libsdl-org/SDL_image/release-3.4.4/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "id": "freetype",
+      "name": "FreeType",
+      "version": "2.14.3",
+      "spdx": "FTL OR GPL-2.0-or-later",
+      "usedFor": "Font rendering in KiriKiri, openArtemis and Ren’Py",
+      "homepage": "https://freetype.org",
+      "texts": [
+        {
+          "file": "upstream/freetype-2.14.3-FTL.txt",
+          "url": "https://raw.githubusercontent.com/freetype/freetype/VER-2-14-3/docs/FTL.TXT"
+        },
+        {
+          "file": "upstream/freetype-2.14.3-GPLv2.txt",
+          "url": "https://raw.githubusercontent.com/freetype/freetype/VER-2-14-3/docs/GPLv2.TXT"
+        }
+      ]
+    },
+    {
+      "id": "freetype-sdl2-ttf",
+      "name": "FreeType (bundled with SDL2_ttf)",
+      "version": "2.13.2",
+      "spdx": "FTL OR GPL-2.0-or-later",
+      "usedFor": "Font rendering in ONScripter",
+      "homepage": "https://freetype.org",
+      "texts": [
+        {
+          "file": "upstream/freetype-2.14.3-FTL.txt",
+          "url": "https://raw.githubusercontent.com/freetype/freetype/VER-2-14-3/docs/FTL.TXT"
+        },
+        {
+          "file": "upstream/freetype-2.14.3-GPLv2.txt",
+          "url": "https://raw.githubusercontent.com/freetype/freetype/VER-2-14-3/docs/GPLv2.TXT"
+        }
+      ],
+      "source_note": "SDL2_ttf’s external/freetype is the libsdl-org fork VER-2-13-2-SDL; licence texts are FreeType 2.14.3’s FTL and GPLv2 files (same terms)."
+    },
+    {
+      "id": "brotli",
+      "name": "Brotli",
+      "version": "1.2.0",
+      "spdx": "MIT",
+      "usedFor": "WOFF2 decompression inside FreeType",
+      "homepage": "https://github.com/google/brotli",
+      "texts": [
+        {
+          "file": "upstream/brotli-1.2.0-LICENSE",
+          "url": "https://raw.githubusercontent.com/google/brotli/v1.2.0/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "bzip2",
+      "name": "bzip2",
+      "version": "1.0.8",
+      "spdx": "bzip2-1.0.6",
+      "usedFor": "Compressed font support in FreeType and Python’s bz2",
+      "homepage": "https://sourceware.org/bzip2/",
+      "texts": [
+        {
+          "file": "upstream/bzip2-1.0.8-LICENSE",
+          "url": "https://raw.githubusercontent.com/libarchive/bzip2/bzip2-1.0.8/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "zlib",
+      "name": "zlib",
+      "version": "1.3.2",
+      "spdx": "Zlib",
+      "usedFor": "Compression in KiriKiri, openArtemis and Ren’Py",
+      "homepage": "https://www.zlib.net",
+      "texts": [
+        {
+          "file": "upstream/zlib-1.3.2-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/madler/zlib/v1.3.2/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "libpng",
+      "name": "libpng",
+      "version": "1.6.58",
+      "spdx": "libpng-2.0",
+      "usedFor": "PNG images in KiriKiri, openArtemis and Ren’Py",
+      "homepage": "http://www.libpng.org/pub/png/libpng.html",
+      "texts": [
+        {
+          "file": "upstream/libpng-1.6.58-LICENSE",
+          "url": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.58/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "libjpeg-turbo",
+      "name": "libjpeg-turbo",
+      "version": "3.2.0",
+      "spdx": "IJG AND BSD-3-Clause AND Zlib",
+      "usedFor": "JPEG images in KiriKiri, openArtemis and Ren’Py",
+      "homepage": "https://libjpeg-turbo.org",
+      "texts": [
+        {
+          "file": "upstream/libjpeg-turbo-3.2.0-LICENSE.md",
+          "url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.0/LICENSE.md"
+        }
+      ]
+    },
+    {
+      "id": "libwebp",
+      "name": "libwebp",
+      "version": "1.6.0",
+      "spdx": "BSD-3-Clause",
+      "usedFor": "WebP images in KiriKiri and Ren’Py",
+      "homepage": "https://developers.google.com/speed/webp",
+      "texts": [
+        {
+          "file": "upstream/libwebp-1.6.0-COPYING",
+          "url": "https://raw.githubusercontent.com/webmproject/libwebp/v1.6.0/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "libogg",
+      "name": "libogg",
+      "version": "1.3.6",
+      "spdx": "BSD-3-Clause",
+      "usedFor": "Ogg container for KiriKiri and openArtemis",
+      "homepage": "https://xiph.org/ogg/",
+      "texts": [
+        {
+          "file": "upstream/libogg-1.3.6-COPYING",
+          "url": "https://raw.githubusercontent.com/xiph/ogg/v1.3.6/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "libvorbis",
+      "name": "libvorbis",
+      "version": "1.3.7",
+      "spdx": "BSD-3-Clause",
+      "usedFor": "Ogg Vorbis audio in KiriKiri and openArtemis",
+      "homepage": "https://xiph.org/vorbis/",
+      "texts": [
+        {
+          "file": "upstream/libvorbis-1.3.7-COPYING",
+          "url": "https://raw.githubusercontent.com/xiph/vorbis/v1.3.7/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "libtheora",
+      "name": "libtheora",
+      "version": "1.2.0",
+      "spdx": "BSD-3-Clause",
+      "usedFor": "Theora movies in openArtemis",
+      "homepage": "https://theora.org",
+      "texts": [
+        {
+          "file": "upstream/libtheora-1.2.0-COPYING",
+          "url": "https://raw.githubusercontent.com/xiph/theora/v1.2.0/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "opus",
+      "name": "Opus",
+      "version": "1.5.2",
+      "spdx": "BSD-3-Clause",
+      "usedFor": "Opus audio in KiriKiri",
+      "homepage": "https://opus-codec.org",
+      "texts": [
+        {
+          "file": "upstream/opus-1.5.2-COPYING",
+          "url": "https://raw.githubusercontent.com/xiph/opus/v1.5.2/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "opusfile",
+      "name": "opusfile",
+      "version": "0.12",
+      "spdx": "BSD-3-Clause",
+      "usedFor": "Opus file reading in KiriKiri",
+      "homepage": "https://opus-codec.org",
+      "texts": [
+        {
+          "file": "upstream/opusfile-0.12-COPYING",
+          "url": "https://raw.githubusercontent.com/xiph/opusfile/v0.12/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "oniguruma",
+      "name": "Oniguruma",
+      "version": "6.9.10",
+      "spdx": "BSD-2-Clause",
+      "usedFor": "Regular expressions in KiriKiri (TJS RegExp)",
+      "homepage": "https://github.com/kkos/oniguruma",
+      "texts": [
+        {
+          "file": "upstream/oniguruma-6.9.10-COPYING",
+          "url": "https://raw.githubusercontent.com/kkos/oniguruma/v6.9.10/COPYING"
+        }
+      ]
+    },
+    {
+      "id": "plutovg",
+      "name": "PlutoVG",
+      "version": "1.3.3",
+      "spdx": "MIT",
+      "usedFor": "Vector graphics in KiriKiri",
+      "homepage": "https://github.com/sammycage/plutovg",
+      "texts": [
+        {
+          "file": "upstream/plutovg-1.3.3-LICENSE",
+          "url": "https://raw.githubusercontent.com/sammycage/plutovg/v1.3.3/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "sdl3-ttf",
+      "name": "SDL3_ttf",
+      "version": "3.2.2",
+      "spdx": "Zlib",
+      "usedFor": "Text rendering in KiriKiri",
+      "homepage": "https://github.com/libsdl-org/SDL_ttf",
+      "texts": [
+        {
+          "file": "upstream/sdl3-ttf-3.2.2-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/libsdl-org/SDL_ttf/release-3.2.2/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "id": "glm",
+      "name": "GLM",
+      "version": "1.0.3",
+      "spdx": "MIT",
+      "usedFor": "Vector math in KiriKiri",
+      "homepage": "https://glm.g-truc.net",
+      "texts": [
+        {
+          "file": "upstream/glm-1.0.3-copying.txt",
+          "url": "https://raw.githubusercontent.com/g-truc/glm/1.0.3/copying.txt"
+        }
+      ],
+      "source_note": "GLM ships its licence as The Happy Bunny License or MIT; we use it under MIT (as declared by vcpkg)."
+    },
+    {
+      "id": "glad",
+      "name": "glad",
+      "version": "0.1.36",
+      "spdx": "MIT",
+      "usedFor": "OpenGL ES loader in KiriKiri",
+      "homepage": "https://github.com/Dav1dde/glad",
+      "texts": [
+        {
+          "file": "upstream/glad-0.1.36-LICENSE",
+          "url": "https://raw.githubusercontent.com/Dav1dde/glad/v0.1.36/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "khronos-registry",
+      "name": "Khronos EGL and OpenGL registry headers",
+      "version": "2026-01-26",
+      "spdx": "Apache-2.0 AND MIT",
+      "usedFor": "API definitions inside glad (KiriKiri)",
+      "homepage": "https://github.com/KhronosGroup/OpenGL-Registry",
+      "texts": [
+        {
+          "canonical": "Apache-2.0",
+          "copyright": "Copyright 2013-2026 The Khronos Group Inc."
+        },
+        {
+          "canonical": "MIT",
+          "copyright": "Copyright 2013-2026 The Khronos Group Inc."
+        }
+      ],
+      "source_note": "SPDX canonical texts: vcpkg’s egl-registry port declares Apache-2.0 and the opengl-registry port says each header names its own licence (Apache-2.0 or MIT)."
+    },
+    {
+      "id": "physfs",
+      "name": "PhysicsFS",
+      "version": "3.2.0",
+      "spdx": "Zlib",
+      "usedFor": "Virtual file system in openArtemis",
+      "homepage": "https://icculus.org/physfs/",
+      "texts": [
+        {
+          "file": "upstream/physfs-3.2.0-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/icculus/physfs/release-3.2.0/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "id": "lua-5.1",
+      "name": "Lua",
+      "version": "5.1.5",
+      "spdx": "MIT",
+      "usedFor": "Scripting in openArtemis (vendored in third_party)",
+      "homepage": "https://www.lua.org",
+      "texts": [
+        {
+          "checkout": "artemis",
+          "path": "third_party/lua-5.1.5/COPYRIGHT"
+        }
+      ]
+    },
+    {
+      "id": "lua-5.4",
+      "name": "Lua",
+      "version": "5.4.7",
+      "spdx": "MIT",
+      "usedFor": "Lua scripting in ONScripter",
+      "homepage": "https://www.lua.org",
+      "texts": [
+        {
+          "canonical": "MIT",
+          "copyright": "Copyright (C) 1994-2024 Lua.org, PUC-Rio."
+        }
+      ],
+      "source_note": "SPDX canonical MIT text with Lua’s copyright line (lua/lua @ 1ab3208, fetched by the ONSRuntime build)."
+    },
+    {
+      "id": "sdl2-image",
+      "name": "SDL2_image",
+      "version": "2.8.12",
+      "spdx": "Zlib",
+      "usedFor": "Image loading in ONScripter (stb_image backend)",
+      "homepage": "https://github.com/libsdl-org/SDL_image",
+      "texts": [
+        {
+          "file": "upstream/sdl2-image-12cb2e4-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/libsdl-org/SDL_image/12cb2e40330d256d9b1329647be8f366546d715c/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "id": "sdl2-mixer",
+      "name": "SDL2_mixer",
+      "version": "2.8.2",
+      "spdx": "Zlib",
+      "usedFor": "Audio mixing in ONScripter (FLAC, MP3, Vorbis and WAVE)",
+      "homepage": "https://github.com/libsdl-org/SDL_mixer",
+      "texts": [
+        {
+          "file": "upstream/sdl2-mixer-b208916-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/libsdl-org/SDL_mixer/b208916aed9250fe434360e6c6a95f0697bb7b01/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "id": "sdl2-ttf",
+      "name": "SDL2_ttf",
+      "version": "2.24.0",
+      "spdx": "Zlib",
+      "usedFor": "Text rendering in ONScripter",
+      "homepage": "https://github.com/libsdl-org/SDL_ttf",
+      "texts": [
+        {
+          "file": "upstream/sdl2-ttf-2a89147-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/libsdl-org/SDL_ttf/2a891473eaf05ba1707a4b7913e6c4db7de7458a/LICENSE.txt"
+        }
+      ]
+    },
+    {
+      "id": "dr-libs",
+      "name": "dr_flac (dr_libs)",
+      "version": "",
+      "spdx": "Unlicense OR MIT-0",
+      "usedFor": "FLAC decoding inside SDL2_mixer (ONScripter)",
+      "homepage": "https://github.com/mackron/dr_libs",
+      "texts": [
+        {
+          "canonical": "MIT-0",
+          "copyright": "Copyright 2023 David Reid - mackron@gmail.com"
+        },
+        {
+          "canonical": "Unlicense"
+        }
+      ]
+    },
+    {
+      "id": "minimp3",
+      "name": "minimp3",
+      "version": "",
+      "spdx": "CC0-1.0",
+      "usedFor": "MP3 decoding inside SDL2_mixer (ONScripter)",
+      "homepage": "https://github.com/lieff/minimp3",
+      "texts": [
+        {
+          "file": "upstream/minimp3-LICENSE",
+          "url": "https://raw.githubusercontent.com/libsdl-org/SDL_mixer/b208916aed9250fe434360e6c6a95f0697bb7b01/src/codecs/minimp3/LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "libbpg",
+      "name": "libbpg",
+      "version": "0.9.8",
+      "spdx": "LGPL-2.1-or-later AND MIT",
+      "usedFor": "BPG images in KiriKiri",
+      "homepage": "https://bellard.org/bpg/",
+      "texts": [
+        {
+          "file": "upstream/libbpg-0.9.8-LICENSING.txt",
+          "label": "libbpg licensing notes"
+        },
+        {
+          "canonical": "LGPL-2.1-or-later"
+        }
+      ],
+      "source_note": "Downloaded by tests/bpg/CMakeLists.txt (FetchContent) and linked statically into KRKRRuntime; the HEVC decoder is FFmpeg-derived LGPL code, libbpg.c is MIT-style."
+    },
+    {
+      "id": "lzma-sdk",
+      "name": "LZMA SDK (7-Zip)",
+      "version": "24.09",
+      "spdx": "LicenseRef-Public-Domain",
+      "usedFor": "7z archives in KiriKiri",
+      "homepage": "https://www.7-zip.org/sdk.html",
+      "texts": [
+        {
+          "inline": "The LZMA SDK files under cpp/plugins/Kirikiroid2/7zip (7-Zip 24.09) were written by Igor Pavlov and are placed in the public domain. The source files state it in their headers, for example:\n\n  LzmaDec.c -- LZMA Decoder\n  2023-04-07 : Igor Pavlov : Public domain\n",
+          "label": "file headers of the vendored 7zip sources"
+        }
+      ],
+      "source_note": "Public-domain dedication from the file headers of the vendored sources (no licence file ships with them)."
+    },
+    {
+      "id": "sqlite3",
+      "name": "SQLite",
+      "version": "3.7.14.1",
+      "spdx": "LicenseRef-Public-Domain",
+      "usedFor": "Database plug-in in KiriKiri",
+      "homepage": "https://www.sqlite.org",
+      "texts": [
+        {
+          "extract": {
+            "checkout": "krkr_core",
+            "path": "plugins/sqlite3/sqlite3.c",
+            "start": "^\\*\\* The author disclaims copyright",
+            "end": "^\\*\\*    May you share freely"
+          },
+          "label": "SQLite blessing (sqlite3.c header)"
+        }
+      ],
+      "source_note": "Public-domain dedication quoted from the amalgamation’s header."
+    },
+    {
+      "id": "minizip",
+      "name": "minizip (Gilles Vollant)",
+      "version": "1.1",
+      "spdx": "Zlib",
+      "usedFor": "ZIP reading in KiriKiri",
+      "homepage": "https://www.winimage.com/zLibDll/minizip.html",
+      "texts": [
+        {
+          "file": "upstream/zlib-1.3.2-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/madler/zlib/v1.3.2/LICENSE"
+        }
+      ],
+      "source_note": "Vendored in plugins/Kirikiroid2/minizip; zlib licence text from zlib 1.3.2."
+    },
+    {
+      "id": "md5-aladdin",
+      "name": "MD5 (L. Peter Deutsch)",
+      "version": "2002-04-13",
+      "spdx": "Zlib",
+      "usedFor": "MD5 hashing in KiriKiri",
+      "homepage": "https://sourceforge.net/projects/libmd5-rfc/",
+      "texts": [
+        {
+          "extract": {
+            "checkout": "krkr_core",
+            "path": "core/utils/math/md5.c",
+            "start": "Copyright \\(C\\) 1999, 2000, 2002 Aladdin",
+            "end": "ghost@aladdin\\.com"
+          }
+        }
+      ]
+    },
+    {
+      "id": "mt19937",
+      "name": "MT19937 (Mersenne Twister)",
+      "version": "2002-02-10",
+      "spdx": "BSD-3-Clause",
+      "usedFor": "Random numbers in KiriKiri (TJS Random)",
+      "homepage": "http://www.math.sci.hiroshima-u.ac.jp/m-mat/MT/emt.html",
+      "texts": [
+        {
+          "extract": {
+            "checkout": "krkr_core",
+            "path": "tjs2/tjsMT19937ar-cok.cpp",
+            "start": "Copyright \\(C\\) 1997 - 2002",
+            "end": "SUCH DAMAGE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aosp-velocitytracker",
+      "name": "Android VelocityTracker",
+      "version": "",
+      "spdx": "Apache-2.0",
+      "usedFor": "Touch fling velocity in KiriKiri",
+      "homepage": "https://source.android.com",
+      "texts": [
+        {
+          "canonical": "Apache-2.0",
+          "copyright": "Copyright (C) 2012 The Android Open Source Project"
+        }
+      ],
+      "source_note": "core/utils/VelocityTracker.* in the KRKR core carry the Apache-2.0 header of the Android Open Source Project; SPDX canonical text."
+    },
+    {
+      "id": "bc7decomp",
+      "name": "bc7decomp (bc7enc)",
+      "version": "",
+      "spdx": "MIT OR Unlicense",
+      "usedFor": "BC7 texture decoding in openArtemis",
+      "homepage": "https://github.com/richgel999/bc7enc",
+      "texts": [
+        {
+          "extract": {
+            "checkout": "artemis",
+            "path": "core/emote/bc7decomp.cpp",
+            "start": "^This software is available under 2 licenses",
+            "end": "^\\*/",
+            "end_exclusive": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "pl-mpeg",
+      "name": "pl_mpeg",
+      "version": "",
+      "spdx": "MIT",
+      "usedFor": "MPEG-1 video and MP2 audio in Silky",
+      "homepage": "https://github.com/phoboslab/pl_mpeg",
+      "texts": [
+        {
+          "canonical": "MIT",
+          "copyright": "Copyright (c) 2019 Dominic Szablewski"
+        }
+      ],
+      "source_note": "Vendored unchanged in silky-runtime (crates/silky-runtime/vendor/pl_mpeg); SPDX canonical MIT text with the author’s copyright line."
+    }
+  ],
+  "content": [
+    {
+      "id": "the-question",
+      "name": "The Question",
+      "version": "@sha:renpy",
+      "spdx": "MIT",
+      "usedFor": "Ren’Py’s sample game, built in as a test game",
+      "homepage": "https://www.renpy.org/the-question.html",
+      "texts": [
+        {
+          "extract": {
+            "checkout": "renpy",
+            "path": "renpy/__init__.py",
+            "start": "^# Copyright 2004",
+            "end": "^# WITH THE SOFTWARE OR THE USE"
+          },
+          "label": "Ren’Py MIT license"
+        }
+      ],
+      "source_note": "Released under the same MIT terms as Ren’Py (license.rst: the demo’s artwork is by various copyright holders under the same terms)."
+    },
+    {
+      "id": "font-droid-sans-fallback",
+      "name": "Droid Sans Fallback",
+      "version": "",
+      "spdx": "Apache-2.0",
+      "usedFor": "Fallback font for KiriKiri games",
+      "homepage": "https://source.android.com",
+      "texts": [
+        {
+          "canonical": "Apache-2.0",
+          "copyright": "Copyright (C) 2008 The Android Open Source Project"
+        }
+      ],
+      "source_note": "Res/DroidSansFallback.ttf in the KiriKiri runtime, copied into the app bundle; Apache-2.0 canonical text."
+    },
+    {
+      "id": "font-source-han-sans",
+      "name": "Source Han Sans",
+      "version": "",
+      "spdx": "OFL-1.1",
+      "usedFor": "Font of The Question’s language buttons (SourceHanSansLite)",
+      "homepage": "https://github.com/adobe-fonts/source-han-sans",
+      "texts": [
+        {
+          "canonical": "OFL-1.1",
+          "copyright": "Copyright (c) 2014-2019 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'."
+        }
+      ]
+    },
+    {
+      "id": "font-vazirmatn",
+      "name": "Vazirmatn",
+      "version": "",
+      "spdx": "OFL-1.1",
+      "usedFor": "Font of The Question’s language buttons (Vazirmatn)",
+      "homepage": "https://github.com/rastikerdar/vazirmatn",
+      "texts": [
+        {
+          "canonical": "OFL-1.1",
+          "copyright": "Copyright 2015 The Vazirmatn Project Authors (https://github.com/rastikerdar/vazirmatn)"
+        }
+      ]
+    },
+    {
+      "id": "font-dejavu-sans",
+      "name": "DejaVu Sans",
+      "version": "",
+      "spdx": "LicenseRef-Bitstream-Vera AND LicenseRef-Arev AND LicenseRef-Public-Domain",
+      "usedFor": "Default font of Ren’Py",
+      "homepage": "https://dejavu-fonts.github.io",
+      "texts": [
+        {
+          "rst": {
+            "checkout": "renpy",
+            "path": "sphinx/source/license.rst",
+            "section": "DejaVu Fonts License"
+          }
+        }
+      ],
+      "source_note": "Bitstream Vera Fonts License, Arev Fonts License and public-domain DejaVu changes, as given in Ren’Py’s license.rst."
+    },
+    {
+      "id": "font-opendyslexic",
+      "name": "OpenDyslexic 3",
+      "version": "",
+      "spdx": "OFL-1.1",
+      "usedFor": "Accessibility font of Ren’Py",
+      "homepage": "https://opendyslexic.org",
+      "texts": [
+        {
+          "canonical": "OFL-1.1",
+          "copyright": "Copyright (c) 2012 by Abelardo Gonzalez."
+        }
+      ]
+    },
+    {
+      "id": "font-quicksand",
+      "name": "Quicksand",
+      "version": "",
+      "spdx": "OFL-1.1",
+      "usedFor": "Font of Ren’Py’s built-in theme",
+      "homepage": "https://github.com/andrew-paglinawan/QuicksandFamily",
+      "texts": [
+        {
+          "canonical": "OFL-1.1",
+          "copyright": "Copyright (c) 2011, Andrew Paglinawan (www.andrewpaglinawan.com), with Reserved Font Name \"Quicksand\"."
+        }
+      ]
+    },
+    {
+      "id": "font-wenquanyi-micro-hei",
+      "name": "WenQuanYi Micro Hei",
+      "version": "",
+      "spdx": "Apache-2.0",
+      "usedFor": "CJK font of Ren’Py",
+      "homepage": "http://wenq.org",
+      "texts": [
+        {
+          "canonical": "Apache-2.0",
+          "copyright": "Digitized data copyright (c) 2007, Google Corporation. Copyright (c) 2008-2009 WenQuanYi Board of Trustees (http://wenq.org/) and Qianqian Fang."
+        },
+        {
+          "rst": {
+            "checkout": "renpy",
+            "path": "sphinx/source/license.rst",
+            "section": "UmeFont License"
+          }
+        }
+      ],
+      "source_note": "Dual-licensed Apache-2.0 or GPL-3.0 with font exception; Ren’Py uses it under Apache-2.0. Includes UmeFont material (UmeFont License from Ren’Py’s license.rst)."
+    },
+    {
+      "id": "font-twemoji",
+      "name": "Twemoji (COLRv0 font)",
+      "version": "",
+      "spdx": "CC-BY-4.0 AND MIT",
+      "usedFor": "Emoji font of Ren’Py",
+      "homepage": "https://github.com/jdecked/twemoji",
+      "texts": [
+        {
+          "canonical": "CC-BY-4.0",
+          "copyright": "Copyright 2019-2025 Twitter, Inc and other contributors"
+        },
+        {
+          "canonical": "MIT",
+          "copyright": "Copyright 2019-2025 Twitter, Inc and other contributors"
+        }
+      ],
+      "source_note": "Graphics are CC-BY 4.0 and code is MIT (Ren’Py’s license.rst); SPDX canonical texts."
+    },
+    {
+      "id": "font-noto-sans-ruffle",
+      "name": "Noto Sans (Ruffle subset)",
+      "version": "",
+      "spdx": "OFL-1.1",
+      "usedFor": "Fallback text font inside the BGI engine (via Ruffle)",
+      "homepage": "https://github.com/notofonts/noto-fonts",
+      "texts": [
+        {
+          "canonical": "OFL-1.1",
+          "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)"
+        }
+      ],
+      "source_note": "Ruffle’s bundled Noto Sans subset (core/assets/notosans.subset.ttf.gz); ethornell-rs’s README states OFL-1.1. SPDX canonical text; the copyright line is Noto’s standard notice."
+    },
+    {
+      "id": "font-egui-defaults",
+      "name": "egui default fonts",
+      "version": "",
+      "spdx": "OFL-1.1 AND Ubuntu-font-1.0 AND (MIT OR Apache-2.0)",
+      "usedFor": "Fonts of the debug UI built into several Rust engines (Hack, Ubuntu-Light, Noto Emoji, emoji-icon-font)",
+      "homepage": "https://github.com/emilk/egui",
+      "texts": [
+        {
+          "canonical": "OFL-1.1"
+        },
+        {
+          "canonical": "Ubuntu-font-1.0"
+        },
+        {
+          "canonical": "MIT"
+        },
+        {
+          "canonical": "Apache-2.0"
+        }
+      ],
+      "source_note": "epaint_default_fonts crate licence expression: (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0; SPDX canonical texts."
+    },
+    {
+      "id": "soundfont-generaluser-gs",
+      "name": "GeneralUser GS",
+      "version": "2.0.3",
+      "spdx": "LicenseRef-GeneralUser-GS",
+      "usedFor": "SoundFont for MIDI music in ONScripter",
+      "homepage": "https://schristiancollins.com/generaluser.php",
+      "texts": [
+        {
+          "file": "upstream/generaluser-gs-684543d-LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/mrbumpy409/GeneralUser-GS/684543d5e5efaef08d02be50dcda8d552478fa60/documentation/LICENSE.txt"
+        }
+      ],
+      "source_note": "Shipped inside ONSRuntime.framework with its own licence file (scripts/build-ons-ios.sh)."
+    }
+  ],
+  "crates": {
+    "path_crate_includes": {
+      "wmv-decoder": {
+        "spdx": "MPL-2.0 AND LGPL-2.1-or-later",
+        "texts": [
+          {
+            "canonical": "MPL-2.0"
+          },
+          {
+            "canonical": "LGPL-2.1-or-later"
+          }
+        ],
+        "usedFor_note": "WMV/VC-1/WMA movies",
+        "source": "Workspace crate of siglus_rs/rfvp/sena (MPL-2.0); wma/pro.rs and wma/pro_tables.rs carry SPDX LGPL-2.1-or-later (translated from FFmpeg)."
+      },
+      "theora-rs": {
+        "spdx": "MPL-2.0 AND BSD-3-Clause",
+        "texts": [
+          {
+            "canonical": "MPL-2.0"
+          },
+          {
+            "file": "upstream/libtheora-1.2.0-COPYING",
+            "url": "https://raw.githubusercontent.com/xiph/theora/v1.2.0/COPYING"
+          }
+        ],
+        "source": "Workspace crate of siglus_rs (MPL-2.0), a Rust rewrite of Xiph.Org libtheora 1.2.0 (BSD-3-Clause)."
+      }
+    },
+    "overrides": {
+      "southstar-codecs": {
+        "extra_files": [
+          "crates/plmpeg/LICENSE-pl_mpeg"
+        ],
+        "ignore_ids": [
+          "LicenseRef-NSL-1.0"
+        ],
+        "note": "Dual-licensed LicenseRef-NSL-1.0 OR GPL-3.0-or-later; the NSL text does not ship in the crate, so Mikage uses it under GPL-3.0-or-later."
+      },
+      "epaint": {
+        "id_alias": {
+          "LicenseRef-UFL-1.0": "Ubuntu-font-1.0"
+        }
+      },
+      "self_cell": {
+        "note": "Apache-2.0 OR GPL-2.0-only: used under Apache-2.0."
+      }
+    },
+    "spdx_aliases": {
+      "Apache-2.0/MIT": "Apache-2.0 OR MIT",
+      "MIT/Apache-2.0": "MIT OR Apache-2.0",
+      "Unlicense/MIT": "Unlicense OR MIT",
+      "Apache-2.0 / MIT": "Apache-2.0 OR MIT"
+    }
+  }
+}

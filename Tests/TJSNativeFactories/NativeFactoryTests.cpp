@@ -263,36 +263,6 @@ void structuredCloneAndFinalization()
     require(static_cast<ProbeMember*>(finalizer.value)->functionCalls == 2,
             "explicit ClassInstanceInfo finalizer behavior changed");
 }
-
-class TimedArrayClass : public tTJSArrayClass {
-public:
-    explicit TimedArrayClass(bool direct) { UseDirectMemberCopy = direct; }
-};
-class TimedDictionaryClass : public tTJSDictionaryClass {
-public:
-    explicit TimedDictionaryClass(bool direct) { UseDirectMemberCopy = direct; }
-};
-double timedFactories(iTJSDispatch2* type)
-{
-    constexpr int count = 20000;
-    auto start = std::chrono::steady_clock::now();
-    for (int i = 0; i < count; ++i) {
-        iTJSDispatch2* instance = nullptr;
-        require(TJS_SUCCEEDED(type->CreateNew(0, nullptr, nullptr, &instance, 0, nullptr, type)) && instance,
-                "timed factory failed");
-        instance->Release();
-    }
-    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
-}
-void benchmark()
-{
-    Ref oldArray(new TimedArrayClass(false)), newArray(new TimedArrayClass(true));
-    Ref oldDictionary(new TimedDictionaryClass(false)), newDictionary(new TimedDictionaryClass(true));
-    const auto arrayOld = timedFactories(oldArray.value), arrayNew = timedFactories(newArray.value);
-    const auto dictionaryOld = timedFactories(oldDictionary.value), dictionaryNew = timedFactories(newDictionary.value);
-    std::cout << "20,000 create/release operations: Array enum=" << arrayOld << " ms direct=" << arrayNew
-              << " ms; Dictionary enum=" << dictionaryOld << " ms direct=" << dictionaryNew << " ms\n";
-}
 }
 
 int main()
@@ -303,7 +273,6 @@ int main()
         actualFactoryMutations(true);
         actualFactoryMutations(false);
         structuredCloneAndFinalization();
-        benchmark();
         std::cout << "PASS: native factories preserve class mutations, constructors, closure binding, ordering/flags, "
                      "fallback/errors, native identity, array properties, structured copies and finalizers\n";
         return 0;

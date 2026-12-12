@@ -11,6 +11,9 @@ struct MikageApp: App {
                 .environmentObject(model)
                 .tint(.indigo)
                 .preferredColorScheme(model.settings.appearance.colorScheme)
+                .onOpenURL { url in
+                    model.handleOpenedURL(url)
+                }
         }
     }
 }
@@ -51,6 +54,42 @@ final class AppModel: ObservableObject {
     /// The ONScripter save slot the next launch starts from, if any.
     var pendingLoadSlot: Int?
     @Published var pendingImport: PendingGameImport?
+
+    // MARK: Archive import
+
+    /// The Import Archive sheet.
+    @Published var archiveCheck: ArchiveCheck?
+    /// The archive being extracted, shown as a card in the library. Its
+    /// byte counts are not kept up to date here: the views read them from
+    /// `importProgress`, so progress doesn't redraw the whole app.
+    @Published var extraction: ArchiveExtraction? {
+        didSet { importProgress.mirror(extraction) }
+    }
+    /// Live byte counts of the extraction and the folder copies.
+    let importProgress = ImportProgress()
+    @Published var showExtractionSheet = false
+    /// The archive whose file list is being read.
+    @Published var archiveReading: String?
+    @Published var archivePasswordRequest: ArchivePasswordRequest?
+    @Published var archiveAlert: ArchiveAlert?
+    @Published var archiveEngineRequest: ArchiveEngineRequest?
+    /// Asks "Stop Extracting?".
+    @Published var confirmingStopExtraction = false
+    @Published var showArchivePicker = false
+    @Published var showFolderPicker = false
+    let archiveState = ArchiveImportState()
+
+    // MARK: Drag and drop
+
+    /// The Add Games sheet for what was dropped.
+    @Published var dropReview: DropReview?
+    /// Game folders being copied in from a drop, as library cards.
+    @Published var folderCopies: [FolderCopy] = []
+    /// Archives waiting behind the one being extracted, for the cards.
+    @Published var queuedArchiveNames: [String] = []
+    /// What is being dragged over Mikage, for the drop target.
+    @Published var dropPreview: DropPreview?
+    let dropState = DropImportState()
 
     // MARK: Bangumi and VNDB
 
@@ -143,7 +182,9 @@ final class AppModel: ObservableObject {
             .bgi: NativeBGISession(),
             .yuris: NativeYurisSession(),
             .cmvs: NativeCMVSSession(),
-            .softpal: NativeSoftPALSession()
+            .softpal: NativeSoftPALSession(),
+            .silky: NativeSilkySession(),
+            .tyrano: NativeTyranoSession()
         ])
         self.tokens = tokens ?? KeychainTokenStore()
 
@@ -173,6 +214,8 @@ final class AppModel: ObservableObject {
 
         do {
             try self.repository.ensureStructure()
+            // Nothing is extracting yet, so any staging folder is left over.
+            self.repository.removeStagingDirectories()
             let records = try self.repository.load()
             games = records.filter { $0.availability != .missing }
             missingGames = records.filter { $0.availability == .missing }
@@ -246,7 +289,7 @@ final class AppModel: ObservableObject {
         Self.size(displayedGames.reduce(0) { $0 + $1.byteCount })
     }
 
-    static func size(_ count: Int64) -> String {
+    nonisolated static func size(_ count: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: count, countStyle: .file)
     }
 
@@ -328,6 +371,7 @@ final class AppModel: ObservableObject {
             idleOpacity: settings.idleOpacity,
             threeFingerMenu: settings.threeFingerMenu,
             quickActions: settings.quickActions,
+            tapStopsSkip: settings.tapStopsSkip,
             stretchToScreen: settings.stretchToScreen,
             respectSilentMode: settings.respectSilentMode,
             performance: settings.performance,
@@ -336,7 +380,8 @@ final class AppModel: ObservableObject {
             skippedMovies: SkippedMovies.runtimeList(enabled: settings.skipPatchVideos),
             engine: game.engine,
             loadSlot: takePendingLoadSlot(),
-            textEncoding: repository.textEncoding(for: game)
+            textEncoding: repository.textEncoding(for: game),
+            gameLanguage: repository.gameLanguage(for: game)
         )
     }
 
@@ -363,7 +408,7 @@ final class AppModel: ObservableObject {
             let repository = self.repository
             let builtInGamesRoot = self.builtInGamesRoot
             let known = Set((games + missingGames).map(\.id))
-            let (snapshot, builtIn) = try await Task.detached(priority: .userInitiated) {
+            let (snapshot, builtIn, archives) = try await Task.detached(priority: .userInitiated) {
                 var copied: [String] = []
                 if let builtInGamesRoot {
                     do {
@@ -375,11 +420,16 @@ final class AppModel: ObservableObject {
                         AppDiagnostics.shared.event("library", "builtin.failed", ["error": error.localizedDescription])
                     }
                 }
-                return (try repository.scan(), Set(copied.map { ($0 as NSString).lastPathComponent }))
+                let snapshot = try repository.scan()
+                let archives = offerNewGames ? ((try? repository.archivesInDocuments()) ?? []) : []
+                return (snapshot, Set(copied.map { ($0 as NSString).lastPathComponent }), archives)
             }.value
             apply(snapshot)
             if offerNewGames {
-                announceNewGames(snapshot.active.filter { !known.contains($0.id) && !builtIn.contains($0.folderName) })
+                announceNewGames(
+                    snapshot.active.filter { !known.contains($0.id) && !builtIn.contains($0.folderName) },
+                    archives: archives.filter { !isArchiveBusy($0) }
+                )
             }
             AppDiagnostics.shared.event("library", "scan.end", ["active": String(snapshot.active.count), "missing": String(snapshot.missing.count)])
         } catch {
@@ -579,6 +629,30 @@ final class AppModel: ObservableObject {
         } catch {
             alert = String(localized: "Couldn’t change the text encoding: \(error.localizedDescription)")
         }
+    }
+
+    /// The language a Silky game is played in; nil follows the device's
+    /// languages among those the game folder offers.
+    func gameLanguage(for game: GameRecord) -> GameLanguage? {
+        repository.gameLanguage(for: game)
+    }
+
+    /// `language` nil goes back to choosing automatically.
+    func chooseGameLanguage(_ language: GameLanguage?, for game: GameRecord) {
+        AppDiagnostics.shared.event("library", "language.choose", ["folder": game.folderName, "language": language?.rawValue ?? "auto"])
+        do {
+            let updated = try repository.chooseGameLanguage(language, for: game)
+            if let index = games.firstIndex(where: { $0.id == game.id }) {
+                games[index] = updated
+            }
+        } catch {
+            alert = String(localized: "Couldn’t change the language: \(error.localizedDescription)")
+        }
+    }
+
+    /// The game's folder, for the pages that read it themselves.
+    func gameDirectory(for game: GameRecord) -> URL? {
+        try? repository.directory(for: game)
     }
 
     /// Encodes and writes off the main thread: a picked photo can be several

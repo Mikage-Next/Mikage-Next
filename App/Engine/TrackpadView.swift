@@ -152,4 +152,13 @@ final class TrackpadView: UIView {
     @objc private func menuGesture() {
         onMenuGesture?()
     }
+
+    // The touches stop here. UIView passes them up the responder chain by
+    // default, and sessions whose view controller plays raw touches (BGI,
+    // CMVS, Siglus, YU-RIS) then pressed the game at the finger and wiped
+    // the trackpad's own click when the gesture cancelled that touch.
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {}
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {}
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {}
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {}
 }

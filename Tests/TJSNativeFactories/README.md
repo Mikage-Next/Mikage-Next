@@ -23,8 +23,5 @@ propagated exceptions and name lifetime when a destination mutates the source
 class during a fallback. Native classes that do not opt in still execute their
 virtual enumeration, including members produced only by that override.
 
-The executable prints timings for 20,000 create/release operations using the
-same Array/Dictionary classes with the optimization toggled. These are useful
-for local comparison only; timing does not determine test success and does not
-predict device frame rates. The test does not render Emote animation or test
+These checks do not predict device frame rates. The test does not render Emote animation or test
 arbitrary third-party plugins.

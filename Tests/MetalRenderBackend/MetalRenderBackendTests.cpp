@@ -185,42 +185,6 @@ void StageTimingTests()
                 failedRender.stages[1] == timing::Stage::WindowFragment,
             "render fallback rolls back both stages before indices are reused");
 }
-void PointQueryScopeTests()
-{
-    namespace trace = krkrsdl3::point_trace;
-    trace::SetEnabled(true);
-    trace::Query outer;
-    {
-        trace::QueryScope outerScope(outer);
-        Require(trace::CurrentQuery() == &outer && outer.queryID != 0, "outer point query context");
-        trace::Query inner;
-        try {
-            trace::QueryScope innerScope(inner);
-            Require(trace::CurrentQuery() == &inner && inner.queryID != outer.queryID,
-                    "nested point query must have its own identity");
-            // Model metadata returned by a synchronous backend. It must remain
-            // on the caller's object after scope unwinding, never on its parent.
-            auto* current = trace::CurrentQuery();
-            current->reported = true;
-            current->lastSubmittedID = 123;
-            current->renderFrame = 45;
-            current->wallNS = 9000000;
-            current->gpuWaitNS = 8500000;
-            current->finishedNS = 10000000;
-            throw std::runtime_error("unwind query scope");
-        } catch (const std::runtime_error&) {}
-        Require(trace::CurrentQuery() == &outer && !outer.reported,
-                "point query unwind must restore the parent without leaking metadata");
-        Require(inner.reported && inner.lastSubmittedID == 123 && inner.renderFrame == 45 &&
-                    inner.wallNS == 9000000 && inner.gpuWaitNS == 8500000 && inner.finishedNS == 10000000,
-                "completed point metadata survives scope unwinding");
-        trace::SetEnabled(false);
-        Require(trace::CurrentQuery() == nullptr, "disabled tracing must hide an active query");
-        trace::SetEnabled(true);
-    }
-    Require(trace::CurrentQuery() == nullptr, "point query must not survive its stack scope");
-    trace::SetEnabled(false);
-}
 std::vector<uint8_t> Read(iTVPRenderBackend& backend, void* target)
 {
     int pitch = 0;
@@ -290,14 +254,14 @@ void LayerTests(iTVPRenderBackend& gpu)
                 gpu.UpdateTargetTexture(gt, dst.data(), 7, 5, 32);
                 cpu.UpdateTargetTexture(ct, dst.data(), 7, 5, 32);
                 gpu.SetTarget(gt); cpu.SetTarget(ct);
-                gpu.LayerSetBlend(method, opa / 255.0f, fill);
-                cpu.LayerSetBlend(method, opa / 255.0f, fill);
+                gpu.SetBlend(iTVPRenderBackend::BM_COPY + method, opa / 255.0f, fill, nullptr);
+                cpu.SetBlend(iTVPRenderBackend::BM_COPY + method, opa / 255.0f, fill, nullptr);
                 if (crop) {
-                    gpu.LayerDrawRect(gs, -1.25f, 0.5f, 6.75f, 3.25f, 0.8f, 0.2f, 0.1f, 0.9f);
-                    cpu.LayerDrawRect(cs, -1.25f, 0.5f, 6.75f, 3.25f, 0.8f, 0.2f, 0.1f, 0.9f);
+                    gpu.DrawRect(gs, -1.25f, 0.5f, 6.75f, 3.25f, 0.8f, 0.2f, 0.1f, 0.9f);
+                    cpu.DrawRect(cs, -1.25f, 0.5f, 6.75f, 3.25f, 0.8f, 0.2f, 0.1f, 0.9f);
                 } else {
-                    gpu.LayerDrawRect(gs, 0, 0, 7, 5);
-                    cpu.LayerDrawRect(cs, 0, 0, 7, 5, 0, 0, 1, 1);
+                    gpu.DrawRect(gs, 0, 0, 7, 5);
+                    cpu.DrawRect(cs, 0, 0, 7, 5, 0, 0, 1, 1);
                 }
                 std::cout << "Layer " << method << " opacity " << opa << " crop " << crop << '\n';
                 Compare(Read(gpu, gt), Read(cpu, ct), 1);
@@ -308,19 +272,19 @@ void LayerTests(iTVPRenderBackend& gpu)
     // devices without Tier-2 read/write support (Tier-2 needs no snapshot).
     gpu.UpdateTargetTexture(gt, dst.data(), 7, 5, 32);
     cpu.UpdateTargetTexture(ct, dst.data(), 7, 5, 32);
-    gpu.LayerSetBlend(iTVPRenderBackend::LBM_ALPHA, 1, nullptr);
-    cpu.LayerSetBlend(iTVPRenderBackend::LBM_ALPHA, 1, nullptr);
+    gpu.SetBlend(iTVPRenderBackend::BM_ALPHA, 1, nullptr, nullptr);
+    cpu.SetBlend(iTVPRenderBackend::BM_ALPHA, 1, nullptr, nullptr);
     const auto snapshotBytes = krkrsdl3::g_layerRectSnapshotBytes;
-    gpu.LayerDrawRect(gs, 1, 1, 2, 2, 0, 0, 1, 1);
-    cpu.LayerDrawRect(cs, 1, 1, 2, 2, 0, 0, 1, 1);
+    gpu.DrawRect(gs, 1, 1, 2, 2, 0, 0, 1, 1);
+    cpu.DrawRect(cs, 1, 1, 2, 2, 0, 0, 1, 1);
     Require(krkrsdl3::g_layerRectSnapshotBytes - snapshotBytes <= 2 * 2 * 4,
-            "clipped LayerDrawRect copied more than its affected rectangle");
+            "clipped DrawRect copied more than its affected rectangle");
     Compare(Read(gpu, gt), Read(cpu, ct), 1);
     // A copy of the same attachment must sample a snapshot, never a read/write hazard.
     gpu.UpdateTargetTexture(gt, dst.data(), 7, 5, 32);
     auto before = Read(gpu, gt);
-    gpu.LayerSetBlend(iTVPRenderBackend::LBM_COPY, 1, nullptr);
-    gpu.LayerDrawRect(gpu.GetTargetTexture(gt), 0, 0, 7, 5);
+    gpu.SetBlend(iTVPRenderBackend::BM_COPY, 1, nullptr, nullptr);
+    gpu.DrawRect(gpu.GetTargetTexture(gt), 0, 0, 7, 5);
     Compare(Read(gpu, gt), before, 0);
     gpu.DestroyTexture(gs); cpu.DestroyTexture(cs);
     gpu.DestroyTarget(gt); cpu.DestroyTarget(ct);
@@ -348,7 +312,7 @@ void MeshTests(iTVPRenderBackend& gpu)
     for (int mode : {0, 1, 3, 4, 6, 21}) {
         gpu.UpdateTargetTexture(target, background.data(), 7, 5, 28);
         gpu.SetMask(mask);
-        gpu.SetBlendMode(mode, uniform);
+        gpu.SetBlend(mode, 1.0f, uniform, nullptr);
         gpu.DrawMesh(vertices, 4, indices, 6, src, 0.75f, modulation);
         auto actual = Read(gpu, target);
         for (int y = 0; y < 5; ++y) for (int x = 0; x < 7; ++x) {
@@ -383,7 +347,7 @@ void MeshBatchTests(iTVPRenderBackend& gpu)
     gpu.UpdateTexture(source, pixel, 1, 1, 4);
     gpu.SetTarget(target);
     gpu.SetMask(nullptr);
-    gpu.SetBlendMode(0, nullptr);
+    gpu.SetBlend(0, 1.0f, nullptr, nullptr);
     const int before = krkrsdl3::g_renderEncoders;
     gpu.ClearTarget(true);
     for (int i = 0; i < 12; ++i)
@@ -411,7 +375,7 @@ void ClearMeshOrderingTests(iTVPRenderBackend& gpu)
         std::memcpy(drawnPixels.data() + i, pixel, 4);
     gpu.UpdateTexture(source, pixel, 1, 1, 4);
     gpu.SetMask(nullptr);
-    gpu.SetBlendMode(0, nullptr);
+    gpu.SetBlend(0, 1.0f, nullptr, nullptr);
 
     // Switching targets must preserve the preceding clear/draw pass. Clearing
     // an already active target must discard its previous draws, even twice.
@@ -449,8 +413,8 @@ void ClearMeshOrderingTests(iTVPRenderBackend& gpu)
     // the destination, rather than the contents from before that clear.
     gpu.UpdateTargetTexture(target, drawnPixels.data(), 7, 5, 28);
     gpu.ClearTarget(true);
-    gpu.LayerSetBlend(3, 1.0f, nullptr);
-    gpu.LayerDrawRect(source, 0, 0, 7, 5, 0, 0, 1, 1);
+    gpu.SetBlend(iTVPRenderBackend::BM_ADD_RM, 1.0f, nullptr, nullptr);
+    gpu.DrawRect(source, 0, 0, 7, 5, 0, 0, 1, 1);
     auto computePixels = drawnPixels;
     for (size_t i = 0; i < computePixels.size(); i += 4) {
         for (size_t c = 0; c < 3; ++c) computePixels[i + c] = (pixel[c] * 255) >> 8;
@@ -527,7 +491,7 @@ void DeformChainMatchesCPUTests(iTVPRenderBackend& gpu)
     Require(source && cpuTarget && gpuTarget, "deformation comparison resources");
     gpu.UpdateTexture(source, pattern.data(), 16, 16, 64);
     gpu.SetMask(nullptr);
-    gpu.SetBlendMode(0, nullptr);
+    gpu.SetBlend(0, 1.0f, nullptr, nullptr);
     gpu.SetTarget(cpuTarget);
     gpu.ClearTarget(true);
     gpu.DrawMesh(reinterpret_cast<const float*>(vertices.data()), int(vertices.size()),
@@ -615,54 +579,6 @@ void RegionCopyTests(iTVPRenderBackend& gpu)
             Require(actual[size_t(y) * pitch + x * 4 + c] == expected, "ROI preserves every outside pixel");
         }
     gpu.DestroyLayerTexture(destination); gpu.DestroyTarget(source);
-}
-void AsyncLayerReadTests(iTVPRenderBackend& gpu)
-{
-    constexpr int width = 16, height = 16;
-    void* texture = gpu.CreateLayerTexture(width, height, TVPLayerTextureFormat::RGBA8);
-    Require(texture != nullptr, "async read texture");
-    std::vector<uint8_t> pixels(size_t(width) * height * 4, 0);
-    for (int i = 0; i < 256; ++i) pixels[size_t(i) * 4 + 3] = static_cast<uint8_t>(i);
-    Require(gpu.UpdateLayerTexture(texture, pixels.data(), width * 4, {0,0,width,height}), "async alpha seed");
-    const int submits = krkrsdl3::g_metalSubmits, waits = krkrsdl3::g_syncWaits;
-    auto request = std::make_shared<krkrsdl3::AsyncLayerReadback>();
-    Require(gpu.RequestLayerTextureRegionRead(texture, {0,0,width,height}, request), "async read encoded");
-    Require(!request->Ready(), "encoded read cannot publish before GPU completion and display");
-    Require(request->presentation == gpu.GetCurrentLayerPresentation(), "composition shares frame ticket");
-    Require(krkrsdl3::g_metalSubmits == submits && krkrsdl3::g_syncWaits == waits,
-            "async reads add no submits or synchronous waits");
-    std::vector<std::shared_ptr<krkrsdl3::AsyncLayerReadback>> held{request};
-    for (int i = 1; i < 64; ++i) {
-        auto point = std::make_shared<krkrsdl3::AsyncLayerReadback>();
-        Require(gpu.RequestLayerTextureRegionRead(texture, {0,0,1,1}, point), "bounded read reservation");
-        held.push_back(std::move(point));
-    }
-    auto overflow = std::make_shared<krkrsdl3::AsyncLayerReadback>();
-    Require(!gpu.RequestLayerTextureRegionRead(texture, {0,0,1,1}, overflow), "read budget declines without waiting");
-    gpu.BeginFrame(width, height); gpu.EndFrame();
-    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
-    while (!request->completed.load(std::memory_order_acquire) && std::chrono::steady_clock::now() < deadline)
-        SDL_Delay(1);
-    Require(request->completed.load(std::memory_order_acquire) && !request->failed.load(), "async GPU copy completed");
-    Require(request->pitch == width * 4 && request->rgba == pixels, "all 256 alpha bytes read exactly");
-    Require(request->presentation->failed.load() && !request->Ready(), "hidden frame must not count as displayed");
-    Require(krkrsdl3::g_syncWaits == waits, "async completion never uses verification GPU wait");
-    Require(!gpu.RequestLayerTextureRegionRead(texture, {0,0,1,1}, overflow), "completed unconsumed reads retain budget");
-    const auto oldTicket = request->presentation;
-    request->ReleaseStorage();
-    Require(!request->allocationLease && request->rgba.empty(), "consumer explicitly releases read storage");
-    held.clear(); request.reset();
-    // Other read callbacks may still own their final lease after the first one
-    // completes. Retry allocation without blocking the renderer or waiting GPU.
-    bool reserved = false;
-    while (!reserved && std::chrono::steady_clock::now() < deadline) {
-        reserved = gpu.RequestLayerTextureRegionRead(texture, {0,0,1,1}, overflow);
-        if (!reserved) SDL_Delay(1);
-    }
-    Require(reserved, "consumed request budget becomes reusable");
-    Require(overflow->presentation->frameSerial > oldTicket->frameSerial, "next display frame gets a fresh ticket");
-    gpu.BeginFrame(width,height); gpu.EndFrame();
-    gpu.DestroyLayerTexture(texture);
 }
 void CaptureTests(iTVPRenderBackend& gpu)
 {
@@ -811,7 +727,6 @@ int main(int argc,char** argv)
         BinderDrawTests();
         DiagnosticAttributionTests();
         StageTimingTests();
-        PointQueryScopeTests();
         krkrsdl3::SWRenderBackend software;
         TransferTests(software);
 #ifdef TEST_NATIVE_METAL
@@ -838,7 +753,6 @@ int main(int argc,char** argv)
                 DeformChainMatchesCPUTests(*gpu);
                 DirectLayerCopyTests(*gpu);
                 RegionCopyTests(*gpu);
-                AsyncLayerReadTests(*gpu);
                 ScopedPointReadTests(*gpu);
                 SubmissionCadenceTests(*gpu);
                 TinyUploadBatchTests(*gpu);

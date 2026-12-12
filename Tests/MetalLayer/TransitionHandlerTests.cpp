@@ -10,11 +10,21 @@
 #include "ripple.h"
 #include "turn.h"
 #include "rotatetrans.h"
+#include "scanline.h"
+#include "rgbfade.h"
+#include "zoomfade.h"
+#include "imagewipe.h"
+#include "blurfade.h"
+#include "spin.h"
+#include "multiripple.h"
+#include "book.h"
+#include <cstdlib>
 #include <algorithm>
 #include <cstring>
 #include <functional>
 #include <iostream>
 #include <map>
+#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -27,12 +37,17 @@ void Check(bool value, const char *message) {
 class Options : public iTVPSimpleOptionProvider {
 public:
     std::map<ttstr, tTJSVariant> values;
+    std::map<ttstr, ttstr> strings;
     tjs_error AddRef() override { return TJS_S_OK; }
     tjs_error Release() override { return TJS_S_OK; }
     tjs_error Reserved2() override { return TJS_E_NOTIMPL; }
     tjs_error GetDispatchObject(iTJSDispatch2 **out) override { *out=nullptr; return TJS_E_NOTIMPL; }
     tjs_error GetAsNumber(const tjs_char *, tjs_int64 *) override { return TJS_E_NOTIMPL; }
-    tjs_error GetAsString(const tjs_char *, const tjs_char **) override { return TJS_E_NOTIMPL; }
+    tjs_error GetAsString(const tjs_char *name, const tjs_char **out) override {
+        const auto it=strings.find(ttstr(name));
+        if(it==strings.end()) return TJS_E_NOTIMPL;
+        *out=it->second.c_str(); return TJS_S_OK;
+    }
     tjs_error GetValue(const tjs_char *name, tTJSVariant *out) override {
         const auto it=values.find(ttstr(name));
         if(it==values.end()) { out->Clear(); return TJS_S_OK; }
@@ -112,8 +127,18 @@ struct Registration {
         RegisterMosaicTransHandlerProvider(); RegisterWaveTransHandlerProvider();
         RegisterRippleTransHandlerProvider(); RegisterTurnTransHandlerProvider();
         RegisterRotateTransHandlerProvider();
+        RegisterScanLineTransHandlerProvider(); RegisterRGBFadeTransHandlerProvider();
+        RegisterZoomFadeTransHandlerProvider(); RegisterImageWipeTransHandlerProvider();
+        RegisterBlurFadeTransHandlerProvider();
+        RegisterSpinFadeTransHandlerProvider(); RegisterMultiRippleTransHandlerProvider();
+        RegisterBookTransHandlerProvider();
     }
     ~Registration() {
+        UnregisterBookTransHandlerProvider();
+        UnregisterMultiRippleTransHandlerProvider(); UnregisterSpinFadeTransHandlerProvider();
+        UnregisterBlurFadeTransHandlerProvider(); UnregisterImageWipeTransHandlerProvider();
+        UnregisterZoomFadeTransHandlerProvider(); UnregisterRGBFadeTransHandlerProvider();
+        UnregisterScanLineTransHandlerProvider();
         UnregisterRotateTransHandlerProvider(); UnregisterTurnTransHandlerProvider();
         UnregisterRippleTransHandlerProvider(); UnregisterWaveTransHandlerProvider();
         UnregisterMosaicTransHandlerProvider();
@@ -129,6 +154,216 @@ void Compare(const ScanLines &cpu,ScanLines &gpu,const char *handler,int tick,in
             throw std::runtime_error("real extrans CPU / production shader parity");
         }
     }
+}
+}
+
+
+namespace {
+// Rule images for imagewipe. Row r keeps full-alpha pixels only up to a
+// row-dependent column, and every fifth row has none (default edge = width/2).
+class RuleImages : public iTVPSimpleImageProvider {
+public:
+    int width=0,height=0;
+    std::vector<std::unique_ptr<ScanLines>> made;
+    tjs_error LoadImage(const tjs_char *,tjs_int,tjs_uint32,tjs_uint,tjs_uint,iTVPScanLineProvider **out) override {
+        made.emplace_back(new ScanLines(width,height,false,5));
+        auto &rule=*made.back();
+        for(int y=0;y<height;++y) for(int x=0;x<width;++x) {
+            auto &px=rule.pixels[size_t(y)*width+x];
+            const int edge=(y*7+3)%width;
+            if(y%5==4 || x>edge) px=(px&0x00ffffffu)|(uint32_t((px>>24)%0xf1u)<<24);
+        }
+        *out=&rule; return TJS_S_OK;
+    }
+};
+struct NaganoVariant {
+    const char *label; std::function<void(Options &,int,int)> setup;
+    int ruleW=0,ruleH=0; bool blur=false;
+};
+void NaganoParity(const char *name,const std::vector<NaganoVariant> &variants,uint64_t &cases) {
+    const bool imagewipe=std::strcmp(name,"imagewipe")==0;
+    for(int shape=0;shape<3;++shape) for(size_t v=0;v<variants.size();++v) {
+        const auto &variant=variants[v];
+        const int w=shape==0 ? 128 : shape==1 ? 135 : 17,h=shape==0 ? 96 : shape==1 ? 99 : 13;
+        const int sourceW=w+64,sourceH=h+64,outputW=w+7,outputH=h+9;
+        Options options; options.Int("time",1000);
+        variant.setup(options,w,h);
+        RuleImages rules;
+        if(imagewipe) {
+            rules.width=variant.ruleW ? std::max(1,variant.ruleW*w/128) : w; rules.height=variant.ruleH ? std::max(1,h+variant.ruleH) : h;
+            options.strings[ttstr("rule")]=ttstr("rule.png"); options.values[ttstr("rule")]=tTJSVariant(ttstr("rule.png"));
+        }
+        iTVPBaseTransHandler *base=nullptr;
+        std::srand(1234u+unsigned(shape)); // multiripple draws its centres from rand() in the constructor
+        Check(TJS_SUCCEEDED(providers.at(ttstr(name))->StartTransition(&options,&rules,ltOpaque,w,h,w,h,nullptr,nullptr,&base)),
+              "extNagano provider construction failed");
+        auto *handler=static_cast<iTVPDivisibleTransHandler *>(base);
+        ScanLines source1(sourceW,sourceH,false,3),source2(sourceW,sourceH,false,11);
+        ScanLines gpuSource1(sourceW,sourceH,true,3),gpuSource2(sourceW,sourceH,true,11);
+        std::vector<int> ticks;
+        for(int tick=0;tick<=1000;tick+=37) ticks.push_back(tick);
+        for(int tick:{1,2,500,999,1000,1300}) ticks.push_back(tick);
+        std::sort(ticks.begin(),ticks.end());
+        // StartProcess is monotonic in time only through its first call; the
+        // unsorted extra ticks above are folded in order.
+        for(int tick:ticks) {
+            Check(handler->StartProcess(100+tick)==TJS_S_TRUE,"StartProcess lifecycle changed");
+            for(int partition=0;partition<3;++partition) {
+                ScanLines expected(outputW,outputH,false,19),actual(outputW,outputH,true,19);
+                const int reads1=gpuSource1.reads,reads2=gpuSource2.reads;
+                std::vector<tTVPRect> rects;
+                if(partition==0) rects.emplace_back(0,0,w,h);
+                else if(partition==1) {
+                    for(int y=h;y>0;) { int top=std::max(0,y-7); rects.emplace_back(0,top,w,y); y=top; }
+                } else { rects.emplace_back(std::min(5,w-1),std::min(7,h-1),w-1,h-1); rects.emplace_back(1,2,2,3); }
+                for(const auto &r:rects) {
+                    tTVPDivisibleData data{};
+                    data.Left=r.left; data.Top=r.top; data.Width=r.right-r.left; data.Height=r.bottom-r.top;
+                    data.DestLeft=r.left+3; data.DestTop=r.top+4;
+                    data.Dest=&expected; data.Src1=&source1; data.Src2=&source2;
+                    const bool sameSource=tick==500 && partition==2;
+                    if(sameSource) data.Src2=&source1;
+                    Check(TJS_SUCCEEDED(handler->Process(&data)),"CPU handler Process failed");
+                    data.Dest=&actual; data.Src1=&gpuSource1; data.Src2=&gpuSource2;
+                    if(sameSource) data.Src2=&gpuSource1;
+                    Check(TJS_SUCCEEDED(handler->Process(&data)),"GPU handler Process failed");
+                }
+                // Blur frames of blurfade must stay on the CPU; every other
+                // supported case must not open a single CPU scanline.
+                const bool mustCPU=variant.blur && tick==500;
+                const bool mustGPU=!variant.blur || tick==0 || tick>=1000;
+                const int newReads1=gpuSource1.reads-reads1,newReads2=gpuSource2.reads-reads2;
+                if(mustGPU && (actual.writes || newReads1 || newReads2))
+                    std::cerr<<"extNagano residency failed handler="<<name<<" variant="<<variant.label<<" shape="<<shape
+                             <<" tick="<<tick<<" partition="<<partition<<" writes="<<actual.writes
+                             <<" reads1="<<newReads1<<" reads2="<<newReads2<<'\n';
+                Check(!mustGPU || (actual.writes==0 && newReads1==0 && newReads2==0),
+                      "resident extNagano handler opened a CPU scanline");
+                Check(!mustCPU || actual.writes>0,"blurred frame did not use the CPU blur");
+                Compare(expected,actual,name,tick,partition); ++cases;
+            }
+            if(tick<=900) Check(handler->EndProcess()==TJS_S_TRUE,"EndProcess lifecycle changed");
+            if(tick>=1000) Check(handler->EndProcess()==TJS_S_FALSE,"EndProcess lifecycle changed");
+        }
+        iTVPScanLineProvider *final=nullptr;
+        Check(TJS_SUCCEEDED(handler->MakeFinalImage(&final,&source1,&source2)) && final==&source2,
+              "final transition image changed");
+        if(v==0 && shape<2) {
+            // Real destination/source alias is sequential on the CPU: it must
+            // be rejected before any GPU write and match the CPU result.
+            handler->StartProcess(600);
+            ScanLines expected(outputW,outputH,false,19),actual(outputW,outputH,true,19);
+            tTVPDivisibleData data{};
+            data.Left=5; data.Top=7; data.Width=w-9; data.Height=h-12;
+            data.DestLeft=8; data.DestTop=11;
+            data.Dest=&expected; data.Src1=&expected; data.Src2=&source2;
+            Check(TJS_SUCCEEDED(handler->Process(&data)),"alias CPU Process failed");
+            data.Dest=&actual; data.Src1=&actual; data.Src2=&gpuSource2;
+            Check(TJS_SUCCEEDED(handler->Process(&data)),"alias fallback Process failed");
+            Check(actual.writes>0,"actual texture alias did not fall back before encoding");
+            Compare(expected,actual,name,600,3); ++cases;
+        }
+        handler->Release();
+    }
+}
+// multiripple takes its centres from rand() in the constructor only. Seeded
+// identically, a CPU-only run and a GPU run must leave rand() in the same state
+// and produce the same pixels.
+void MultiRippleRandTests(uint64_t &cases) {
+    for(int count:{1,2,6,20}) {
+        const int w=135,h=99;
+        uint32_t after[2]; std::vector<uint32_t> result[2];
+        for(int gpu=0;gpu<2;++gpu) {
+            Options options; options.Int("time",1000); options.Int("count",count);
+            iTVPBaseTransHandler *base=nullptr;
+            std::srand(77u+unsigned(count));
+            Check(TJS_SUCCEEDED(providers.at(ttstr("multiripple"))->StartTransition(&options,nullptr,ltOpaque,w,h,w,h,nullptr,nullptr,&base)),
+                  "multiripple construction failed");
+            auto *handler=static_cast<iTVPDivisibleTransHandler *>(base);
+            ScanLines source1(w,h,gpu!=0,3),source2(w,h,gpu!=0,11),dest(w,h,gpu!=0,19);
+            for(int tick:{0,300,700,1000}) {
+                handler->StartProcess(100+tick);
+                tTVPDivisibleData data{}; data.Width=w; data.Height=h;
+                data.Dest=&dest; data.Src1=&source1; data.Src2=&source2;
+                Check(TJS_SUCCEEDED(handler->Process(&data)),"multiripple Process failed");
+            }
+            Check(gpu==0 || (dest.writes==0 && source1.reads==0 && source2.reads==0),"multiripple left the GPU path");
+            after[gpu]=uint32_t(std::rand());
+            for(int y=0;y<h;++y) for(int x=0;x<w;++x)
+                result[gpu].push_back(gpu ? static_cast<const uint32_t *>(dest.texture->GetScanLineForRead(y))[x] : dest.pixels[size_t(y)*w+x]);
+            handler->Release();
+        }
+        Check(after[0]==after[1],"GPU multiripple changed the rand() sequence");
+        Check(result[0]==result[1],"multiripple rand-seeded CPU / GPU mismatch"); ++cases;
+    }
+}
+// book picks its page direction with one rand() call in the provider. The GPU
+// path must neither add nor skip a call, and must follow the same direction.
+void BookRandTests(uint64_t &cases) {
+    for(unsigned seed=1;seed<=8;++seed) {
+        const int w=135,h=99;
+        std::srand(seed); const int expectedDir=std::rand()&1; const uint32_t expectedNext=uint32_t(std::rand());
+        uint32_t after[2]; std::vector<uint32_t> result[2];
+        for(int gpu=0;gpu<2;++gpu) {
+            Options options; options.Int("time",1000);
+            if(!gpu) options.Int("dir",expectedDir); // CPU oracle: explicit direction, no rand()
+            iTVPBaseTransHandler *base=nullptr;
+            std::srand(seed);
+            Check(TJS_SUCCEEDED(providers.at(ttstr("book"))->StartTransition(&options,nullptr,ltOpaque,w,h,w,h,nullptr,nullptr,&base)),
+                  "book construction failed");
+            auto *handler=static_cast<iTVPDivisibleTransHandler *>(base);
+            ScanLines source1(w,h,gpu!=0,3),source2(w,h,gpu!=0,11),dest(w,h,gpu!=0,19);
+            for(int tick:{0,200,500,800,1000}) {
+                handler->StartProcess(100+tick);
+                tTVPDivisibleData data{}; data.Width=w; data.Height=h;
+                data.Dest=&dest; data.Src1=&source1; data.Src2=&source2;
+                Check(TJS_SUCCEEDED(handler->Process(&data)),"book Process failed");
+                for(int y=0;y<h;++y) for(int x=0;x<w;++x)
+                    result[gpu].push_back(gpu ? static_cast<const uint32_t *>(dest.texture->GetScanLineForRead(y))[x] : dest.pixels[size_t(y)*w+x]);
+            }
+            Check(gpu==0 || (dest.writes==0 && source1.reads==0 && source2.reads==0),"book left the GPU path");
+            after[gpu]=uint32_t(std::rand());
+            handler->Release();
+        }
+        Check(after[1]==expectedNext,"GPU book changed the rand() sequence");
+        Check(result[0]==result[1],"book rand-chosen direction CPU / GPU mismatch"); ++cases;
+    }
+}
+void NaganoHandlerTests(uint64_t &cases) {
+    auto none=[](Options &,int,int) {};
+    NaganoParity("scanline",{{"default",none}},cases);
+    auto delays=[](int r,int g,int b,int a) { return [=](Options &o,int,int) {
+        o.Int("delayR",r); o.Int("delayG",g); o.Int("delayB",b); o.Int("delayA",a); }; };
+    NaganoParity("rgbfade",{{"default",none},{"mixed",delays(64,128,200,30)},{"all255",delays(255,255,255,255)},
+                            {"alphaOnly",delays(0,0,0,100)},{"clamped",delays(-5,300,17,255)}},cases);
+    auto zooms=[](int z1,int z2) { return [=](Options &o,int,int) { o.Int("zoom1",z1); o.Int("zoom2",z2); }; };
+    NaganoParity("zoomfade",{{"default",none},{"zoomOut",zooms(150,50)},{"flat",zooms(100,100)},
+                             {"strong",zooms(400,30)},{"mild",zooms(103,97)}},cases);
+    auto wipe=[](int dir) { return [=](Options &o,int,int) { o.Int("dir",dir); }; };
+    NaganoParity("imagewipe",{{"dir0",wipe(0)},{"dir1",wipe(1)},{"narrowRule",wipe(0),43,0},
+                              {"narrowRule1",wipe(1),43,0},{"wideRule",wipe(0),160,0},{"wideRule1",wipe(1),160,0},
+                              {"shortRule",wipe(0),0,-10},{"tallRule",wipe(1),0,30},{"dir2",wipe(2)}},cases);
+    auto blur=[](int b1,int b2,int type,double exponent) { return [=](Options &o,int,int) {
+        if(b1) o.Int("blur1x",b1); if(b1) o.Int("blur1y",b1+1); if(b2) o.Int("blur2",b2);
+        o.Int("type",type); o.Real("exponent",exponent); }; };
+    auto spins=[](int t1,int t2) { return [=](Options &o,int,int) { o.Int("type1",t1); o.Int("type2",t2); }; };
+    NaganoParity("spin",{{"default",none},{"swapped",spins(1,0)},{"doorLeft",spins(4,5)},{"doorLeft2",spins(5,4)},
+                         {"doorRight",spins(6,7)},{"doorRight2",spins(7,6)},{"staticFirst",spins(-1,0)},
+                         {"staticSecond",spins(0,-1)},{"bothStatic",spins(-1,-1)},{"reserved",spins(2,9)},
+                         {"mixed",spins(4,7)}},cases);
+    auto ripples=[](int count,int rwidth,int wavecount,int drift,double roundness,double delay) {
+        return [=](Options &o,int,int) { o.Int("count",count); o.Int("rwidth",rwidth); o.Int("wavecount",wavecount);
+            o.Int("maxdrift",drift); o.Real("roundness",roundness); o.Real("delaylast",delay); }; };
+    NaganoParity("multiripple",{{"default",none},{"two",ripples(2,32,2,24,1.0,1.0)},{"six",ripples(6,16,3,40,0.6,1.0)},
+                                {"twenty",ripples(20,8,1,10,1.7,2.0)},{"noDrift",ripples(4,32,2,0,1.0,0.3)},
+                                {"bigDrift",ripples(3,24,2,300,1.0,1.5)}},cases);
+    MultiRippleRandTests(cases);
+    auto pages=[](int dir) { return [=](Options &o,int,int) { o.Int("dir",dir); }; };
+    NaganoParity("book",{{"random",none},{"rl",pages(0)},{"lr",pages(1)},{"other",pages(5)}},cases);
+    BookRandTests(cases);
+    NaganoParity("blurfade",{{"default",none},{"exp2",blur(0,0,0,2.0)},{"exp05",blur(0,0,0,0.5)},
+                             {"box",blur(4,3,0,1.0),0,0,true},{"bilinear",blur(3,4,1,1.0),0,0,true},
+                             {"oneSide",blur(0,4,0,1.5),0,0,true},{"tooLarge",blur(5000,-3,0,1.0)}},cases);
 }
 }
 
@@ -250,6 +485,7 @@ void TransitionHandlerTests(krkrsdl3::iTVPRenderBackend *) {
         }
         handler->Release();
     }
+    NaganoHandlerTests(cases);
     // Unsafe ripple maxdrift=0 previously constructed an empty drift table.
     Options invalid; invalid.Int("time",1000); invalid.Int("maxdrift",0);
     iTVPBaseTransHandler *handler=nullptr; bool rejected=false;
@@ -270,16 +506,19 @@ void TransitionHandlerTests(krkrsdl3::iTVPRenderBackend *) {
     try { providers.at(ttstr("mosaic"))->StartTransition(&invalidMosaic,nullptr,ltOpaque,128,96,128,96,nullptr,nullptr,&handler); }
     catch(const std::exception &) { rejected=true; }
     Check(rejected && !handler,"mosaic undefined maxsize=1 must be rejected before processing");
-    std::cout<<"PASS real seven extrans handlers: "<<cases<<" exact CPU / production shader frame-region cases\n";
+    std::cout<<"PASS real seven extrans and eight extNagano handlers: "<<cases<<" exact CPU / production shader frame-region cases\n";
 }
 
 void TransitionHandlerDispatchFailureTests(const std::function<void(bool)> &inject) {
     Registration registration;
-    const char *names[]={"mosaic","wave","ripple","turn","rotatezoom","rotatevanish","rotateswap"};
+    const char *names[]={"mosaic","wave","ripple","turn","rotatezoom","rotatevanish","rotateswap",
+        "scanline","rgbfade","zoomfade","imagewipe","blurfade","spin","multiripple","book"};
     for(const auto *name:names) {
         Options options; options.Int("time",1000); options.Int("maxdrift",3);
+        RuleImages rules; rules.width=128; rules.height=96;
+        options.strings[ttstr("rule")]=ttstr("rule.png"); options.values[ttstr("rule")]=tTJSVariant(ttstr("rule.png"));
         iTVPBaseTransHandler *base=nullptr;
-        Check(TJS_SUCCEEDED(providers.at(ttstr(name))->StartTransition(&options,nullptr,ltOpaque,
+        Check(TJS_SUCCEEDED(providers.at(ttstr(name))->StartTransition(&options,&rules,ltOpaque,
             128,96,128,96,nullptr,nullptr,&base)),"fault fixture provider construction failed");
         auto *handler=static_cast<iTVPDivisibleTransHandler *>(base);
         handler->StartProcess(100); handler->StartProcess(600);
@@ -299,17 +538,20 @@ void TransitionHandlerDispatchFailureTests(const std::function<void(bool)> &inje
         Check(dest.writes==0 && source1.reads==0 && source2.reads==0,
               "post-dispatch failure replayed the transition ROI on CPU");
     }
-    std::cout<<"PASS all seven real extrans propagate post-dispatch bad_alloc without CPU replay\n";
+    std::cout<<"PASS all fifteen real extrans/extNagano handlers propagate post-dispatch bad_alloc without CPU replay\n";
 }
 
 void TransitionHandlerPipelineFailureTests(const std::function<void(bool)> &inject) {
     Check(TVPHasMetalLayerTransitionSupport(),"pipeline rejection must retain the support probe");
     Registration registration;
-    const char *names[]={"mosaic","wave","ripple","turn","rotatezoom","rotatevanish","rotateswap"};
+    const char *names[]={"mosaic","wave","ripple","turn","rotatezoom","rotatevanish","rotateswap",
+        "scanline","rgbfade","zoomfade","imagewipe","blurfade","spin","multiripple","book"};
     for(const auto *name:names) {
         Options options; options.Int("time",1000); options.Int("maxdrift",3);
+        RuleImages rules; rules.width=128; rules.height=96;
+        options.strings[ttstr("rule")]=ttstr("rule.png"); options.values[ttstr("rule")]=tTJSVariant(ttstr("rule.png"));
         iTVPBaseTransHandler *base=nullptr;
-        Check(TJS_SUCCEEDED(providers.at(ttstr(name))->StartTransition(&options,nullptr,ltOpaque,
+        Check(TJS_SUCCEEDED(providers.at(ttstr(name))->StartTransition(&options,&rules,ltOpaque,
             128,96,128,96,nullptr,nullptr,&base)),"pipeline fixture provider construction failed");
         auto *handler=static_cast<iTVPDivisibleTransHandler *>(base);
         handler->StartProcess(100); handler->StartProcess(600);
@@ -337,5 +579,5 @@ void TransitionHandlerPipelineFailureTests(const std::function<void(bool)> &inje
                 Check(expected.pixels[size_t(y)*expected.width+x]==unchanged[size_t(y)*expected.width+x],
                       "pipeline fallback changed pixels outside the destination ROI");
     }
-    std::cout<<"PASS all seven real extrans pipeline rejection: exact CPU fallback and unchanged ROI exterior\n";
+    std::cout<<"PASS all fifteen real extrans/extNagano handlers, pipeline rejection: exact CPU fallback and unchanged ROI exterior\n";
 }

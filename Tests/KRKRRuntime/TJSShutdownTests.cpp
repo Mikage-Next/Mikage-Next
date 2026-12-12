@@ -277,12 +277,9 @@ void SilentExitPassesScriptCatch()
         throw std::runtime_error("script try/catch intercepted the System.exit unwind");
 }
 void RunByteCodeCompatibilityTests();
-int RunByteCodeCompatibilityStaticTest(const char* path);
-int main(int argc,char** argv)
+int main()
 {
     try {
-        if(argc==3 && std::string(argv[1])=="--bytecode-static-compat")
-            return RunByteCodeCompatibilityStaticTest(argv[2]);
         RunByteCodeCompatibilityTests();
         delete new tTJS(); // No script/register allocation: null pool free is safe.
         for (int i = 0; i < 3; ++i) UnreachableCyclesAtExit();
