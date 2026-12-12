@@ -21,12 +21,7 @@
 Mikage Next is a visual novel player for iPhone and iPad. Drop in a game folder or archive and Mikage recognizes known engines and tries to run the game. It fetches covers and metadata from NextMoe, Bangumi and VNDB, and can record play status, scores and short reviews through Bangumi or VNDB.
 
 <p align="center">
-  <img src="docs/screenshots/library.webp" alt="Library" height="360">
-  <img src="docs/screenshots/storage.webp" alt="Storage" height="360">
-</p>
-<p align="center">
-  <img src="docs/screenshots/reading.webp" alt="In a game" height="220">
-  <img src="docs/screenshots/menu.webp" alt="In-game menu" height="220">
+  <img src="docs/screenshots/overview.webp" alt="Mikage: library, storage, a game, and the in-game menu" width="900">
 </p>
 
 ## Supported engines

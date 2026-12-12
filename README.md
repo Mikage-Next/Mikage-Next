@@ -21,12 +21,7 @@
 Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹或压缩包放进来，Mikage 能够识别已知引擎并尝试运行。并从NextMoe、Bangumi和VNDB上刮削封面和元数据，并能够通过Bangumi或VNDB记录游玩状态、评分和吐槽。Mikage 不附带任何游戏，请使用你拥有的游戏。
 
 <p align="center">
-  <img src="docs/screenshots/library.webp" alt="游戏库" height="360">
-  <img src="docs/screenshots/storage.webp" alt="存储空间" height="360">
-</p>
-<p align="center">
-  <img src="docs/screenshots/reading.webp" alt="游戏中" height="220">
-  <img src="docs/screenshots/menu.webp" alt="游戏内菜单" height="220">
+  <img src="docs/screenshots/overview.webp" alt="Mikage 的游戏库、存储空间、游戏画面和游戏内菜单" width="900">
 </p>
 
 ## 支持的引擎
