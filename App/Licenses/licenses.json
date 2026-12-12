@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-12",
-  "appCommit": "65c0ff8",
+  "appCommit": "b0de1a8",
   "sections": [
     {
       "id": "app",
@@ -11,7 +11,7 @@
           "version": "",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "The app itself",
-          "source": "LICENSE in Mikage-Next @ 65c0ff8",
+          "source": "LICENSE in Mikage-Next @ b0de1a8",
           "homepage": "https://github.com/Mikage-Next/Mikage-Next",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -40,12 +40,12 @@
         {
           "id": "onscripter-yuri",
           "name": "ONScripter Yuri",
-          "version": "f0d763e",
+          "version": "c7df18b",
           "spdx": "GPL-2.0-or-later",
           "usedFor": "ONScripter games",
           "engine": "ONScripter",
           "runtime": "ONScripter Yuri",
-          "source": "LICENSE in Mikage-Next/OnscripterYuri @ f0d763e",
+          "source": "LICENSE in Mikage-Next/OnscripterYuri @ c7df18b",
           "homepage": "https://github.com/YuriSizuku/OnscripterYuri",
           "texts": [
             "texts/8177f97513213526.txt"
@@ -68,12 +68,12 @@
         {
           "id": "renpy",
           "name": "Ren’Py",
-          "version": "142831a",
+          "version": "be3d9d5",
           "spdx": "MIT AND LGPL-2.1-or-later",
           "usedFor": "Ren’Py games",
           "engine": "Ren’Py",
           "runtime": "Ren’Py",
-          "source": "Ren’Py MIT license (renpy/__init__.py header) in Mikage-Next/renpy @ 142831a; LGPL text (sphinx/source/license.rst) in Mikage-Next/renpy @ 142831a; SPDX canonical text (GPL-3.0-or-later) - Most of Ren’Py is MIT; portions derived from LGPL code (pygame_sdl2). Mikage’s Python 2 compatibility files are GPL-3.0-or-later.",
+          "source": "Ren’Py MIT license (renpy/__init__.py header) in Mikage-Next/renpy @ be3d9d5; LGPL text (sphinx/source/license.rst) in Mikage-Next/renpy @ be3d9d5; SPDX canonical text (GPL-3.0-or-later) - Most of Ren’Py is MIT; portions derived from LGPL code (pygame_sdl2). Mikage’s Python 2 compatibility files are GPL-3.0-or-later.",
           "homepage": "https://www.renpy.org",
           "texts": [
             "texts/77bb8ece578ca5ca.txt",
@@ -112,12 +112,12 @@
         {
           "id": "ethornell-rs",
           "name": "ethornell-rs",
-          "version": "c7ea6de",
+          "version": "a4f29cd",
           "spdx": "MPL-2.0",
           "usedFor": "BGI (Ethornell) games",
           "engine": "BGI",
           "runtime": "ethornell-rs",
-          "source": "LICENSE in Mikage-Next/MikageBGI @ c7ea6de",
+          "source": "LICENSE in Mikage-Next/MikageBGI @ a4f29cd",
           "homepage": "https://github.com/xmoezzz/ethornell-rs",
           "texts": [
             "texts/3f3d9e0024b1921b.txt"
@@ -126,12 +126,12 @@
         {
           "id": "yuris-kernel",
           "name": "MikageYURIS",
-          "version": "3a0a79b",
+          "version": "15fd2b9",
           "spdx": "GPL-3.0-or-later AND MPL-2.0",
           "usedFor": "YU-RIS games",
           "engine": "YU-RIS",
           "runtime": "yuris-kernel",
-          "source": "LICENSE in Mikage-Next/MikageYURIS @ 3a0a79b; NOTICE in Mikage-Next/MikageYURIS @ 3a0a79b; SPDX canonical text (MPL-2.0) - GPL-3.0-or-later except crates/yuris-format/src/evb.rs (MPL-2.0, from ethornell-rs; canonical MPL text).",
+          "source": "LICENSE in Mikage-Next/MikageYURIS @ 15fd2b9; NOTICE in Mikage-Next/MikageYURIS @ 15fd2b9; SPDX canonical text (MPL-2.0) - GPL-3.0-or-later except crates/yuris-format/src/evb.rs (MPL-2.0, from ethornell-rs; canonical MPL text).",
           "homepage": "https://github.com/Mikage-Next/MikageYURIS",
           "texts": [
             "texts/3972dc9744f6499f.txt",
@@ -172,12 +172,12 @@
         {
           "id": "silky-rs",
           "name": "MikageSilky",
-          "version": "f5f6c91",
+          "version": "511c7ee",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "Silky Engine games",
           "engine": "Silky",
           "runtime": "silky-rs",
-          "source": "LICENSE in Mikage-Next/MikageSilky @ f5f6c91",
+          "source": "LICENSE in Mikage-Next/MikageSilky @ 511c7ee",
           "homepage": "https://github.com/itsCheney/silky-rs",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -242,7 +242,7 @@
           "version": "2026.11.20",
           "spdx": "MPL-2.0",
           "usedFor": "TLS certificate bundle for Ren’Py",
-          "source": "mikage/pylib/certifi/LICENSE in Mikage-Next/renpy @ 142831a",
+          "source": "mikage/pylib/certifi/LICENSE in Mikage-Next/renpy @ be3d9d5",
           "homepage": "https://github.com/certifi/python-certifi",
           "texts": [
             "texts/e93716da6b9c0d5a.txt"
@@ -354,7 +354,7 @@
           "version": "14.2.1",
           "spdx": "MIT-Modern-Variant",
           "usedFor": "Text shaping in Ren’Py",
-          "source": "section 'Harfbuzz License' of sphinx/source/license.rst in Mikage-Next/renpy @ 142831a - Text taken from the dependency licenses section of Ren’Py’s license.rst (Harfbuzz License).",
+          "source": "section 'Harfbuzz License' of sphinx/source/license.rst in Mikage-Next/renpy @ be3d9d5 - Text taken from the dependency licenses section of Ren’Py’s license.rst (Harfbuzz License).",
           "homepage": "https://harfbuzz.github.io",
           "texts": [
             "texts/ba8f810f2455c2f0.txt"
@@ -428,7 +428,7 @@
           "version": "",
           "spdx": "ISC",
           "usedFor": "Signatures and hashing in Ren’Py",
-          "source": "src/libhydrogen/LICENSE in Mikage-Next/renpy @ 142831a",
+          "source": "src/libhydrogen/LICENSE in Mikage-Next/renpy @ be3d9d5",
           "homepage": "https://github.com/jedisct1/libhydrogen",
           "texts": [
             "texts/a75e94f4bf9855e1.txt"
@@ -584,7 +584,7 @@
           "version": "fec7881",
           "spdx": "BSD-3-Clause",
           "usedFor": "OpenGL ES on Metal for SDL3 and Ren’Py",
-          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 65c0ff8 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
+          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ b0de1a8 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
           "homepage": "https://github.com/kakashidinho/metalangle",
           "texts": [
             "texts/bf4da21bd20bcfb5.txt"
@@ -632,7 +632,7 @@
           "version": "2.1.0",
           "spdx": "Apache-2.0 OR ISC OR MIT",
           "usedFor": "Post-quantum signatures in Ren’Py",
-          "source": "src/mldsa-native/LICENSE in Mikage-Next/renpy @ 142831a",
+          "source": "src/mldsa-native/LICENSE in Mikage-Next/renpy @ be3d9d5",
           "homepage": "https://github.com/pq-code-package/mldsa-native",
           "texts": [
             "texts/22f7173776d0a36d.txt"
@@ -821,10 +821,10 @@
         {
           "id": "sdl2-compat",
           "name": "sdl2-compat",
-          "version": "13c76b7",
+          "version": "431aa48",
           "spdx": "Zlib",
           "usedFor": "SDL2 API on top of SDL3 for ONScripter",
-          "source": "LICENSE.txt in Mikage-Next/sdl2-compat @ 13c76b7",
+          "source": "LICENSE.txt in Mikage-Next/sdl2-compat @ 431aa48",
           "homepage": "https://github.com/libsdl-org/sdl2-compat",
           "texts": [
             "texts/888a051838996fa8.txt"
@@ -896,7 +896,7 @@
           "version": "",
           "spdx": "Zlib",
           "usedFor": "Image scaling in Ren’Py’s pygame layer",
-          "source": "header of src/pygame/SDL3_rotozoom.c in Mikage-Next/renpy @ 142831a",
+          "source": "header of src/pygame/SDL3_rotozoom.c in Mikage-Next/renpy @ be3d9d5",
           "homepage": "https://www.ferzkopp.net/",
           "texts": [
             "texts/699c0099c04431e8.txt"
@@ -8217,7 +8217,7 @@
           "version": "",
           "spdx": "LicenseRef-Bitstream-Vera AND LicenseRef-Arev AND LicenseRef-Public-Domain",
           "usedFor": "Default font of Ren’Py",
-          "source": "section 'DejaVu Fonts License' of sphinx/source/license.rst in Mikage-Next/renpy @ 142831a - Bitstream Vera Fonts License, Arev Fonts License and public-domain DejaVu changes, as given in Ren’Py’s license.rst.",
+          "source": "section 'DejaVu Fonts License' of sphinx/source/license.rst in Mikage-Next/renpy @ be3d9d5 - Bitstream Vera Fonts License, Arev Fonts License and public-domain DejaVu changes, as given in Ren’Py’s license.rst.",
           "homepage": "https://dejavu-fonts.github.io",
           "texts": [
             "texts/5fe93f9ee914fc7c.txt"
@@ -8313,10 +8313,10 @@
         {
           "id": "the-question",
           "name": "The Question",
-          "version": "142831a",
+          "version": "be3d9d5",
           "spdx": "MIT",
           "usedFor": "Ren’Py’s sample game, built in as a test game",
-          "source": "Ren’Py MIT license in Mikage-Next/renpy @ 142831a - Released under the same MIT terms as Ren’Py (license.rst: the demo’s artwork is by various copyright holders under the same terms).",
+          "source": "Ren’Py MIT license in Mikage-Next/renpy @ be3d9d5 - Released under the same MIT terms as Ren’Py (license.rst: the demo’s artwork is by various copyright holders under the same terms).",
           "homepage": "https://www.renpy.org/the-question.html",
           "texts": [
             "texts/77bb8ece578ca5ca.txt"
@@ -8353,7 +8353,7 @@
           "version": "",
           "spdx": "Apache-2.0",
           "usedFor": "CJK font of Ren’Py",
-          "source": "SPDX canonical text (Apache-2.0); section 'UmeFont License' of sphinx/source/license.rst in Mikage-Next/renpy @ 142831a - Dual-licensed Apache-2.0 or GPL-3.0 with font exception; Ren’Py uses it under Apache-2.0. Includes UmeFont material (UmeFont License from Ren’Py’s license.rst).",
+          "source": "SPDX canonical text (Apache-2.0); section 'UmeFont License' of sphinx/source/license.rst in Mikage-Next/renpy @ be3d9d5 - Dual-licensed Apache-2.0 or GPL-3.0 with font exception; Ren’Py uses it under Apache-2.0. Includes UmeFont material (UmeFont License from Ren’Py’s license.rst).",
           "homepage": "http://wenq.org",
           "texts": [
             "texts/6d435d72eabfb76d.txt",
