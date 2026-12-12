@@ -26,7 +26,10 @@ targets:
     platform: iOS
     sources:
       - path: App
-        excludes: [Info.plist]
+        excludes: [Info.plist, Licenses]
+      - path: App/Licenses
+        type: folder
+        buildPhase: resources
     dependencies:
       - package: VNCore
       - framework: build/KRKRRuntime.xcframework

@@ -10,6 +10,7 @@ struct SettingsView: View {
     /// caught while that page is closed.
     @State private var diagnosticError: String?
     @State private var showingWelcome = false
+    @State private var showingReport = false
     @State private var storageReport: StorageReport?
 
     var body: some View {
@@ -140,9 +141,25 @@ struct SettingsView: View {
                     .accessibilityIdentifier("advanced-settings-link")
                 }
 
-                Section("More") {
-                    ShareLink(item: String(localized: "Mikage 0.1\nDevice: \(UIDevice.current.model)\nSystem: \(UIDevice.current.systemVersion)\nRenderer: \(model.settings.renderer.displayName)\nFull diagnostic log: Settings → Advanced → turn on Full Diagnostic Log, reproduce the issue, then export\nDescription:\nSteps to reproduce:")) {
-                        SettingLabel("Send Feedback", systemImage: "envelope")
+                Section {
+                    Button {
+                        showingReport = true
+                    } label: {
+                        HStack {
+                            Label {
+                                Text("Report an Issue")
+                                    .foregroundStyle(.primary)
+                            } icon: {
+                                Image(systemName: "exclamationmark.bubble")
+                                    .foregroundStyle(.orange)
+                            }
+                            Spacer()
+                            Text(verbatim: "GitHub")
+                                .foregroundStyle(.secondary)
+                            Image(systemName: "arrow.up.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
                     }
 
                     Button {
@@ -156,6 +173,10 @@ struct SettingsView: View {
                     } label: {
                         SettingLabel("About Mikage", systemImage: "info.circle")
                     }
+                } header: {
+                    Text("More")
+                } footer: {
+                    Text("Opens a new GitHub issue with your version, device and system already filled in. You can edit everything before you send it.")
                 }
 
                 Section {
@@ -180,6 +201,10 @@ struct SettingsView: View {
         }
         .sheet(isPresented: $showingWelcome) {
             WelcomeGuideView().environmentObject(model)
+        }
+        .sheet(isPresented: $showingReport) {
+            SafariView(url: reportURL)
+                .ignoresSafeArea()
         }
         .alert("Mikage", isPresented: $showInfo) {
             Button("OK", role: .cancel) { }
@@ -438,5 +463,42 @@ struct AdvancedSettingsView: View {
     private func explain(_ text: String) {
         info = text
         showInfo = true
+    }
+}
+
+extension SettingsView {
+    /// GitHub's new-issue page with the report body already filled in.
+    private var reportURL: URL {
+        let info = AppBuildInfo()
+        let revision = info.sourceRevision == "unknown" ? "" : " · \(info.sourceRevision)"
+        let body = """
+        **Mikage** \(info.version) (\(info.build))\(revision)
+        **Device** \(Self.hardwareIdentifier) · iOS \(UIDevice.current.systemVersion)
+        **Renderer** \(model.settings.renderer.displayName)
+
+        **Game / engine**
+
+
+        **What happened**
+
+
+        **Steps to reproduce**
+        1.
+
+        _Attach the diagnostic log from Settings › Advanced if you can._
+        """
+        var components = URLComponents(string: "https://github.com/Mikage-Next/Mikage-Next/issues/new")!
+        components.queryItems = [URLQueryItem(name: "body", value: body)]
+        return components.url ?? URL(string: "https://github.com/Mikage-Next/Mikage-Next/issues/new")!
+    }
+
+    /// The `hw.machine` model identifier, e.g. "iPhone14,5".
+    private static var hardwareIdentifier: String {
+        var size = 0
+        sysctlbyname("hw.machine", nil, &size, nil, 0)
+        guard size > 0 else { return UIDevice.current.model }
+        var buffer = [CChar](repeating: 0, count: size)
+        sysctlbyname("hw.machine", &buffer, &size, nil, 0)
+        return String(cString: buffer)
     }
 }

@@ -201,6 +201,10 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
         floating.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         floating.idleOpacity = CGFloat(options.idleOpacity)
         floating.obstacles = { [weak hud] in hud?.occupiedFrame.map { [$0] } ?? [] }
+        floating.statsFrame = { [weak hud, weak floating] in
+            guard let hud, let floating, let frame = hud.dockedFrame else { return nil }
+            return hud.convert(frame, to: floating)
+        }
         floating.gameRect = { [weak self, weak floating] in
             guard let self, let floating else { return nil }
             return PerformanceHUDContainer.gameRect(for: self.model.performance.gameSize, in: floating.bounds)

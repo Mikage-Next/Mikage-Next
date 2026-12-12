@@ -40,6 +40,8 @@ struct PerformanceHUDPlacement: Equatable {
 /// the HUD docks in them so it never covers the game: a narrow column in
 /// side bars (a 16:9 game on an iPhone), a card in wide ones (4:3), or a
 /// tile in the bar above (an iPad). Without room it floats over the game.
+/// In a side bar it is centred on the line the menu button rests on, at the
+/// spot a 16:9 game gives (`FloatingColumns`).
 enum PerformanceHUDDock: Equatable {
     case floating
     case column
@@ -803,6 +805,13 @@ final class PerformanceHUDContainer: UIView {
         isHidden || superview == nil ? nil : hosting.view.frame
     }
 
+    /// Where the HUD rests in a bar beside the game, or nil when it is
+    /// hidden, floating or above the game. The menu button rests under it.
+    var dockedFrame: CGRect? {
+        guard !isHidden, superview != nil, model.hudDock == .card || model.hudDock == .column else { return nil }
+        return hosting.view.frame
+    }
+
     /// A letterboxed game's rectangle in `bounds`, or nil when its size is unknown.
     static func gameRect(for size: CGSize, in bounds: CGRect) -> CGRect? {
         guard size.width > 0, size.height > 0, !bounds.isEmpty else { return nil }
@@ -951,13 +960,22 @@ final class PerformanceHUDContainer: UIView {
                 x = placement.leading ? safe.minX + 24 : safe.maxX - 24 - size.width
                 y = safe.minY + (game.minY - safe.minY - size.height) / 2
             } else {
-                // Snapped to the outer edge of the wider bar, near the top
-                // but clear of the screen's rounded corner.
-                let (leading, trailing) = barEdges(safe)
-                let leftRoom = game.minX - leading
-                let rightRoom = trailing - game.maxX
-                x = rightRoom >= leftRoom ? trailing - size.width : leading
-                y = max(safe.minY + 14, 36)
+                // On the column above the menu button, where a 16:9 game
+                // puts it, inside the bar and clear of the rounded corner.
+                if let columns = FloatingColumns.columns(in: self, safe: safe, game: game) {
+                    let lowest = columns.primaryIsTrailing ? game.maxX : bounds.minX
+                    let highest = columns.primaryIsTrailing ? bounds.maxX : game.minX
+                    x = max(lowest, min(columns.primaryX - size.width / 2, highest - size.width))
+                    y = columns.topY
+                } else {
+                    // Snapped to the outer edge of the wider bar, near the top
+                    // but clear of the screen's rounded corner.
+                    let (leading, trailing) = barEdges(safe)
+                    let leftRoom = game.minX - leading
+                    let rightRoom = trailing - game.maxX
+                    x = rightRoom >= leftRoom ? trailing - size.width : leading
+                    y = max(safe.minY + 14, 36)
+                }
             }
             return CGRect(x: x.rounded(), y: y.rounded(), width: size.width, height: size.height)
         }

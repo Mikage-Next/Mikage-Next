@@ -16,17 +16,15 @@ struct FloatingButtonSettingsView: View {
     var body: some View {
         Form {
             Section {
-                VStack(spacing: 10) {
-                    FloatingControlsMap(
-                        showsMenuButton: model.settings.floatingButton,
-                        opacity: idleOpacity,
-                        actions: actions,
-                        showsStats: model.settings.performance,
-                        revision: positionsReset ? 1 : 0
-                    )
-                    FloatingControlsLegend(showsStats: model.settings.performance)
-                }
+                FloatingControlsMap(
+                    showsMenuButton: model.settings.floatingButton,
+                    opacity: idleOpacity,
+                    actions: actions,
+                    showsStats: model.settings.performance,
+                    revision: positionsReset ? 1 : 0
+                )
                 .padding(.vertical, 4)
+                .padding(.horizontal, 16)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
             }

@@ -690,6 +690,22 @@
         }
       }
     },
+    "%lld/2" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/2"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld/2"
+          }
+        }
+      }
+    },
     "3-finger tap restores" : {
       "localizations" : {
         "ja" : {
@@ -754,6 +770,22 @@
         }
       }
     },
+    "A Game Folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのフォルダ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件夹"
+          }
+        }
+      }
+    },
     "A KRKR game is already running." : {
       "localizations" : {
         "ja" : {
@@ -782,6 +814,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "写一句感想（可选）"
+          }
+        }
+      }
+    },
+    "A ZIP, RAR or 7z File" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP、RAR、7z ファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP、RAR 或 7z 文件"
           }
         }
       }
@@ -882,6 +930,22 @@
         }
       }
     },
+    "Add a Game" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加游戏"
+          }
+        }
+      }
+    },
     "Add Game" : {
       "localizations" : {
         "ja" : {
@@ -894,6 +958,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加游戏"
+          }
+        }
+      }
+    },
+    "Add Here" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここに追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加到这里"
+          }
+        }
+      }
+    },
+    "Add the Archive" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加压缩包"
           }
         }
       }
@@ -1010,6 +1106,22 @@
         }
       }
     },
+    "Another game" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "別のゲーム"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另一个游戏"
+          }
+        }
+      }
+    },
     "Appearance" : {
       "localizations" : {
         "ja" : {
@@ -1022,6 +1134,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "外观"
+          }
+        }
+      }
+    },
+    "Archives inside archives are fine too" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アーカイブ内のアーカイブにも対応"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩包里套压缩包也可以"
           }
         }
       }
@@ -1410,6 +1538,22 @@
         }
       }
     },
+    "Bundled with build %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ビルド %@ に同梱"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置于构建 %@"
+          }
+        }
+      }
+    },
     "Can’t Open This Archive" : {
       "localizations" : {
         "ja" : {
@@ -1550,6 +1694,422 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "CMVS 已停止：%@"
+          }
+        }
+      }
+    },
+    "Copied from a PC or another device" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PCや他のデバイスからコピーしたもの"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从电脑或其他设备拷贝而来"
+          }
+        }
+      }
+    },
+    "Copy a game’s folder or archive into Mikage › Documents in the Files app, or drag it onto the library." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルAppでゲームのフォルダまたはアーカイブを Mikage › Documents にコピーするか、ライブラリにドラッグします。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“文件”App 中将游戏文件夹或压缩包拷贝到 Mikage › Documents，或直接拖到游戏库上。"
+          }
+        }
+      }
+    },
+    "Copy the Folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダをコピー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拷贝文件夹"
+          }
+        }
+      }
+    },
+    "Documents" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documents"
+          }
+        }
+      }
+    },
+    "Drag and Drop" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドラッグ＆ドロップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖放"
+          }
+        }
+      }
+    },
+    "Drag game folders or archives from Files or another app onto the library. Mikage adds them for you." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルAppや他のAppからゲームのフォルダやアーカイブをライブラリにドラッグすると、Mikage が追加します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将游戏文件夹或压缩包从“文件”或其他 App 拖到游戏库上，Mikage 会为你添加。"
+          }
+        }
+      }
+    },
+    "Every license text ships inside Mikage and opens without a connection." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのライセンス本文は Mikage に同梱されており、接続なしで開けます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有许可证文本都内置于 Mikage 中，无需联网即可查看。"
+          }
+        }
+      }
+    },
+    "Files › On My iPad › Mikage" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル › このiPad内 › Mikage"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件 › 我的 iPad › Mikage"
+          }
+        }
+      }
+    },
+    "Files › On My iPhone › Mikage" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイル › このiPhone内 › Mikage"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文件 › 我的 iPhone › Mikage"
+          }
+        }
+      }
+    },
+    "Fonts & Content" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォントとコンテンツ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字体与内容"
+          }
+        }
+      }
+    },
+    "Game folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームフォルダ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏文件夹"
+          }
+        }
+      }
+    },
+    "I Don’t Have One Yet" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ持っていません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我还没有游戏"
+          }
+        }
+      }
+    },
+    "In the Files app, copy the whole game folder into Mikage › Documents. It shows up the next time you open the app." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルAppで、ゲームのフォルダごと Mikage › Documents にコピーします。次にAppを開くと表示されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“文件”App 中，将整个游戏文件夹拷贝到 Mikage › Documents。下次打开 App 时它就会出现。"
+          }
+        }
+      }
+    },
+    "License" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライセンス"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "许可证"
+          }
+        }
+      }
+    },
+    "License list unavailable in this build." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このビルドではライセンス一覧を利用できません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此版本中无法提供许可证列表。"
+          }
+        }
+      }
+    },
+    "No hurry. Games go in Mikage › Documents in the Files app, as a folder or an archive." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "急ぐ必要はありません。ゲームはフォルダまたはアーカイブとして、ファイルAppの Mikage › Documents に入れます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不着急。游戏以文件夹或压缩包的形式放在“文件”App 的 Mikage › Documents 中。"
+          }
+        }
+      }
+    },
+    "On iPad, drag from Files in Split View or Slide Over. Let go on the red strip to cancel." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPadでは、Split View または Slide Over でファイルAppからドラッグします。赤い帯の上で指を離すとキャンセルされます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 iPad 上，请在“分屏”或“侧拉”中从“文件”拖动。在红色条上松手即可取消。"
+          }
+        }
+      }
+    },
+    "One tap to Quick Save, Skip and more. You pick them on the next page." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワンタップでクイックセーブやスキップなどを実行。次のページで選べます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点一下即可快速存档、快进等。你可以在下一页选择。"
+          }
+        }
+      }
+    },
+    "Open Files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开“文件”"
+          }
+        }
+      }
+    },
+    "Opens a new GitHub issue with your version, device and system already filled in. You can edit everything before you send it." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン、デバイス、システムの情報が入力済みの新しい GitHub issue を開きます。送信前にすべて編集できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将打开一个新的 GitHub issue，并已填好你的版本、设备和系统信息。发送前你可以修改所有内容。"
+          }
+        }
+      }
+    },
+    "Page %lld of %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld ページ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %lld 页，共 %lld 页"
+          }
+        }
+      }
+    },
+    "Pick up to two buttons to float beside the game. Each runs with one tap." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームの横に浮かべるボタンを最大2つまで選びます。ワンタップで実行できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多选择两个按钮悬浮在游戏旁边，轻点即可执行。"
+          }
+        }
+      }
+    },
+    "Put the ZIP, RAR or 7z file in Mikage › Documents, or tap + in the library. Mikage unpacks it for you." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ZIP、RAR、7z ファイルを Mikage › Documents に入れるか、ライブラリの + をタップします。展開は Mikage が行います。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将 ZIP、RAR 或 7z 文件放入 Mikage › Documents，或点按游戏库中的 +。Mikage 会为你解压。"
+          }
+        }
+      }
+    },
+    "Report an Issue" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "問題を報告"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报告问题"
+          }
+        }
+      }
+    },
+    "Rust Crates" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rust クレート"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rust 依赖库"
+          }
+        }
+      }
+    },
+    "See where games go, for later" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームの置き場所を確認しておく"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先了解游戏放在哪里，以后再用"
           }
         }
       }
@@ -1982,22 +2542,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "继续上次：%@"
-          }
-        }
-      }
-    },
-    "Copy a game’s folder or archive into Mikage in the Files app. It shows up the next time you open the app." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ファイルアプリで、ゲームのフォルダまたはアーカイブを Mikage にコピーしてください。次にアプリを開いたときに表示されます。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在“文件”App 中把游戏的文件夹或压缩包拷贝到 Mikage，下次打开 App 时就会出现。"
           }
         }
       }
@@ -4955,22 +5499,6 @@
         }
       }
     },
-    "Mikage 0.1\nDevice: %@\nSystem: %@\nRenderer: %@\nFull diagnostic log: Settings → Advanced → turn on Full Diagnostic Log, reproduce the issue, then export\nDescription:\nSteps to reproduce:" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mikage 0.1\nデバイス：%1$@\nシステム：%2$@\nレンダラー：%3$@\n完全な診断ログ：設定 → 詳細設定 → 完全な診断ログをオンにし、問題を再現してから書き出す\n問題の内容：\n再現手順："
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mikage 0.1\n设备：%1$@\n系统：%2$@\n渲染偏好：%3$@\n完整诊断日志：设置 → 高级 → 开启完整诊断日志，复现问题后导出\n问题描述：\n复现步骤："
-          }
-        }
-      }
-    },
     "Mikage 0.1 · Multi-engine visual novel player\n\nIncludes the KRKRSDL3 runtime for KiriKiri games, ONScripter Yuri for ONScripter games, openArtemis for Artemis games, Ren’Py 8 for Ren’Py games, siglus_rs for SiglusEngine games, rfvp for FVP games, ethornell-rs for BGI games and MikageYURIS for YU-RIS games.\n\nThe app includes no game content." : {
       "localizations" : {
         "ja" : {
@@ -6547,6 +7075,44 @@
         }
       }
     },
+    "Skip also skips unread text, like holding Ctrl. Change these later in Settings › Floating Button." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップは未読テキストも飛ばします（Ctrl キーを押し続けるのと同じ）。あとから「設定 › フローティングボタン」で変更できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“快进”也会跳过未读文本，如同按住 Ctrl。之后可在“设置 › 悬浮球”中更改。"
+          }
+        }
+      }
+    },
+    "Skip Guide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スキップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "跳过"
+          }
+        }
+      }
+    },
     "SoftPAL failed to start." : {
       "localizations" : {
         "ja" : {
@@ -6771,6 +7337,22 @@
         }
       }
     },
+    "Tap to add or remove" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップして追加・削除"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点添加或移除"
+          }
+        }
+      }
+    },
     "Tap with three fingers to bring the button back" : {
       "localizations" : {
         "ja" : {
@@ -6831,6 +7413,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "kimaten2_chs 这样的翻译文件夹会加入简体中文。"
+          }
+        }
+      }
+    },
+    "Text from" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本文の出典"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文本来源"
           }
         }
       }
@@ -7091,6 +7689,38 @@
         }
       }
     },
+    "Used for" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用途"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用途"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
+          }
+        }
+      }
+    },
     "View" : {
       "localizations" : {
         "ja" : {
@@ -7107,6 +7737,22 @@
         }
       }
     },
+    "What does the first game you want to play look like?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最初に遊びたいゲームはどんな形ですか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你想玩的第一个游戏是什么形式的？"
+          }
+        }
+      }
+    },
     "What was extracted so far is removed." : {
       "localizations" : {
         "ja" : {
@@ -7119,6 +7765,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已解压的内容将被删除。"
+          }
+        }
+      }
+    },
+    "When You Have One" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームを手に入れたら"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等你有了游戏"
           }
         }
       }
@@ -8207,22 +8869,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在搜索 Bangumi 和 VNDB…"
-          }
-        }
-      }
-    },
-    "Send Feedback" : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "フィードバックを送信"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "问题反馈"
           }
         }
       }
@@ -9545,6 +10191,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "宽幅"
+          }
+        }
+      }
+    },
+    "You can add more games at any time." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームはいつでも追加できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你随时可以添加更多游戏。"
           }
         }
       }
@@ -10995,22 +11657,6 @@
         }
       }
     },
-    "One tap to Skip, go Back and more. Pick two in Settings › Floating Button." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点即可快进、返回等。可在“设置 › 悬浮按钮”中选择两个。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "タップでスキップや戻るなど。「設定 › フローティングボタン」で 2 つ選べます。"
-          }
-        }
-      }
-    },
     "Backlog, saves, Auto, Skip, Mouse mode and Quit. Drag it anywhere." : {
       "localizations" : {
         "zh-Hans" : {
@@ -11247,22 +11893,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ライブラリ"
-          }
-        }
-      }
-    },
-    "Tap a row to read its full license text." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "轻点一行以阅读完整的许可文本。"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "行をタップするとライセンスの全文を読めます。"
           }
         }
       }
