@@ -62,6 +62,11 @@
       "repo": "Mikage-Next/eluna",
       "optional": true
     }
+,
+    "bsxx": {
+      "submodule": "Engine/BSXXRuntime/Source",
+      "repo": "Mikage-Next/MikageBSXX"
+    }
   },
   "app": [
     {
@@ -332,6 +337,27 @@
           "ffmpeg"
         ],
         "label": "Silky"
+      }
+    },
+    {
+      "id": "bsxx-rs",
+      "name": "MikageBSXX",
+      "version": "@sha:bsxx",
+      "spdx": "GPL-3.0-or-later",
+      "usedFor": "BSXX games",
+      "homepage": "https://github.com/itsCheney/bsxx-rs",
+      "texts": [
+        {
+          "checkout": "bsxx",
+          "path": "LICENSE"
+        }
+      ],
+      "engine": "BSXX",
+      "runtime": "bsxx-rs",
+      "cargo": {
+        "checkout": "bsxx",
+        "package": "bsxx-mobile",
+        "label": "BSXX"
       }
     }
   ],

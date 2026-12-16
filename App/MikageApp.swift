@@ -184,7 +184,8 @@ final class AppModel: ObservableObject {
             .cmvs: NativeCMVSSession(),
             .softpal: NativeSoftPALSession(),
             .silky: NativeSilkySession(),
-            .tyrano: NativeTyranoSession()
+            .tyrano: NativeTyranoSession(),
+            .bsxx: NativeBSXXSession()
         ])
         self.tokens = tokens ?? KeychainTokenStore()
 

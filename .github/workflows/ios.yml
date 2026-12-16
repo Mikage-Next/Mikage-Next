@@ -67,6 +67,9 @@ jobs:
       - name: Record Silky runtime revision
         id: silky-revision
         run: echo "rev=$(git rev-parse HEAD:Engine/SilkyRuntime/Source)" >> "$GITHUB_OUTPUT"
+      - name: Record BSXX runtime revision
+        id: bsxx-revision
+        run: echo "rev=$(git rev-parse HEAD:Engine/BSXXRuntime/Source)" >> "$GITHUB_OUTPUT"
       - name: Install project generator
         run: brew install xcodegen sdl3 ccache
       # The native runtime tests below (Metal Layer comparison, Emote, TJS,
@@ -730,6 +733,45 @@ jobs:
         with:
           path: build/SilkyRuntime.xcframework
           key: ${{ steps.cache-silky-runtime.outputs.cache-primary-key }}
+      # BSXX: the MikageBSXX runtime (Rust, draws on the CPU) as a dynamic
+      # framework of its own. Its key follows its inputs.
+      - name: Restore BSXX runtime framework
+        id: cache-bsxx-runtime
+        uses: actions/cache/restore@v4
+        with:
+          path: build/BSXXRuntime.xcframework
+          key: bsxx-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-bsxx-ios.sh') }}-${{ steps.bsxx-revision.outputs.rev }}
+      - name: Install Rust for BSXX
+        if: steps.cache-bsxx-runtime.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
+          rustup default stable
+          rustc --version
+      - name: Cache BSXX Rust builds
+        if: steps.cache-bsxx-runtime.outputs.cache-hit != 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            build/bsxx/target
+          key: bsxx-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/BSXXRuntime/Source/Cargo.lock') }}-${{ steps.bsxx-revision.outputs.rev }}
+          restore-keys: |
+            bsxx-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/BSXXRuntime/Source/Cargo.lock') }}-
+            bsxx-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
+      - name: Build BSXX runtime framework
+        if: steps.cache-bsxx-runtime.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p build
+          set -o pipefail
+          bash scripts/build-bsxx-ios.sh 2>&1 | tee build/bsxx-runtime-build.log
+      - name: Save BSXX runtime framework
+        if: steps.cache-bsxx-runtime.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: build/BSXXRuntime.xcframework
+          key: ${{ steps.cache-bsxx-runtime.outputs.cache-primary-key }}
       # libarchive (with liblzma) reads ZIP, RAR and 7z archives in the app. It
       # only depends on the two pinned release tarballs, this script and the
       # toolchain.

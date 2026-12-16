@@ -44,6 +44,7 @@ Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹
 | SoftPAL | [MikageSoftPAL](https://github.com/Mikage-Next/MikageSoftPAL) | 试验性 |
 | Silky Engine | [MikageSilky](https://github.com/Mikage-Next/MikageSilky) | 试验性 |
 | TyranoScript | 游戏自带引擎， 运行在 WebKit | 可运行 |
+| BSXX | [MikageBSXX](https://github.com/Mikage-Next/MikageBSXX) | 试验性；可直接运行游戏文件夹或光盘镜像（`.iso`、`.img`、`.mdf`） |
 
 “试验性”指引擎已经能识别并运行我们测试过的游戏，但仍有多数游戏尚未充分验证。每种引擎需要的文件、启动文件、文本编码和存档位置见 [docs/GAME-FOLDERS.md](docs/GAME-FOLDERS.md)。
 
@@ -82,7 +83,7 @@ brew install cmake xcodegen
 bash scripts/fetch-metalangle-ios.sh
 bash scripts/build-sdl3-ios.sh
 bash scripts/build-ffmpeg-ios.sh
-for e in krkr ons artemis renpy siglus rfvp ethornell yuris cmvs softpal silky; do
+for e in krkr ons artemis renpy siglus rfvp ethornell yuris cmvs softpal silky bsxx; do
   bash scripts/build-$e-ios.sh
 done
 xcodegen generate
@@ -135,5 +136,7 @@ Mikage Next 是自由软件，以 [GNU 通用公共许可证第 3 版或更高�
 
 内置的 MikageSilky 以 GPL-3.0-or-later 发布，Eluna 以 MPL-2.0 发布，见 [Engine/SilkyRuntime/README.md](Engine/SilkyRuntime/README.md)。
 
+内置的 MikageBSXX 以 GPL-3.0-or-later 发布，见 [Engine/BSXXRuntime/README.md](Engine/BSXXRuntime/README.md)。
 
-KiriKiri、ONScripter、Ren’Py、Artemis、SiglusEngine、FVP、BGI（Ethornell）、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript、Bangumi、VNDB 和 NextMoe 归各自作者所有，Mikage 与它们没有任何关联。
+
+KiriKiri、ONScripter、Ren’Py、Artemis、SiglusEngine、FVP、BGI（Ethornell）、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript、BSXX、Bangumi、VNDB 和 NextMoe 归各自作者所有，Mikage 与它们没有任何关联。

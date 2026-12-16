@@ -46,3 +46,7 @@
 	path = Engine/SilkyRuntime/Source
 	url = https://github.com/Mikage-Next/MikageSilky.git
 	branch = mikage
+[submodule "Engine/BSXXRuntime/Source"]
+	path = Engine/BSXXRuntime/Source
+	url = https://github.com/Mikage-Next/MikageBSXX.git
+	branch = mikage

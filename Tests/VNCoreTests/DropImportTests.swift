@@ -50,6 +50,25 @@ final class DropImportTests: XCTestCase {
         XCTAssertEqual(contents.others.map(\.lastPathComponent), ["readme.txt"])
     }
 
+    func testADroppedBSXXDiscImageIsAGame() throws {
+        var bytes = [UInt8](repeating: 0, count: 24 * 2048)
+        bytes.replaceSubrange(16 * 2048 + 1 ..< 16 * 2048 + 6, with: Array("CD001".utf8))
+        bytes.replaceSubrange(20 * 2048 ..< 20 * 2048 + 10, with: Array("BSXX.DAT;1".utf8))
+        try Data(bytes).write(to: url("ktjk.iso"))
+        let contents = DropSorter.sort([url("ktjk.iso")])
+        XCTAssertEqual(contents.others, [])
+        XCTAssertEqual(contents.folders.flatMap(\.games).map(\.engines), [[.bsxx]])
+        XCTAssertEqual(contents.folders.first?.games.first?.name, "ktjk")
+
+        // Copied in, it gets a folder of its own.
+        let repository = LibraryRepository(
+            documentsRoot: sandbox.appendingPathComponent("Documents", isDirectory: true),
+            metadataRoot: sandbox.appendingPathComponent("Metadata", isDirectory: true)
+        )
+        try repository.copyGameFolder(url("ktjk.iso"), folderName: "ktjk", engine: .bsxx) { _ in true }
+        XCTAssertTrue(FileManager.default.fileExists(atPath: repository.gamesRoot.appendingPathComponent("ktjk/ktjk.iso").path))
+    }
+
     func testUnrecognizedFolderIsOneGameWithoutEngine() throws {
         try make(["Mystery/data.bin"])
         let contents = DropSorter.sort([url("Mystery")])

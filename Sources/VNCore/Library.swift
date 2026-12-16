@@ -16,6 +16,7 @@ public enum EngineID: String, Codable, CaseIterable, Identifiable, Sendable {
     case softpal
     case silky
     case tyrano
+    case bsxx
 
     public var id: String { rawValue }
 
@@ -33,6 +34,7 @@ public enum EngineID: String, Codable, CaseIterable, Identifiable, Sendable {
         case .softpal: return "softpal"
         case .silky: return "silky"
         case .tyrano: return "tyrano"
+        case .bsxx: return "bsxx"
         }
     }
 
@@ -50,6 +52,7 @@ public enum EngineID: String, Codable, CaseIterable, Identifiable, Sendable {
         case .softpal: return "SoftPAL"
         case .silky: return "Silky"
         case .tyrano: return "TyranoScript"
+        case .bsxx: return "BSXX"
         }
     }
 
@@ -91,9 +94,9 @@ public enum GameTextEncoding: String, Codable, CaseIterable, Sendable {
     /// The encodings `engine` can read: BGI (ethornell-rs) and CMVS
     /// (MikageCMVS) know Shift-JIS and GBK only. Silky has no choice: its
     /// scripts are Unicode, and the language is picked instead
-    /// (`GameLanguage`).
+    /// (`GameLanguage`). BSXX reads its scripts' own encoding.
     public static func choices(for engine: EngineID) -> [GameTextEncoding] {
-        if [.silky, .tyrano].contains(engine) { return [] }
+        if [.silky, .tyrano, .bsxx].contains(engine) { return [] }
         return [.bgi, .cmvs, .softpal].contains(engine) ? [.shiftJIS, .gbk] : allCases
     }
 }
@@ -288,10 +291,10 @@ public struct LibraryRepository: Sendable {
         guard !fm.fileExists(atPath: flatLayoutMarkerURL.path) else { return }
         var records = try load()
         var renamed = false
-        // FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky and TyranoScript came after
-        // the flat layout and never had a folder of their own; a game folder
-        // named fvp, bgi, yuris, cmvs, softpal, silky or tyrano is just a game.
-        for engine in EngineID.allCases where ![.fvp, .bgi, .yuris, .cmvs, .softpal, .silky, .tyrano].contains(engine) {
+        // FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, TyranoScript and BSXX came
+        // after the flat layout and never had a folder of their own; a game
+        // folder named after one of them is just a game.
+        for engine in EngineID.allCases where ![.fvp, .bgi, .yuris, .cmvs, .softpal, .silky, .tyrano, .bsxx].contains(engine) {
             let folder = documentsRoot.appendingPathComponent(engine.documentsDirectoryName, isDirectory: true)
             var isDirectory = ObjCBool(false)
             guard fm.fileExists(atPath: folder.path, isDirectory: &isDirectory), isDirectory.boolValue else { continue }
@@ -417,6 +420,7 @@ public struct LibraryRepository: Sendable {
         }
         var active: [GameRecord] = []
 
+        wrapLooseDiscImages()
         let children = try FileManager.default.contentsOfDirectory(
             at: gamesRoot,
             includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
@@ -491,6 +495,32 @@ public struct LibraryRepository: Sendable {
         return LibrarySnapshot(active: active, missing: missing)
     }
 
+    /// A disc image of a game copied into Documents by itself (a BSXX
+    /// package .iso) gets a folder of its own named after it, which the
+    /// library needs; the image's .mds beside it goes along.
+    func wrapLooseDiscImages() {
+        let fm = FileManager.default
+        let files = (try? fm.contentsOfDirectory(
+            at: gamesRoot, includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey], options: [.skipsHiddenFiles]
+        )) ?? []
+        for image in files where DiscImage.hasImageName(image) && DiscImage.isBSXXImage(image) {
+            let name = image.deletingPathExtension().lastPathComponent.precomposedStringWithCanonicalMapping
+            guard !name.isEmpty, !name.hasPrefix(".") else { continue }
+            let folder = gamesRoot.appendingPathComponent(uniqueFolderName(name), isDirectory: true)
+            do {
+                try fm.createDirectory(at: folder, withIntermediateDirectories: false)
+                try fm.moveItem(at: image, to: folder.appendingPathComponent(image.lastPathComponent))
+                let stem = GameScanner.normalized(image.deletingPathExtension().lastPathComponent)
+                for sidecar in files where GameScanner.normalized(sidecar.pathExtension) == "mds"
+                    && GameScanner.normalized(sidecar.deletingPathExtension().lastPathComponent) == stem {
+                    try? fm.moveItem(at: sidecar, to: folder.appendingPathComponent(sidecar.lastPathComponent))
+                }
+            } catch {
+                continue
+            }
+        }
+    }
+
     public func importFolder(_ source: URL, engine: EngineID) throws {
         try ensureStructure()
         let folderName = try checkedFolderName(source.lastPathComponent)
@@ -526,9 +556,22 @@ public struct LibraryRepository: Sendable {
     /// left for the caller to remove.
     /// `addedAt` orders the games under Recently Added; games added together
     /// pass descending dates to keep the order they were picked in.
+    /// A disc image given in place of the folder (a dropped .iso) is moved
+    /// into a new folder first.
     public func adoptStagedFolder(_ staging: URL, folderName: String, engine: EngineID, addedAt: Date = Date()) throws {
         try ensureStructure()
         let name = try checkedFolderName(folderName)
+        var staging = staging
+        if (try? staging.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true {
+            let folder = try makeStagingDirectory()
+            do {
+                try FileManager.default.moveItem(at: staging, to: folder.appendingPathComponent(staging.lastPathComponent))
+            } catch {
+                try? FileManager.default.removeItem(at: folder)
+                throw error
+            }
+            staging = folder
+        }
         try validateImportTree(staging)
         try place(staging, as: name, engine: engine, addedAt: addedAt)
     }
@@ -873,7 +916,7 @@ public struct LibraryRepository: Sendable {
             return chosen
         }
         switch game.engine {
-        case .yuris, .cmvs, .softpal, .silky, .tyrano:
+        case .yuris, .cmvs, .softpal, .silky, .tyrano, .bsxx:
             return nil
         case .bgi:
             let launcher = game.launchTargetKind == .archive ? game.launchTarget : nil
@@ -1228,6 +1271,8 @@ public enum GameScanner {
                 availability = .invalid(String(localized: "No Silky data found (script.arc)"))
             case .tyrano:
                 availability = .invalid(String(localized: "No TyranoScript game found (data/system/Config.tjs and a tyrano folder, app.asar or package.nw)"))
+            case .bsxx:
+                availability = .invalid(String(localized: "No BSXX game found (bsxx.dat, or a disc image holding it)"))
             default:
                 availability = .invalid(String(localized: "No valid startup.tjs or XP3 found"))
             }
@@ -1341,6 +1386,14 @@ public enum GameScanner {
             // app.asar, a package.nw, or a zip appended to the executable.
             guard try isTyranoGame(in: directory) else { return [] }
             return [StartupFile(.directory, ".")]
+        case .bsxx:
+            // MikageBSXX opens the folder with bsxx.dat (or its Files
+            // subfolder), or a package disc image in the folder, read in
+            // place. Each image holding the game is a startup file.
+            var files: [StartupFile] = []
+            if try hasBSXXData(in: directory) { files.append(StartupFile(.directory, ".")) }
+            files += try bsxxImages(in: directory).map { StartupFile(.archive, $0.lastPathComponent) }
+            return files
         case .kirikiri:
             break
         }
@@ -1658,6 +1711,7 @@ public enum GameScanner {
         if try isSoftPALGame(in: directory) { matches.append(.softpal) }
         if try isSilkyGame(in: directory) { matches.append(.silky) }
         if try isTyranoGame(in: directory) { matches.append(.tyrano) }
+        if try isBSXXGame(in: directory) { matches.append(.bsxx) }
 
         return matches
     }
@@ -1770,6 +1824,38 @@ public enum GameScanner {
     /// package.nw or a zip appended to the executable (`TyranoGame.locate`).
     private static func isTyranoGame(in directory: URL) throws -> Bool {
         try TyranoGame.locate(in: directory) != nil
+    }
+
+    /// A BSXX (BISHOP) game: its script bsxx.dat in the folder, or in a
+    /// subfolder as installers leave it (Files/ beside INSTALL.DAT), or a
+    /// package disc image in the folder that holds it.
+    private static func isBSXXGame(in directory: URL) throws -> Bool {
+        if try hasBSXXData(in: directory) { return true }
+        return try !bsxxImages(in: directory).isEmpty
+    }
+
+    private static func hasBSXXData(in directory: URL) throws -> Bool {
+        let marker = normalized("bsxx.dat")
+        let entries = try rootFiles(in: directory)
+        if entries.contains(where: { normalized($0.lastPathComponent) == marker }) { return true }
+        let folders = (try? FileManager.default.contentsOfDirectory(
+            at: directory, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey], options: [.skipsHiddenFiles]
+        )) ?? []
+        for folder in folders {
+            let values = try? folder.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+            guard values?.isDirectory == true, values?.isSymbolicLink != true,
+                  normalized(folder.lastPathComponent) != normalized(LibraryRepository.savesFolderName) else { continue }
+            if let inside = try? rootFiles(in: folder),
+               inside.contains(where: { normalized($0.lastPathComponent) == marker }) { return true }
+        }
+        return false
+    }
+
+    /// The disc images in the folder that hold a BSXX game, by name.
+    static func bsxxImages(in directory: URL) throws -> [URL] {
+        try rootFiles(in: directory)
+            .filter { DiscImage.hasImageName($0) && DiscImage.isBSXXImage($0) }
+            .sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
     }
 
     /// A Silky Engine game keeps its scripts and images in .arc archives

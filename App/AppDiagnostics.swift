@@ -12,6 +12,7 @@ import YurisRuntime
 import CMVSRuntime
 import SoftPALRuntime
 import SilkyRuntime
+import BSXXRuntime
 import VNCore
 
 final class AppDiagnostics: @unchecked Sendable {
@@ -51,6 +52,7 @@ final class AppDiagnostics: @unchecked Sendable {
         cmvs_set_log_callback(nil, nil, 0)
         sena_mobile_set_log_callback(nil, nil, 0)
         silky_set_log_callback(nil, nil, 0)
+        bsxx_set_log_callback(nil, nil, 0)
         try log.setEnabled(enabled)
         lock.lock(); recording = enabled; suppressScriptDump = false; lock.unlock()
         if enabled {
@@ -79,6 +81,9 @@ final class AppDiagnostics: @unchecked Sendable {
             // call the runtime doesn't carry out yet, which compatibility
             // reports need.
             silky_set_log_callback(mikageSilkyDiagnosticLogCallback, nil, 3)
+            // BSXX INFO has the game or disc image, fonts and save folder
+            // opened; WARN each engine call the runtime doesn't carry out.
+            bsxx_set_log_callback(mikageBSXXDiagnosticLogCallback, nil, 3)
             recordEnvironment()
             windows("recording.enabled.windows")
         }
@@ -297,4 +302,12 @@ private func mikageSilkyDiagnosticLogCallback(
     guard let message else { return }
     let target = target.map { String(cString: $0) } ?? ""
     AppDiagnostics.shared.runtime(source: "Silky." + target, level: level, message: String(cString: message))
+}
+
+private func mikageBSXXDiagnosticLogCallback(
+    _ level: Int32, _ target: UnsafePointer<CChar>?, _ message: UnsafePointer<CChar>?, _ context: UnsafeMutableRawPointer?
+) {
+    guard let message else { return }
+    let target = target.map { String(cString: $0) } ?? ""
+    AppDiagnostics.shared.runtime(source: "BSXX." + target, level: level, message: String(cString: message))
 }

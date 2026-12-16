@@ -442,7 +442,9 @@ extension AppModel {
         for provider in providers {
             let types = provider.registeredTypeIdentifiers.compactMap { UTType($0) }
             let name = provider.suggestedName ?? ""
-            if types.contains(where: { $0.conforms(to: .folder) }) {
+            if types.contains(where: { $0.conforms(to: .folder) })
+                || DiscImage.hasImageName(URL(fileURLWithPath: name)) {
+                // A disc image (BSXX) is added as a game folder of its own.
                 preview.folders += 1
             } else if ArchiveFormat(fileName: name) != nil
                         || types.contains(where: { $0.conforms(to: .archive) }) {

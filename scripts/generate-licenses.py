@@ -24,8 +24,8 @@ scripts/licenses-manual.json, each at the commit this repository pins:
     sdl2_compat  GIT_TAG in ons src/onsyuri_mikage/CMakeLists.txt  (Mikage-Next/sdl2-compat)
     artemis      git ls-tree HEAD Engine/ArtemisRuntime/Source
     renpy        git ls-tree HEAD Engine/RenPyRuntime/Source
-    siglus, fvp, bgi, yuris, cmvs, softpal, silky   the Rust engines'
-                 Engine/{Siglus,RFVP,Ethornell,Yuris,CMVS,SoftPAL,Silky}Runtime/Source
+    siglus, fvp, bgi, yuris, cmvs, softpal, silky, bsxx   the Rust engines'
+                 Engine/{Siglus,RFVP,Ethornell,Yuris,CMVS,SoftPAL,Silky,BSXX}Runtime/Source
     eluna        git ls-tree <silky> vendor/eluna; it must also sit at silky/vendor/eluna,
                  because cargo reads it as a path dependency
 

@@ -2178,6 +2178,70 @@
         }
       }
     },
+    "BSXX failed to start." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX の起動に失敗しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX 启动失败。"
+          }
+        }
+      }
+    },
+    "BSXX failed to start: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX の起動に失敗しました：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX 启动失败：%@"
+          }
+        }
+      }
+    },
+    "BSXX stopped." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX が停止しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX 已停止。"
+          }
+        }
+      }
+    },
+    "BSXX stopped: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX が停止しました：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX 已停止：%@"
+          }
+        }
+      }
+    },
     "Can Free" : {
       "localizations" : {
         "ja" : {
@@ -5859,6 +5923,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未找到 Silky 数据（script.arc）"
+          }
+        }
+      }
+    },
+    "No BSXX game found (bsxx.dat, or a disc image holding it)" : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX のゲーム（bsxx.dat、またはそれを含むディスクイメージ）が見つかりません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到 BSXX 游戏（bsxx.dat，或包含它的光盘镜像）"
           }
         }
       }
@@ -11449,34 +11531,34 @@
         }
       }
     },
-    "Twelve Engines, One Library" : {
+    "Thirteen Engines, One Library" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "12 のエンジン、ひとつのライブラリ"
+            "value" : "13 のエンジン、ひとつのライブラリ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "十二种引擎，一个游戏库"
+            "value" : "十三种引擎，一个游戏库"
           }
         }
       }
     },
-    "KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky and TyranoScript games run natively." : {
+    "KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, TyranoScript and BSXX games run natively." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript のゲームがネイティブで動きます。"
+            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript、BSXX のゲームがネイティブで動きます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky 和 TyranoScript 游戏均可原生运行。"
+            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript 和 BSXX 游戏均可原生运行。"
           }
         }
       }
