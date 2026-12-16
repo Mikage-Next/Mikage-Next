@@ -17,8 +17,8 @@ HEADER="${SOURCE_DIR}/platform/ios/include/silky_mobile.h"
 BUILD_ROOT="${PROJECT_DIR}/build/silky"
 OUTPUT="${PROJECT_DIR}/build/SilkyRuntime.xcframework"
 DEPLOYMENT_TARGET="15.0"
-CRATE="silky-mobile"
-LIBRARY="silky_mobile"
+CRATE="mikage-silky"
+LIBRARY="mikage_silky"
 FRAMEWORK_NAME="SilkyRuntime"
 
 if [[ -e "${OUTPUT}" ]]; then

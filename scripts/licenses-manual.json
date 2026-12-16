@@ -327,7 +327,7 @@
       "runtime": "silky-rs",
       "cargo": {
         "checkout": "silky",
-        "package": "silky-mobile",
+        "package": "mikage-silky",
         "features": [
           "ffmpeg"
         ],
