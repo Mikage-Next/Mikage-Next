@@ -169,12 +169,13 @@ extension AppModel {
     /// staging folder and lists what adding it would do.
     func preparePatch(from url: URL, for game: GameRecord) async throws -> PatchPlan {
         let gameDirectory = try repository.directory(for: game)
+        let savesFolder = try repository.savesURL(for: game).lastPathComponent
         let name = url.lastPathComponent
         return try await Task.detached(priority: .userInitiated) {
             let staging = try Self.stage(url, purpose: "PatchStaging")
             do {
                 let root = Patches.contentRoot(of: staging, gameDirectory: gameDirectory)
-                return try Patches.plan(name: name, source: root, gameDirectory: gameDirectory)
+                return try Patches.plan(name: name, source: root, gameDirectory: gameDirectory, savesFolder: savesFolder)
             } catch {
                 try? FileManager.default.removeItem(at: staging)
                 throw error

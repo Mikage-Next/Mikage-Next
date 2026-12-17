@@ -159,6 +159,16 @@ final class SavesAndPatchesTests: XCTestCase {
         XCTAssertEqual(plan.replacedCount, 1)
     }
 
+    func testPlanSkipsTheEnginesOwnSaveFolder() throws {
+        let game = root.appendingPathComponent("Game")
+        try FileManager.default.createDirectory(at: game, withIntermediateDirectories: true)
+        let patch = root.appendingPathComponent("patch")
+        try write("dat", "bsxx.dat", in: patch)
+        try write("s", "SAVE/slot1", in: patch)
+        let plan = try Patches.plan(name: "chs.zip", source: patch, gameDirectory: game, savesFolder: "save")
+        XCTAssertEqual(plan.files.map(\.relativePath), ["bsxx.dat"])
+    }
+
     func testPlanOfNothingFails() throws {
         let game = root.appendingPathComponent("Game")
         try FileManager.default.createDirectory(at: game, withIntermediateDirectories: true)

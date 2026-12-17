@@ -366,14 +366,15 @@ public enum Patches {
     }
 
     /// Lists what copying `source` into `gameDirectory` would add and replace.
-    /// Mikage's own savedata folder is never touched.
-    public static func plan(name: String, source: URL, gameDirectory: URL) throws -> PatchPlan {
+    /// The saves folder (savedata, or `savesFolder` such as BSXX's `save`)
+    /// is never touched.
+    public static func plan(name: String, source: URL, gameDirectory: URL, savesFolder: String? = nil) throws -> PatchPlan {
         let fm = FileManager.default
-        let saves = GameScanner.normalized(LibraryRepository.savesFolderName)
+        let saveFolders = Set([LibraryRepository.savesFolderName, savesFolder].compactMap { $0.map(GameScanner.normalized) })
         var files: [PatchPlan.File] = []
         for file in SaveFiles.list(in: source) {
             let parts = file.relativePath.split(separator: "/").map(String.init)
-            guard let first = parts.first, GameScanner.normalized(first) != saves,
+            guard let first = parts.first, !saveFolders.contains(GameScanner.normalized(first)),
                   !ArchiveNames.isIgnorable(parts) else { continue }
             let target = try GameScanner.containedURL(file.relativePath, in: gameDirectory)
             var isDirectory = ObjCBool(false)
