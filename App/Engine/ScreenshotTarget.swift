@@ -7,6 +7,8 @@ struct ScreenshotTarget {
     let store: ScreenshotStore
     let gameID: UUID
     let title: String
+    /// Draw the stats HUD, when shown, over the game.
+    var includesHUD = false
 
     /// A new file for the engine to write itself.
     func newFileURL() throws -> URL {

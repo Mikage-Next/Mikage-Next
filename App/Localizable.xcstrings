@@ -15202,6 +15202,22 @@
           }
         }
       }
+    },
+    "Keep Stats HUD in Screenshots" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショットにパフォーマンス表示を含める"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图中保留性能统计"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

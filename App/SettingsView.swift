@@ -401,6 +401,9 @@ struct AdvancedSettingsView: View {
                     }
                 }
                 .pickerStyle(.menu)
+
+                Toggle("Keep Stats HUD in Screenshots", isOn: $model.settings.screenshotHUD)
+                    .accessibilityIdentifier("screenshot-hud-toggle")
             } header: {
                 Text("Graphics")
             } footer: {

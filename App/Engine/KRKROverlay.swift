@@ -371,10 +371,12 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
             : String(localized: "Can’t take a screenshot right now"))
     }
 
-    // Render only the stats HUD, if shown, over the native Metal screenshot;
-    // the menu and floating buttons stay out of the picture. Drawing the
-    // full SDL hierarchy would cover the captured image with an empty GPU view.
+    // Render only the stats HUD over the native Metal screenshot, and only
+    // when Settings › Advanced keeps it; the menu and floating buttons stay
+    // out of the picture. Drawing the full SDL hierarchy would cover the
+    // captured image with an empty GPU view.
     func drawScreenshotOverlay(in window: UIWindow) {
+        guard screenshotTarget?.includesHUD ?? true else { return }
         let views = [hudContainer].compactMap { $0 }
         guard let container = containerView else { return }
         for view in container.subviews where views.contains(where: { $0 === view }) {
