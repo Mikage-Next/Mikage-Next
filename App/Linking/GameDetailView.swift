@@ -28,6 +28,8 @@ struct GameDetailView: View {
     @State private var savesSummary: SavesSummary?
     @State private var openedSaves = false
     @State private var patchChoices: [PatchChoice] = []
+    @State private var showingScreenshots = false
+    @State private var screenshots: [Screenshot] = []
     /// Width over height of the cover on disk; VNDB has both portrait and
     /// landscape package art.
     @State private var posterAspect: CGFloat?
@@ -45,6 +47,10 @@ struct GameDetailView: View {
                         play(fromSaveSlot: slot)
                     }
                     .environmentObject(model)
+                }
+                .navigationDestination(isPresented: $showingScreenshots) {
+                    ScreenshotLibraryView(gameID: current.id)
+                        .environmentObject(model)
                 }
         }
         .onAppear {
@@ -67,6 +73,9 @@ struct GameDetailView: View {
                     progress
                     if current.availability.canLaunch {
                         savesAndPatches
+                    }
+                    if !screenshots.isEmpty {
+                        screenshotStrip
                     }
                     if let metadata {
                         about(metadata)
@@ -92,6 +101,10 @@ struct GameDetailView: View {
             RatingSheet(game: current, mode: mode).environmentObject(model)
         }
         .task { await model.refreshLinked(game.id) }
+        .task(id: showingScreenshots) {
+            guard !showingScreenshots else { return }
+            screenshots = await model.screenshots(for: game.id)
+        }
         .sheet(isPresented: $choosingArt) {
             ArtworkChoiceView(game: current).environmentObject(model)
         }
@@ -461,6 +474,47 @@ struct GameDetailView: View {
             parts.append("\(other.sourceName) \(other.summary)")
         }
         return parts.joined(separator: " · ")
+    }
+
+    // MARK: Screenshots
+
+    /// The newest screenshots in a row; any of them opens the game's
+    /// screenshots.
+    private var screenshotStrip: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Button {
+                showingScreenshots = true
+            } label: {
+                HStack {
+                    Text("Screenshots")
+                    Spacer()
+                    Text(verbatim: "\(screenshots.count)")
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("game-detail-screenshots")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(screenshots.prefix(12)) { screenshot in
+                        Button {
+                            showingScreenshots = true
+                        } label: {
+                            ScreenshotThumbnail(url: screenshot.url)
+                                .frame(width: 168, height: 94.5)
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text(screenshot.date.formatted(date: .abbreviated, time: .shortened)))
+                    }
+                }
+            }
+        }
     }
 
     // MARK: Saves and patches

@@ -11,6 +11,9 @@ struct StorageReport: Equatable, Sendable {
     /// Covers, Bangumi and VNDB artwork, and the library file.
     var metadata: Int64 = 0
     var logs: Int64 = 0
+    /// The screenshot library.
+    var screenshots: Int64 = 0
+    var screenshotCount = 0
     var deviceTotal: Int64?
     var deviceAvailable: Int64?
 
@@ -42,6 +45,9 @@ extension AppModel {
             let libraryFile = (try? repository.libraryURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             report.metadata = GameScanner.directorySize(repository.coversURL) + Int64(libraryFile)
             report.logs = GameScanner.directorySize(logDirectory)
+            let screenshots = repository.screenshots.list()
+            report.screenshots = screenshots.reduce(0) { $0 + $1.byteCount }
+            report.screenshotCount = screenshots.count
             if let values = try? repository.documentsRoot.resourceValues(forKeys: [
                 .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey
             ]) {

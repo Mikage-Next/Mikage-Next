@@ -163,6 +163,7 @@ final class NativeBSXXSession: NSObject, KRKRSession {
         elapsedSeconds = 0
         let overlay = KRKROverlayCoordinator(
             gameTitle: configuration.gameTitle,
+            screenshots: configuration.screenshotTarget,
             engineName: EngineID.bsxx.displayName,
             performanceVisible: configuration.performance,
             performanceDetail: configuration.performanceDetail,

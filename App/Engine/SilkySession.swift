@@ -220,6 +220,7 @@ final class NativeSilkySession: NSObject, KRKRSession {
         elapsedSeconds = 0
         let overlay = KRKROverlayCoordinator(
             gameTitle: configuration.gameTitle,
+            screenshots: configuration.screenshotTarget,
             engineName: EngineID.silky.displayName,
             performanceVisible: configuration.performance,
             performanceDetail: configuration.performanceDetail,

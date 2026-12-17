@@ -297,6 +297,7 @@ final class NativeTyranoSession: NSObject, KRKRSession {
 
         let overlay = KRKROverlayCoordinator(
             gameTitle: configuration.gameTitle,
+            screenshots: configuration.screenshotTarget,
             engineName: EngineID.tyrano.displayName,
             performanceVisible: configuration.performance,
             performanceDetail: configuration.performanceDetail,

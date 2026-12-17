@@ -126,6 +126,7 @@ struct LibraryView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showMissingGames = false
+    @State private var showScreenshots = false
 
     private var regular: Bool { sizeClass == .regular }
 
@@ -256,6 +257,12 @@ struct LibraryView: View {
         .sheet(isPresented: $showMissingGames) {
             MissingGamesView().environmentObject(model)
         }
+        .sheet(isPresented: $showScreenshots) {
+            NavigationStack {
+                ScreenshotLibraryView(gameID: nil, showsDone: true)
+            }
+            .environmentObject(model)
+        }
         .confirmationDialog(
             "Choose Game Engine",
             isPresented: Binding(
@@ -360,6 +367,11 @@ struct LibraryView: View {
                     ForEach(LibrarySort.allCases, id: \.self) {
                         Text($0.displayName).tag($0)
                     }
+                }
+            }
+            Section {
+                Button { showScreenshots = true } label: {
+                    Label("Screenshots", systemImage: "photo.on.rectangle.angled")
                 }
             }
         } label: {
@@ -808,6 +820,7 @@ struct GameGrid: View {
     @State private var coverGame: GameRecord?
     @State private var artGame: GameRecord?
     @State private var savesGame: GameRecord?
+    @State private var screenshotsGame: GameRecord?
     @State private var showCoverPicker = false
     @State private var coverPhoto: PhotosPickerItem?
     @State private var deleteRequest: GameRecord?
@@ -840,6 +853,12 @@ struct GameGrid: View {
         }
         .sheet(item: $savesGame) {
             GameDetailView(game: $0, opening: .saves).environmentObject(model)
+        }
+        .sheet(item: $screenshotsGame) { game in
+            NavigationStack {
+                ScreenshotLibraryView(gameID: game.id, showsDone: true)
+            }
+            .environmentObject(model)
         }
         .sheet(item: $matchGame) {
             MatchView(game: $0).environmentObject(model)
@@ -977,6 +996,17 @@ struct GameGrid: View {
                     Text(verbatim: model.savesMenuSubtitle(game))
                 } icon: {
                     Image(systemName: "archivebox")
+                }
+            }
+        }
+        let screenshotCount = model.screenshotCount(game)
+        if screenshotCount > 0 {
+            Button { screenshotsGame = game } label: {
+                Label {
+                    Text("Screenshots")
+                    Text("\(screenshotCount) screenshots")
+                } icon: {
+                    Image(systemName: "photo.on.rectangle.angled")
                 }
             }
         }

@@ -180,6 +180,7 @@ final class NativeCMVSSession: NSObject, KRKRSession {
         elapsedSeconds = 0
         let overlay = KRKROverlayCoordinator(
             gameTitle: configuration.gameTitle,
+            screenshots: configuration.screenshotTarget,
             engineName: EngineID.cmvs.displayName,
             performanceVisible: configuration.performance,
             performanceDetail: configuration.performanceDetail,

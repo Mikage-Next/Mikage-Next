@@ -119,6 +119,11 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
     private var onBack: (() -> Void)?
     private var onMarkFinished: (() -> Void)?
     private var onScreenshot: (() -> UIImage?)?
+    /// Asks the engine to write a screenshot file itself (Ren'Py, whose GL
+    /// view UIKit can't read back); false when it can't now.
+    private var writeScreenshot: ((URL, @escaping (Bool) -> Void) -> Bool)?
+    private let screenshotTarget: ScreenshotTarget?
+    private var screenshotPending = false
     private var onSetPerformance: ((Bool) -> Void)?
     private var refreshTimer: Timer?
     private var ballHidden = false
@@ -138,11 +143,13 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
 
     init(
         gameTitle: String,
+        screenshots: ScreenshotTarget? = nil,
         engineName: String,
         performanceVisible: Bool,
         performanceDetail: PerformanceDetail,
         renderer: String
     ) {
+        screenshotTarget = screenshots
         model = KRKROverlayModel(
             gameTitle: gameTitle,
             engineName: engineName,
@@ -161,6 +168,7 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
         onBack: @escaping () -> Void,
         onMarkFinished: @escaping () -> Void,
         onScreenshot: @escaping () -> UIImage?,
+        writeScreenshot: ((URL, @escaping (Bool) -> Void) -> Bool)? = nil,
         onSetPerformance: @escaping (Bool) -> Void
     ) {
         guard let rootController = window.rootViewController else { return }
@@ -171,6 +179,7 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
         self.onBack = onBack
         self.onMarkFinished = onMarkFinished
         self.onScreenshot = onScreenshot
+        self.writeScreenshot = writeScreenshot
         self.onSetPerformance = onSetPerformance
         model.floatingButtonEnabled = options.floatingButton
         model.quickActions = options.quickActions
@@ -323,10 +332,50 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
         hudContainer?.setNeedsLayout()
     }
 
-    // Render only UIKit overlays over the native Metal screenshot. Drawing the
+    /// Saves what the game shows to the screenshot library and says so; the
+    /// share sheet only when the game has no library place.
+    private func takeScreenshot() {
+        guard !screenshotPending else { return }
+        guard let target = screenshotTarget else {
+            model.sharedImage = onScreenshot?()
+            return
+        }
+        if let writeScreenshot {
+            guard let url = try? target.newFileURL() else {
+                screenshotFinished(false)
+                return
+            }
+            screenshotPending = true
+            let started = writeScreenshot(url) { [weak self] saved in
+                // The engine calls back from inside its step.
+                DispatchQueue.main.async { self?.screenshotFinished(saved) }
+            }
+            if !started {
+                screenshotFinished(false)
+            }
+            return
+        }
+        guard let image = onScreenshot?() else {
+            screenshotFinished(false)
+            return
+        }
+        screenshotPending = true
+        target.save(image) { [weak self] saved in self?.screenshotFinished(saved) }
+    }
+
+    private func screenshotFinished(_ saved: Bool) {
+        screenshotPending = false
+        AppDiagnostics.shared.event("overlay", "screenshot", ["saved": String(saved)])
+        floatingControls?.showToast(saved
+            ? String(localized: "Screenshot saved")
+            : String(localized: "Can’t take a screenshot right now"))
+    }
+
+    // Render only the stats HUD, if shown, over the native Metal screenshot;
+    // the menu and floating buttons stay out of the picture. Drawing the
     // full SDL hierarchy would cover the captured image with an empty GPU view.
     func drawScreenshotOverlay(in window: UIWindow) {
-        let views = [hudContainer, floatingControls, hostingController?.view].compactMap { $0 }
+        let views = [hudContainer].compactMap { $0 }
         guard let container = containerView else { return }
         for view in container.subviews where views.contains(where: { $0 === view }) {
             guard !view.isHidden, view.alpha > 0 else { continue }
@@ -418,7 +467,8 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
                 run(command)
             }
         case .screenshot:
-            model.sharedImage = onScreenshot?()
+            hideMenu()
+            takeScreenshot()
         case .toggleMouse:
             setMouse(!model.mouseOn)
         case .back:
@@ -464,7 +514,7 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
         case .quickLoad:
             run(.quickLoad)
         case .screenshot:
-            model.sharedImage = onScreenshot?()
+            takeScreenshot()
         case .skip:
             if model.skipping {
                 stopSkipping()

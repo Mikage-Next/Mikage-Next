@@ -63,6 +63,7 @@ Experimental means the engine runs the games we have tested, but many games have
 
 **Playing**
 - An in-game menu (floating button or three-finger tap) has save, load, backlog, auto, skip, a screenshot, Mouse mode (the screen becomes a trackpad), performance stats and quit. Actions the engine can't do right now are greyed out.
+- Screenshots go to an in-app screenshot library, grouped by game. Open it from the library's top-right menu, a game's page or Settings › Storage to view, share or delete them.
 - Up to two quick actions float beside the game, one tap each, and the floating button can be dragged anywhere.
 - The game pauses fully in the background and resumes where you left it. You can quit and switch to another game without restarting Mikage.
 - Rendering uses Metal, with E-mote animation and each engine's transitions.

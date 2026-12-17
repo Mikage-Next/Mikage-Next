@@ -151,6 +151,7 @@ final class NativeRenPySession: NSObject, KRKRSession {
         elapsedSeconds = 0
         let overlay = KRKROverlayCoordinator(
             gameTitle: configuration.gameTitle,
+            screenshots: configuration.screenshotTarget,
             engineName: EngineID.renpy.displayName,
             performanceVisible: configuration.performance,
             performanceDetail: configuration.performanceDetail,
@@ -181,6 +182,19 @@ final class NativeRenPySession: NSObject, KRKRSession {
                 self?.requestNativeExit()
             },
             onScreenshot: { [weak self] in self?.snapshot() },
+            writeScreenshot: { url, completion in
+                // Ren'Py draws its last screen again and writes the PNG on a
+                // later step.
+                let request = Unmanaged.passRetained(RenPyScreenshotRequest(completion)).toOpaque()
+                let started = url.path.withCString {
+                    MikageRenPyTakeScreenshot($0, mikageRenPyScreenshotCallback, request)
+                }
+                if !started {
+                    Unmanaged<RenPyScreenshotRequest>.fromOpaque(request).release()
+                }
+                AppDiagnostics.shared.event("session", "screenshot.requested", ["started": String(started)])
+                return started
+            },
             onSetPerformance: { [weak self] in self?.setPerformanceHUD($0) }
         )
         overlayCoordinator = overlay
@@ -241,7 +255,8 @@ final class NativeRenPySession: NSObject, KRKRSession {
     }
 
     /// The engine draws with OpenGL ES on MetalANGLE, which UIKit snapshots
-    /// can't read back; screenshots of Ren'Py games aren't available yet.
+    /// can't read back; screenshots are written by Ren'Py itself instead
+    /// (MikageRenPyTakeScreenshot).
     func snapshot() -> UIImage? {
         nil
     }
@@ -347,6 +362,21 @@ final class NativeRenPySession: NSObject, KRKRSession {
             )
         )
     }
+}
+
+/// A screenshot the engine is taking, held until it calls back once.
+private final class RenPyScreenshotRequest {
+    let completion: (Bool) -> Void
+
+    init(_ completion: @escaping (Bool) -> Void) {
+        self.completion = completion
+    }
+}
+
+private func mikageRenPyScreenshotCallback(_ saved: Bool, _ context: UnsafeMutableRawPointer?) {
+    guard let context else { return }
+    let request = Unmanaged<RenPyScreenshotRequest>.fromOpaque(context).takeRetainedValue()
+    request.completion(saved)
 }
 
 private func mikageRenPyMenuCallback(_ context: UnsafeMutableRawPointer?) {

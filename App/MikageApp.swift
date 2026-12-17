@@ -382,7 +382,8 @@ final class AppModel: ObservableObject {
             engine: game.engine,
             loadSlot: takePendingLoadSlot(),
             textEncoding: repository.textEncoding(for: game),
-            gameLanguage: repository.gameLanguage(for: game)
+            gameLanguage: repository.gameLanguage(for: game),
+            screenshotTarget: ScreenshotTarget(store: repository.screenshots, gameID: game.id, title: displayTitle(game))
         )
     }
 

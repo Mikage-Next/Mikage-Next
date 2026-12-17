@@ -46,6 +46,8 @@ struct KRKRLaunchConfiguration {
     var textEncoding: GameTextEncoding? = .shiftJIS
     /// The language of a Silky game; nil follows the device's languages.
     var gameLanguage: GameLanguage? = nil
+    /// Where the game's screenshots go; nil shares them instead.
+    var screenshotTarget: ScreenshotTarget? = nil
 }
 
 enum KRKRSessionState: Equatable {
@@ -228,6 +230,7 @@ final class NativeKRKRSession: NSObject, KRKRSession {
         elapsedSeconds = 0
         let overlay = KRKROverlayCoordinator(
             gameTitle: configuration.gameTitle,
+            screenshots: configuration.screenshotTarget,
             engineName: EngineID.kirikiri.displayName,
             performanceVisible: configuration.performance,
             performanceDetail: configuration.performanceDetail,
