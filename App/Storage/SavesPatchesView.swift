@@ -40,6 +40,8 @@ struct SavesPatchesView: View {
     @State private var notice: String?
 
     private static let shownSaves = 5
+    /// Engines with a Text encoding or (Silky) Language picker.
+    private static let pickerEngines: Set<EngineID> = [.fvp, .bgi, .yuris, .cmvs, .softpal, .silky]
 
     private var game: GameRecord? { model.record(gameID) }
     private var isONS: Bool { game?.engine == .onscripter }
@@ -63,6 +65,10 @@ struct SavesPatchesView: View {
     }
 
     var body: some View {
+        withSheets(withDialogs(page))
+    }
+
+    private var page: some View {
         List {
             if let game {
                 Section {
@@ -99,8 +105,19 @@ struct SavesPatchesView: View {
         }
         .task { await reload() }
         .refreshable { await reload() }
+    }
+
+    /// The name in the delete confirmation's title.
+    private var deleteName: String {
+        if let slot = confirmDeleteSlot { return AppModel.slotName(slot) }
+        if let file = confirmDeleteFile { return (file.relativePath as NSString).lastPathComponent }
+        return ""
+    }
+
+    private func withDialogs<Content: View>(_ content: Content) -> some View {
+        content
         .confirmationDialog(
-            "Delete \(confirmDeleteSlot.map(AppModel.slotName) ?? confirmDeleteFile.map { ($0.relativePath as NSString).lastPathComponent } ?? "")?",
+            "Delete \(deleteName)?",
             isPresented: Binding(
                 get: { confirmDeleteSlot != nil || confirmDeleteFile != nil },
                 set: { if !$0 { confirmDeleteSlot = nil; confirmDeleteFile = nil } }
@@ -141,6 +158,10 @@ struct SavesPatchesView: View {
         ) {
             Button("OK", role: .cancel) {}
         }
+    }
+
+    private func withSheets<Content: View>(_ content: Content) -> some View {
+        content
         .sheet(isPresented: Binding(get: { shareItem != nil }, set: { if !$0 { shareItem = nil } })) {
             if let shareItem { ActivitySheet(items: [shareItem]) }
         }
@@ -498,7 +519,7 @@ struct SavesPatchesView: View {
             }
         }
 
-        if game.engine == .fvp || game.engine == .bgi || game.engine == .yuris || game.engine == .cmvs || game.engine == .softpal || game.engine == .silky {
+        if Self.pickerEngines.contains(game.engine) {
             Section {
                 if game.engine == .silky {
                     LabeledContent("Language") { languageMenu(game) }
