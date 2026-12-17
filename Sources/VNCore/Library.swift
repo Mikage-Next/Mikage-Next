@@ -249,7 +249,18 @@ public struct LibraryRepository: Sendable {
     }
 
     public func savesURL(for game: GameRecord) throws -> URL {
-        try directory(for: game).appendingPathComponent(Self.savesFolderName, isDirectory: true)
+        Self.savesDirectory(in: try directory(for: game), engine: game.engine)
+    }
+
+    /// The folder a game's saves live in. Engines save to Mikage's
+    /// savedata folder, except BSXX: it keeps the Windows game's own `save`
+    /// folder (beside bsxx.dat, or beside the disc image), so saves copy
+    /// between the PC and Mikage as they are.
+    public static func savesDirectory(in directory: URL, engine: EngineID) -> URL {
+        guard engine == .bsxx else {
+            return directory.appendingPathComponent(savesFolderName, isDirectory: true)
+        }
+        return GameScanner.bsxxSaveDirectory(in: directory)
     }
 
     /// Game folders sit directly in Documents; each one's engine is
@@ -450,7 +461,7 @@ public struct LibraryRepository: Sendable {
                 let old = existingByKey.removeValue(forKey: recordKey)
                 // A game removed with its saves kept is back: return the saves
                 // before measuring, so the size includes them.
-                if let old, restoreKeptSaves(for: old.id, into: child) {
+                if let old, restoreKeptSaves(for: old.id, engine: old.engine, into: child) {
                     child.removeAllCachedResourceValues()
                 }
                 let modifiedAt = try child.resourceValues(forKeys: [.contentModificationDateKey])
@@ -762,7 +773,7 @@ public struct LibraryRepository: Sendable {
         guard fm.fileExists(atPath: directory.path) else { throw LibraryError.noGame }
         try fm.createDirectory(at: keptSavesRoot, withIntermediateDirectories: true)
         let kept = keptSavesURL(for: game.id)
-        let saves = directory.appendingPathComponent(Self.savesFolderName, isDirectory: true)
+        let saves = Self.savesDirectory(in: directory, engine: game.engine)
         if fm.fileExists(atPath: saves.path) {
             // Saves kept from an earlier removal were not restored because
             // the game made new ones; the newer saves win.
@@ -788,11 +799,11 @@ public struct LibraryRepository: Sendable {
     /// Moves saves kept by `offload` back into the game folder, unless the
     /// folder already has saves of its own. Returns whether anything moved.
     @discardableResult
-    func restoreKeptSaves(for id: UUID, into directory: URL) -> Bool {
+    func restoreKeptSaves(for id: UUID, engine: EngineID, into directory: URL) -> Bool {
         let fm = FileManager.default
         let kept = keptSavesURL(for: id)
         guard fm.fileExists(atPath: kept.path) else { return false }
-        let saves = directory.appendingPathComponent(Self.savesFolderName, isDirectory: true)
+        let saves = Self.savesDirectory(in: directory, engine: engine)
         if fm.fileExists(atPath: saves.path) {
             let contents = (try? fm.contentsOfDirectory(atPath: saves.path)) ?? []
             guard contents.isEmpty, (try? fm.removeItem(at: saves)) != nil else { return false }
@@ -1853,6 +1864,55 @@ public enum GameScanner {
                inside.contains(where: { normalized($0.lastPathComponent) == marker }) { return true }
         }
         return false
+    }
+
+    /// Moves BSXX saves that earlier builds wrote to the savedata folder
+    /// into the game's save folder. A file the save folder already has is
+    /// left where it is; savedata is removed once empty.
+    public static func moveOldBSXXSaves(in directory: URL, to saves: URL) {
+        let fm = FileManager.default
+        let old = directory.appendingPathComponent(LibraryRepository.savesFolderName, isDirectory: true)
+        guard old.standardizedFileURL != saves.standardizedFileURL,
+              let files = try? fm.contentsOfDirectory(at: old, includingPropertiesForKeys: nil, options: []),
+              !files.isEmpty else { return }
+        try? fm.createDirectory(at: saves, withIntermediateDirectories: true)
+        for file in files {
+            let target = saves.appendingPathComponent(file.lastPathComponent)
+            if !fm.fileExists(atPath: target.path) { try? fm.moveItem(at: file, to: target) }
+        }
+        if ((try? fm.contentsOfDirectory(atPath: old.path)) ?? []).isEmpty { try? fm.removeItem(at: old) }
+    }
+}
+
+extension GameScanner {
+    /// The Windows game's `save` folder, which BSXX games keep: beside the
+    /// disc image, else beside bsxx.dat (the folder or the subfolder holding
+    /// it, as MikageBSXX finds it). A `save` folder that exists is used
+    /// whatever its letter case. The folder need not exist yet.
+    static func bsxxSaveDirectory(in directory: URL) -> URL {
+        var base = directory
+        let marker = normalized("bsxx.dat")
+        let atRoot = ((try? rootFiles(in: directory)) ?? []).contains { normalized($0.lastPathComponent) == marker }
+        if ((try? bsxxImages(in: directory)) ?? []).isEmpty, !atRoot {
+            let folders = ((try? FileManager.default.contentsOfDirectory(
+                at: directory, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]
+            )) ?? []).sorted { normalized($0.lastPathComponent) < normalized($1.lastPathComponent) }
+            let skipped = [LibraryRepository.savesFolderName, "save"].map(normalized)
+            if let data = folders.first(where: { folder in
+                (try? folder.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
+                    && !skipped.contains(normalized(folder.lastPathComponent))
+                    && ((try? rootFiles(in: folder)) ?? []).contains { normalized($0.lastPathComponent) == marker }
+            }) {
+                base = data
+            }
+        }
+        let existing = ((try? FileManager.default.contentsOfDirectory(
+            at: base, includingPropertiesForKeys: [.isDirectoryKey], options: []
+        )) ?? []).first {
+            normalized($0.lastPathComponent) == normalized("save")
+                && (try? $0.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
+        }
+        return existing ?? base.appendingPathComponent("save", isDirectory: true)
     }
 
     /// The disc images in the folder that hold a BSXX game, by name.

@@ -12,6 +12,6 @@ MikageBSXX isn't an SDL program and doesn't use the GPU: the runtime draws the g
 
 `App/Engine/BSXXSession.swift` gives the engine its own landscape window, steps it from a display link and reuses the SDL engines' orientation, lifecycle and menu overlay code, as the Silky session does. The runtime reads single font faces, so single-face system fonts are registered: Hiragino Sans and Hiragino Mincho for Japanese games, PingFang for Chinese ones. A touch is the left button; a long press is a right click. Two fingers dragged up and down turn the mouse wheel. Holding Skip holds Ctrl. Auto, Skip, Quick Save, Quick Load, Backlog, Save and Load in Mikage's menu use the game's own functions. Going to the background stops the game's clock and its sound and writes the game's common data.
 
-Saves go to the game folder's `savedata`; the first launch copies the files of the game's own `save` folder there, so saves made on a PC load.
+Saves stay in the game's own `save` folder, where the Windows game writes them: beside the disc image, or beside `bsxx.dat`. A PC `save` folder copied in loads, and Mikage's saves copy back to a PC. Saves that earlier builds wrote to `savedata` are moved into `save` on the next launch.
 
 MikageBSXX is GPL-3.0-or-later like bsxx-rs, which combines with Mikage's GPL-3.0-or-later. The license is in the submodule.

@@ -84,7 +84,8 @@ public enum SaveFiles {
     }
 
     /// The folder in an imported folder or extracted zip that holds the
-    /// saves: a savedata folder inside it, or a single folder that wraps
+    /// saves: a savedata folder inside it (or `save`, a BSXX game's folder
+    /// as the PC version keeps it), or a single folder that wraps
     /// everything (what Export's zip holds), else the folder itself.
     public static func importRoot(in folder: URL) -> URL {
         let fm = FileManager.default
@@ -92,7 +93,8 @@ public enum SaveFiles {
         for _ in 0..<4 {
             let entries = ((try? fm.contentsOfDirectory(at: current, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles])) ?? [])
                 .filter { $0.lastPathComponent != "__MACOSX" }
-            if let saves = entries.first(where: { GameScanner.normalized($0.lastPathComponent) == LibraryRepository.savesFolderName }),
+            let names = [LibraryRepository.savesFolderName, "save"].map(GameScanner.normalized)
+            if let saves = entries.first(where: { names.contains(GameScanner.normalized($0.lastPathComponent)) }),
                (try? saves.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true {
                 return saves
             }

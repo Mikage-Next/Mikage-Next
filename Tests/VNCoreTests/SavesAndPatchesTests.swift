@@ -47,6 +47,11 @@ final class SavesAndPatchesTests: XCTestCase {
         try write("1", "Game Saves/a.sav", in: wrapped)
         XCTAssertEqual(SaveFiles.importRoot(in: wrapped).lastPathComponent, "Game Saves")
 
+        // A BSXX game's save folder as the PC version keeps it.
+        let pc = root.appendingPathComponent("SNK2")
+        try write("1", "SNK2/save/no001", in: pc)
+        XCTAssertEqual(SaveFiles.importRoot(in: pc).lastPathComponent, "save")
+
         let plain = root.appendingPathComponent("plain")
         try write("1", "a.sav", in: plain)
         try write("2", "b.sav", in: plain)

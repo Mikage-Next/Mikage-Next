@@ -105,10 +105,11 @@ final class NativeBSXXSession: NSObject, KRKRSession {
         await Self.registerSystemFonts()
         configureAudioSession(respectSilentMode: configuration.respectSilentMode)
 
-        // Saves go to the game's savedata folder, Mikage's saves folder, so
-        // Storage can measure and export them. The runtime copies the
-        // original's save folder there the first time, so its saves load.
-        let saveDirectory = gameDirectory.appendingPathComponent(LibraryRepository.savesFolderName, isDirectory: true)
+        // Saves go to the game's own save folder, as on Windows, so saves
+        // copy between the PC and Mikage as they are. Builds before this
+        // one saved to savedata: those saves move over first.
+        let saveDirectory = LibraryRepository.savesDirectory(in: gameDirectory, engine: .bsxx)
+        GameScanner.moveOldBSXXSaves(in: gameDirectory, to: saveDirectory)
         // Opening reads the script and, for an image, its file tree. The
         // session belongs to the thread that opened it: the main thread.
         let session = gamePath.path.withCString { game in

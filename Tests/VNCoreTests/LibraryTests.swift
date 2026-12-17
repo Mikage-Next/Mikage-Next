@@ -683,6 +683,36 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(try GameScanner.detectEngines(in: other), [])
     }
 
+    func testBSXXSavesStayInTheGamesSaveFolder() throws {
+        // Beside the disc image, as the Windows game writes them.
+        let disc = try directory("Snk2")
+        try discImage(named: "snk2.iso", in: disc, naming: "BSXX.DAT;1")
+        XCTAssertEqual(LibraryRepository.savesDirectory(in: disc, engine: .bsxx).lastPathComponent, "save")
+        XCTAssertEqual(LibraryRepository.savesDirectory(in: disc, engine: .bsxx).deletingLastPathComponent().lastPathComponent, "Snk2")
+        XCTAssertEqual(LibraryRepository.savesDirectory(in: disc, engine: .siglus).lastPathComponent, "savedata")
+        // An existing folder keeps its letter case.
+        try FileManager.default.createDirectory(at: disc.appendingPathComponent("Save"), withIntermediateDirectories: true)
+        XCTAssertEqual(LibraryRepository.savesDirectory(in: disc, engine: .bsxx).lastPathComponent, "Save")
+        // Beside bsxx.dat when it sits in a subfolder.
+        let installer = try directory("Yakata")
+        let files = try directory("Yakata/Files")
+        try Data("BSXScript".utf8).write(to: files.appendingPathComponent("bsxx.dat"))
+        let saves = LibraryRepository.savesDirectory(in: installer, engine: .bsxx)
+        XCTAssertEqual(saves.deletingLastPathComponent().lastPathComponent, "Files")
+
+        // Saves an earlier build wrote to savedata move over; a file the
+        // save folder has already wins.
+        let old = try directory("Snk2/savedata")
+        try Data("old common".utf8).write(to: old.appendingPathComponent("common.dat"))
+        try Data("old slot".utf8).write(to: old.appendingPathComponent("no001"))
+        let target = LibraryRepository.savesDirectory(in: disc, engine: .bsxx)
+        try Data("pc common".utf8).write(to: target.appendingPathComponent("common.dat"))
+        GameScanner.moveOldBSXXSaves(in: disc, to: target)
+        XCTAssertEqual(try Data(contentsOf: target.appendingPathComponent("common.dat")), Data("pc common".utf8))
+        XCTAssertEqual(try Data(contentsOf: target.appendingPathComponent("no001")), Data("old slot".utf8))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: old.appendingPathComponent("common.dat").path))
+    }
+
     func testLooseBSXXDiscImageGetsAFolder() throws {
         try repository.ensureStructure()
         try discImage(named: "slie.iso", in: repository.gamesRoot, naming: "BSXX.DAT;1")
