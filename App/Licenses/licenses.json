@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-17",
-  "appCommit": "819a1ab",
+  "appCommit": "cfa5ffb",
   "sections": [
     {
       "id": "app",
@@ -11,7 +11,7 @@
           "version": "",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "The app itself",
-          "source": "LICENSE in Mikage-Next @ 819a1ab",
+          "source": "LICENSE in Mikage-Next @ cfa5ffb",
           "homepage": "https://github.com/Mikage-Next/Mikage-Next",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -112,12 +112,12 @@
         {
           "id": "ethornell-rs",
           "name": "ethornell-rs",
-          "version": "edaedda",
+          "version": "9aa1420",
           "spdx": "MPL-2.0",
           "usedFor": "BGI (Ethornell) games",
           "engine": "BGI",
           "runtime": "ethornell-rs",
-          "source": "LICENSE in Mikage-Next/MikageBGI @ edaedda",
+          "source": "LICENSE in Mikage-Next/MikageBGI @ 9aa1420",
           "homepage": "https://github.com/xmoezzz/ethornell-rs",
           "texts": [
             "texts/3f3d9e0024b1921b.txt"
@@ -186,12 +186,12 @@
         {
           "id": "bsxx-rs",
           "name": "MikageBSXX",
-          "version": "b098e4a",
+          "version": "fd0ca74",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "BSXX games",
           "engine": "BSXX",
           "runtime": "bsxx-rs",
-          "source": "LICENSE in Mikage-Next/MikageBSXX @ b098e4a",
+          "source": "LICENSE in Mikage-Next/MikageBSXX @ fd0ca74",
           "homepage": "https://github.com/itsCheney/bsxx-rs",
           "texts": [
             "texts/fb981668c18a279e.txt"
@@ -598,7 +598,7 @@
           "version": "fec7881",
           "spdx": "BSD-3-Clause",
           "usedFor": "OpenGL ES on Metal for SDL3 and Ren’Py",
-          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 819a1ab - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
+          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ cfa5ffb - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
           "homepage": "https://github.com/kakashidinho/metalangle",
           "texts": [
             "texts/bf4da21bd20bcfb5.txt"
