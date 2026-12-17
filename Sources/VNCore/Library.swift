@@ -1387,13 +1387,16 @@ public enum GameScanner {
             guard try isTyranoGame(in: directory) else { return [] }
             return [StartupFile(.directory, ".")]
         case .bsxx:
-            // MikageBSXX opens the folder with bsxx.dat (or its Files
-            // subfolder), or a package disc image in the folder, read in
-            // place. Each image holding the game is a startup file.
-            var files: [StartupFile] = []
-            if try hasBSXXData(in: directory) { files.append(StartupFile(.directory, ".")) }
-            files += try bsxxImages(in: directory).map { StartupFile(.archive, $0.lastPathComponent) }
-            return files
+            // MikageBSXX opens a package disc image in the folder, read in
+            // place, with the folder laid over it: loose files there (a
+            // patch's bsxx.dat, bsxx.cfg) replace the image's. Each image
+            // holding the game is a startup file. Without an image, the
+            // folder with bsxx.dat (or its Files subfolder) is the game.
+            let images = try bsxxImages(in: directory)
+            if !images.isEmpty {
+                return images.map { StartupFile(.archive, $0.lastPathComponent) }
+            }
+            return try hasBSXXData(in: directory) ? [StartupFile(.directory, ".")] : []
         case .kirikiri:
             break
         }

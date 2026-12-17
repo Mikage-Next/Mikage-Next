@@ -665,6 +665,12 @@ final class LibraryTests: XCTestCase {
         let startup = try GameScanner.startupCandidates(in: disc, engine: .bsxx)
         XCTAssertEqual(startup.map(\.relativePath), ["kss.iso"])
         XCTAssertEqual(startup.map(\.kind), [.archive])
+        // A patch copied next to the image (loose bsxx.dat, bsxx.cfg) is
+        // laid over it by the runtime: still one game, the image.
+        try Data("BSXScript".utf8).write(to: disc.appendingPathComponent("bsxx.dat"))
+        try Data("cfg".utf8).write(to: disc.appendingPathComponent("bsxx.cfg"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: disc), [.bsxx])
+        XCTAssertEqual(try GameScanner.startupCandidates(in: disc, engine: .bsxx).map(\.relativePath), ["kss.iso"])
         // Joliet (UTF-16) names, in an Alcohol .mdf.
         let joliet = try directory("Kutsujoku2")
         try discImage(named: "ktjk2.mdf", in: joliet, naming: "bsxx.dat", wide: true)
