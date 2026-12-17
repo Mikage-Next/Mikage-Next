@@ -67,6 +67,7 @@ Experimental means the engine runs the games we have tested, but many games have
 - The game pauses fully in the background and resumes where you left it. You can quit and switch to another game without restarting Mikage.
 - Rendering uses Metal, with E-mote animation and each engine's transitions.
 - Saves live in the game's own `savedata` folder. Mikage also shows how much space each game uses, exports saves, and can delete a game while keeping its saves.
+- Each game's Saves & Patches page lists, imports, exports and deletes saves, with automatic backups you can restore; it adds translation patches (a folder, an archive or an .exe), picks which one to play with, and removes a patch again, putting back the files it replaced.
 
 **App**
 - Settings has the full open-source license list (every engine runtime, C/C++ libraries, fonts and Rust crates), readable offline. Report an Issue opens a prefilled GitHub issue.

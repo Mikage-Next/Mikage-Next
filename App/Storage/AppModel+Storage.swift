@@ -3,7 +3,8 @@ import VNCore
 
 /// What Mikage keeps on the device, measured for the storage page.
 struct StorageReport: Equatable, Sendable {
-    /// Size of each library game's `savedata` folder, by record id.
+    /// Size of each library game's `savedata` folder and its backups, by
+    /// record id.
     var saves: [UUID: Int64] = [:]
     /// Saves kept from games removed with "keep saves", by record id.
     var keptSaves: [UUID: Int64] = [:]
@@ -31,7 +32,9 @@ extension AppModel {
             var report = StorageReport()
             for game in games {
                 guard let saves = try? repository.savesURL(for: game) else { continue }
+                // Backups of the saves count as saves too.
                 report.saves[game.id] = GameScanner.directorySize(saves)
+                    + GameScanner.directorySize(repository.saveBackups(for: game.id).root)
             }
             for game in missing where repository.hasKeptSaves(game) {
                 report.keptSaves[game.id] = GameScanner.directorySize(repository.keptSavesURL(for: game.id))

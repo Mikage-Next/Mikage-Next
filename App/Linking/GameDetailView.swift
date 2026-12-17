@@ -2,7 +2,6 @@ import SwiftUI
 import PhotosUI
 import ImageIO
 import VNCore
-import SilkyRuntime
 
 /// A game's page: banner and cover, each service's community rating, play,
 /// the player's status and rating, local progress with each service's sync state, and the details fetched
@@ -12,6 +11,9 @@ struct GameDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     let game: GameRecord
+    /// Opens the Saves & Patches page on this tab right away, from the
+    /// library's menu.
+    var opening: SavesPatchesTab?
 
     @State private var photo: PhotosPickerItem?
     @State private var showPhotoPicker = false
@@ -22,15 +24,13 @@ struct GameDetailView: View {
     @State private var refreshing = false
     @State private var choosingArt = false
     @State private var showingSaves = false
-    @State private var saveCount: Int?
+    @State private var savesTab: SavesPatchesTab = .saves
+    @State private var savesSummary: SavesSummary?
+    @State private var openedSaves = false
+    @State private var patchChoices: [PatchChoice] = []
     /// Width over height of the cover on disk; VNDB has both portrait and
     /// landscape package art.
     @State private var posterAspect: CGFloat?
-    /// The files this game can start from; the picker shows only when there
-    /// is more than one.
-    @State private var startupChoices: [StartupFile] = []
-    /// The languages a Silky game's folder offers, for its language picker.
-    @State private var silkyLanguages: [GameLanguage] = []
 
     private var current: GameRecord { model.record(game.id) ?? game }
     private var metadata: LinkedMetadata? { current.link?.metadata }
@@ -41,11 +41,18 @@ struct GameDetailView: View {
             page
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(isPresented: $showingSaves) {
-                    GameSavesView(gameID: current.id) { slot in
+                    SavesPatchesView(gameID: current.id, tab: savesTab) { slot in
                         play(fromSaveSlot: slot)
                     }
                     .environmentObject(model)
                 }
+        }
+        .onAppear {
+            if let opening, !openedSaves {
+                openedSaves = true
+                savesTab = opening
+                showingSaves = true
+            }
         }
     }
 
@@ -58,6 +65,9 @@ struct GameDetailView: View {
                 primaryActions
                 VStack(alignment: .leading, spacing: 24) {
                     progress
+                    if current.availability.canLaunch {
+                        savesAndPatches
+                    }
                     if let metadata {
                         about(metadata)
                     } else {
@@ -399,9 +409,6 @@ struct GameDetailView: View {
                     syncState(service)
                 }
             }
-            if current.engine == .onscripter && current.availability.canLaunch {
-                savesRow
-            }
         }
     }
 
@@ -456,31 +463,87 @@ struct GameDetailView: View {
         return parts.joined(separator: " · ")
     }
 
-    /// ONScripter saves are the game's own files, listed on their own page.
-    private var savesRow: some View {
-        Button {
-            showingSaves = true
-        } label: {
-            DetailRow(label: "Saves") {
-                HStack(spacing: 6) {
-                    if let saveCount {
-                        Text("\(saveCount) saves")
-                    }
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
+    // MARK: Saves and patches
+
+    /// Saves (count and latest) and the patch the game plays with; each row
+    /// opens its tab of the Saves & Patches page.
+    private var savesAndPatches: some View {
+        DetailGroup("Saves & Patches") {
+            Button {
+                savesTab = .saves
+                showingSaves = true
+            } label: {
+                savesLinkRow(
+                    title: "Saves",
+                    detail: savesSummary?.latestName.map { name in
+                        String(localized: "Latest: \(name), \(SavesPatchesView.relativeDate(savesSummary?.latestDate ?? Date()))")
+                    },
+                    value: savesSummary.map { "\($0.count)" }
+                )
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("game-detail-saves")
+            Divider().padding(.leading, 16)
+            Button {
+                savesTab = .patches
+                showingSaves = true
+            } label: {
+                savesLinkRow(title: "Patch", detail: patchSummary.detail, value: patchSummary.value)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("game-detail-patches")
+        }
+        .task(id: showingSaves) {
+            guard !showingSaves else { return }
+            savesSummary = await model.savesSummary(current)
+            patchChoices = model.patchChoices(current)
+        }
+    }
+
+    private func savesLinkRow(title: LocalizedStringKey, detail: String?, value: String?) -> some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title)
+                if let detail {
+                    Text(verbatim: detail)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
                 }
             }
-            .contentShape(Rectangle())
+            Spacer(minLength: 8)
+            if let value {
+                Text(verbatim: value)
+                    .foregroundStyle(.secondary)
+            }
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("game-detail-saves")
-        .task(id: showingSaves) {
-            guard !showingSaves, let directory = try? model.repository.savesURL(for: current) else { return }
-            saveCount = await Task.detached(priority: .utility) {
-                ONSSaveFiles.saves(in: directory).count
-            }.value
+        .padding(.horizontal, 16)
+        .frame(minHeight: 58)
+        .contentShape(Rectangle())
+    }
+
+    /// "Automatic: SiglusEngineCHS.exe" with its language, or the patches
+    /// Mikage added for engines that find a patch themselves.
+    private var patchSummary: (detail: String?, value: String?) {
+        let startups = patchChoices.filter { $0.startup != nil }
+        if startups.count > 1 {
+            let name = startupName(current.launchTarget)
+            let detail = current.chosenStartup == nil ? String(localized: "Automatic: \(name)") : name
+            let language = current.launchTarget.flatMap { target in
+                patchChoices.first { $0.startup == target }?.installed?.language ?? Patches.language(of: target)
+            }
+            return (detail, language.map(SavesPatchesView.languageName))
         }
+        let added = patchChoices.compactMap(\.installed)
+        if let last = added.last {
+            return (added.count == 1 ? last.name : String(localized: "\(added.count) patches added"),
+                    last.language.map(SavesPatchesView.languageName))
+        }
+        return (String(localized: "Original Game"), nil)
     }
 
     @ViewBuilder
@@ -578,128 +641,11 @@ struct GameDetailView: View {
             }
             DetailRow("Engine", value: current.engine.displayName, divider: metadata?.developer != nil || metadata?.released != nil)
             DetailRow("Folder", value: "Documents/\(current.folderName)")
-            if startupChoices.count > 1 {
-                DetailRow(label: "Startup file") { startupMenu }
-            }
-            if current.engine == .fvp || current.engine == .bgi || current.engine == .yuris || current.engine == .cmvs || current.engine == .softpal {
-                DetailRow(label: "Text encoding") { encodingMenu }
-            }
-            if current.engine == .silky {
-                DetailRow(label: "Language") { languageMenu }
-                Text("A translation folder such as kimaten2_chs adds Simplified Chinese.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16)
-                    .padding(.bottom, 8)
-            }
             DetailRow("Size", value: AppModel.librarySize(current.byteCount))
             DetailRow("Launches", value: String(localized: "\(current.launchCount) times"))
             if !current.availability.canLaunch {
                 DetailRow("Availability", value: model.availabilityText(current))
             }
-        }
-        .task(id: current.folderName) {
-            startupChoices = model.startupChoices(current)
-        }
-        .task(id: current.folderName) {
-            guard current.engine == .silky, let directory = model.gameDirectory(for: current) else {
-                silkyLanguages = []
-                return
-            }
-            let path = directory.path
-            let mask = await Task.detached(priority: .userInitiated) { silky_game_languages(path) }.value
-            silkyLanguages = GameLanguage.silkyOffered(mask: mask)
-        }
-    }
-
-    /// Automatic follows the player's language (xxx_CHS.exe, 启动游戏.xp3 for
-    /// Chinese, xxx_EN.exe for English); any listed file can be fixed instead.
-    private var startupMenu: some View {
-        Menu {
-            Picker("Startup file", selection: Binding(
-                get: { current.chosenStartup ?? "" },
-                set: { model.chooseStartup($0.isEmpty ? nil : $0, for: current) }
-            )) {
-                Text("Automatic").tag("")
-                ForEach(startupChoices, id: \.relativePath) { file in
-                    Text(verbatim: startupName(file.relativePath)).tag(file.relativePath)
-                }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                if current.chosenStartup == nil {
-                    Text("Automatic (\(startupName(current.launchTarget)))")
-                } else {
-                    Text(verbatim: startupName(current.launchTarget))
-                }
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.footnote)
-            }
-            .lineLimit(1)
-            .truncationMode(.middle)
-        }
-    }
-
-    /// FVP, BGI and YU-RIS scripts don't say how their text is encoded:
-    /// Automatic reads FVP translation patches (.bch) as GBK and original
-    /// scripts as Shift-JIS; BGI games read GBK when the folder is named as a
-    /// Chinese release; the YU-RIS runtime tells from the text.
-    private var encodingMenu: some View {
-        Menu {
-            Picker("Text encoding", selection: Binding(
-                get: { current.textEncoding?.rawValue ?? "" },
-                set: { model.chooseTextEncoding(GameTextEncoding(rawValue: $0), for: current) }
-            )) {
-                Text("Automatic").tag("")
-                ForEach(GameTextEncoding.choices(for: current.engine), id: \.rawValue) { encoding in
-                    Text(verbatim: encoding.displayName).tag(encoding.rawValue)
-                }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                if let encoding = model.textEncoding(for: current) {
-                    if current.textEncoding == nil {
-                        Text("Automatic (\(encoding.displayName))")
-                    } else {
-                        Text(verbatim: encoding.displayName)
-                    }
-                } else {
-                    Text("Automatic")
-                }
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.footnote)
-            }
-            .lineLimit(1)
-        }
-    }
-
-    /// A Silky game carries several languages, and a translation folder adds
-    /// one. Automatic follows the device's languages among those the folder
-    /// offers, else the game's first.
-    private var languageMenu: some View {
-        Menu {
-            Picker("Language", selection: Binding(
-                get: { current.gameLanguage?.rawValue ?? "" },
-                set: { model.chooseGameLanguage(GameLanguage(rawValue: $0), for: current) }
-            )) {
-                Text("Automatic").tag("")
-                // The picked language stays listed even if its folder is gone.
-                ForEach(GameLanguage.allCases.filter { silkyLanguages.contains($0) || $0 == current.gameLanguage }, id: \.rawValue) { language in
-                    Text(verbatim: language.displayName).tag(language.rawValue)
-                }
-            }
-        } label: {
-            HStack(spacing: 4) {
-                if let language = current.gameLanguage {
-                    Text(verbatim: language.displayName)
-                } else {
-                    Text("Automatic")
-                }
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.footnote)
-            }
-            .lineLimit(1)
         }
     }
 

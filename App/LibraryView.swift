@@ -807,6 +807,7 @@ struct GameGrid: View {
     @State private var finishGame: GameRecord?
     @State private var coverGame: GameRecord?
     @State private var artGame: GameRecord?
+    @State private var savesGame: GameRecord?
     @State private var showCoverPicker = false
     @State private var coverPhoto: PhotosPickerItem?
     @State private var deleteRequest: GameRecord?
@@ -836,6 +837,9 @@ struct GameGrid: View {
         cards
         .sheet(item: $selectedGame) {
             GameDetailView(game: $0).environmentObject(model)
+        }
+        .sheet(item: $savesGame) {
+            GameDetailView(game: $0, opening: .saves).environmentObject(model)
         }
         .sheet(item: $matchGame) {
             MatchView(game: $0).environmentObject(model)
@@ -965,6 +969,16 @@ struct GameGrid: View {
     private func menu(for game: GameRecord) -> some View {
         Button { selectedGame = game } label: {
             Label("Game Details", systemImage: "info.circle")
+        }
+        if game.availability.canLaunch {
+            Button { savesGame = game } label: {
+                Label {
+                    Text("Saves & Patches")
+                    Text(verbatim: model.savesMenuSubtitle(game))
+                } icon: {
+                    Image(systemName: "archivebox")
+                }
+            }
         }
         Menu {
             StatusMenuItems(current: game.listEntry.status) { status in

@@ -782,6 +782,7 @@ public struct LibraryRepository: Sendable {
             try FileManager.default.removeItem(at: directory)
         }
         try forget(game)
+        removeSavesAndPatchesRecords(for: game.id)
     }
 
     /// Moves saves kept by `offload` back into the game folder, unless the
