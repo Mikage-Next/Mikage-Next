@@ -13135,6 +13135,22 @@
         }
       }
     },
+    "The game’s page keeps stopping, so the game was closed. Your saves are kept." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのページが何度も停止したため、ゲームを閉じました。セーブデータは残っています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏页面反复停止，已关闭游戏。存档仍然保留。"
+          }
+        }
+      }
+    },
     "The game’s page stopped and was reloaded." : {
       "localizations" : {
         "ja" : {
@@ -13147,6 +13163,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "游戏页面已停止并重新加载。"
+          }
+        }
+      }
+    },
+    "The game’s page stopped and was reloaded where you were." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのページが停止したため、再読み込みして元の場面に戻しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏页面已停止，已重新加载并回到原来的位置。"
           }
         }
       }

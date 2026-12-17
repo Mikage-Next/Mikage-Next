@@ -9,6 +9,7 @@ enum TyranoSessionError: LocalizedError {
     case prepare(String)
     case missingBridge
     case reloaded
+    case keepsStopping
 
     var errorDescription: String? {
         switch self {
@@ -20,6 +21,8 @@ enum TyranoSessionError: LocalizedError {
             return String(localized: "Mikage’s TyranoScript bridge is missing from the app.")
         case .reloaded:
             return String(localized: "The game’s page stopped and was reloaded.")
+        case .keepsStopping:
+            return String(localized: "The game’s page keeps stopping, so the game was closed. Your saves are kept.")
         }
     }
 }
@@ -127,6 +130,13 @@ final class NativeTyranoSession: NSObject, KRKRSession {
     private var describeText = ""
     private var loggedReady = false
     private var cancelPanel: (() -> Void)?
+    /// The scripts every load of the page starts with (saves, bridge).
+    private var bridgeSource = ""
+    /// The page's last resume snapshot (a quick save without thumbnail), kept
+    /// in memory to bring the player back after the page's process died.
+    private var resumeSnapshot: String?
+    private var terminations: [Date] = []
+    private var noticeLabel: UILabel?
     private let threadCPU = ThreadCPUSampler()
 
     override init() {
@@ -253,10 +263,10 @@ final class NativeTyranoSession: NSObject, KRKRSession {
         webConfiguration.preferences.javaScriptCanOpenWindowsAutomatically = false
         webConfiguration.defaultWebpagePreferences.allowsContentJavaScript = true
         let content = webConfiguration.userContentController
-        content.addUserScript(WKUserScript(
-            source: Self.savesScript(prepared.saves), injectionTime: .atDocumentStart, forMainFrameOnly: false
-        ))
-        content.addUserScript(WKUserScript(source: bridgeSource, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        self.bridgeSource = bridgeSource
+        resumeSnapshot = nil
+        terminations = []
+        installUserScripts(content, saves: prepared.saves, resume: nil)
         content.add(proxy, name: Self.messageHandlerName)
 
         let web = WKWebView(frame: controller.view.bounds, configuration: webConfiguration)
@@ -351,6 +361,27 @@ final class NativeTyranoSession: NSObject, KRKRSession {
         }
     }
 
+    /// The saves (and a snapshot to resume, after a reload) first, then the
+    /// bridge, which reads both.
+    private func installUserScripts(_ content: WKUserContentController, saves: [String: String], resume: String?) {
+        content.removeAllUserScripts()
+        var head = Self.savesScript(saves)
+        if let resume {
+            head += "\nwindow.__mikageResume = \(Self.scriptString(resume));"
+        }
+        content.addUserScript(WKUserScript(source: head, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        content.addUserScript(WKUserScript(source: bridgeSource, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+    }
+
+    /// `string` as a JavaScript string literal that can sit in a script.
+    private static func scriptString(_ string: String) -> String {
+        let data = (try? JSONSerialization.data(withJSONObject: [string])) ?? Data("[\"\"]".utf8)
+        let array = String(decoding: data, as: UTF8.self)
+            .replacingOccurrences(of: "\u{2028}", with: "\\u2028")
+            .replacingOccurrences(of: "\u{2029}", with: "\\u2029")
+        return array + "[0]"
+    }
+
     /// `window.__mikageSaves = {...};` for the bridge to read at document
     /// start. The JSON is made safe to sit in a script.
     private static func savesScript(_ saves: [String: String]) -> String {
@@ -408,6 +439,13 @@ final class NativeTyranoSession: NSObject, KRKRSession {
             saveStore?.remove(key)
         case "clear":
             saveStore?.clear()
+        case "resume":
+            guard let value = message["value"] as? String else { return }
+            resumeSnapshot = value
+        case "resumed":
+            let ok = (message["ok"] as? Bool) ?? false
+            AppDiagnostics.shared.event("tyrano", "resume.loaded", ["ok": String(ok)])
+            if ok { showNotice(String(localized: "The game’s page stopped and was reloaded where you were.")) }
         case "quit":
             AppDiagnostics.shared.event("session", "pageQuit.requested")
             overlayCoordinator?.hideMenu()
@@ -587,6 +625,33 @@ final class NativeTyranoSession: NSObject, KRKRSession {
         }
     }
 
+    /// A short line at the top of the game, gone after a few seconds. Kept
+    /// in the game's window: an alert in the library would close the player.
+    private func showNotice(_ text: String) {
+        guard let view = viewController?.view else { return }
+        noticeLabel?.removeFromSuperview()
+        let label = PaddedLabel()
+        label.text = text
+        label.font = .preferredFont(forTextStyle: .footnote)
+        label.textColor = .white
+        label.backgroundColor = UIColor.black.withAlphaComponent(0.7)
+        label.numberOfLines = 0
+        label.textAlignment = .center
+        label.layer.cornerRadius = 10
+        label.layer.masksToBounds = true
+        label.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(label)
+        NSLayoutConstraint.activate([
+            label.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            label.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+            label.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, multiplier: 0.8)
+        ])
+        noticeLabel = label
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak label] in
+            UIView.animate(withDuration: 0.3, animations: { label?.alpha = 0 }, completion: { _ in label?.removeFromSuperview() })
+        }
+    }
+
     private func setPerformanceHUD(_ enabled: Bool) {
         performanceEnabled = enabled
         overlayCoordinator?.setPerformanceVisible(performanceEnabled)
@@ -692,15 +757,36 @@ extension NativeTyranoSession: WKNavigationDelegate {
         AppDiagnostics.shared.event("tyrano", "navigation.failed", ["error": error.localizedDescription])
     }
 
-    /// The page's process was killed (memory); saves are on disk, so load the
-    /// game again.
+    /// The page's process was killed (iOS does that, mostly for memory).
+    /// Saves are on disk, so the page is loaded again with the saves as they
+    /// are now and the last resume snapshot, which the bridge loads; the
+    /// player stays in the game. A page that keeps dying ends the session.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        AppDiagnostics.shared.event("tyrano", "webContent.terminated")
+        let now = Date()
+        terminations = terminations.filter { now.timeIntervalSince($0) < 120 } + [now]
+        AppDiagnostics.shared.event("tyrano", "webContent.terminated", [
+            "recent": String(terminations.count),
+            "resume": resumeSnapshot.map { String($0.utf8.count) } ?? "none",
+            "elapsed": String(elapsedSeconds)
+        ])
         guard state == .running else { return }
         status = PageStatus()
         statusRequestedAt = nil
         loggedReady = false
-        onWarning?(TyranoSessionError.reloaded)
+        if terminations.count > 3 {
+            AppDiagnostics.shared.event("session", "webContent.gaveUp")
+            state = .stopping
+            let completion = onFinished
+            onFinished = { _ in completion?(.failure(TyranoSessionError.keepsStopping)) }
+            Task { @MainActor in await finishStop() }
+            return
+        }
+        saveStore?.flush()
+        let saves = saveStore.flatMap { try? TyranoSaveStore.load(from: $0.folder) } ?? [:]
+        installUserScripts(webView.configuration.userContentController, saves: saves, resume: resumeSnapshot)
+        if resumeSnapshot == nil {
+            showNotice(TyranoSessionError.reloaded.localizedDescription)
+        }
         webView.reload()
     }
 }
@@ -779,5 +865,19 @@ extension NativeTyranoSession: WKUIDelegate {
             }
             presenter.present(alert, animated: true)
         }
+    }
+}
+
+/// A label with room around its text, for the in-game notice.
+private final class PaddedLabel: UILabel {
+    private let insets = UIEdgeInsets(top: 8, left: 14, bottom: 8, right: 14)
+
+    override func drawText(in rect: CGRect) {
+        super.drawText(in: rect.inset(by: insets))
+    }
+
+    override var intrinsicContentSize: CGSize {
+        let size = super.intrinsicContentSize
+        return CGSize(width: size.width + insets.left + insets.right, height: size.height + insets.top + insets.bottom)
     }
 }
