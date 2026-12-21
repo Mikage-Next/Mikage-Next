@@ -96,7 +96,7 @@ open Mikage.xcodeproj
 
 如需通过 Bangumi 网页登录，请在 [bgm.tv/dev/app](https://bgm.tv/dev/app) 注册应用，并通过构建设置传入 `BANGUMI_APP_ID` 和 `BANGUMI_APP_SECRET`（见 `project.yml`）；留空时使用 Access Token 登录。
 
-每次推送到 `main` 或 `runtime-dev` 时，GitHub Actions 会运行 [iOS 构建流程](.github/workflows/ios.yml)，运行测试并上传未签名的 `Mikage-unsigned-<编号>.ipa`，安装前需要自行签名。`runtime-dev` 是开发分支，稳定后合并到 `main`。
+每次推送到 `main` 时，GitHub Actions 会运行 [iOS 构建流程](.github/workflows/ios.yml)，运行测试并上传未签名的 `Mikage-unsigned-<编号>.ipa`，安装前需要自行签名。开发直接在 `main` 上进行。
 
 ## 目录结构
 

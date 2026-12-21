@@ -97,7 +97,7 @@ Pick the Mikage scheme, set your own signing team and run. The minimum deploymen
 
 To sign in to Bangumi on the web, register an app at [bgm.tv/dev/app](https://bgm.tv/dev/app) and pass `BANGUMI_APP_ID` and `BANGUMI_APP_SECRET` as build settings (see `project.yml`); left empty, Bangumi uses access-token sign-in.
 
-Every push to `main` or `runtime-dev` runs the [iOS build workflow](.github/workflows/ios.yml) on GitHub Actions: tests, then an unsigned `Mikage-unsigned-<number>.ipa` you sign yourself. `runtime-dev` is the development branch and merges into `main` once stable.
+Every push to `main` runs the [iOS build workflow](.github/workflows/ios.yml) on GitHub Actions: tests, then an unsigned `Mikage-unsigned-<number>.ipa` you sign yourself. Development happens directly on `main`.
 
 ## Repository layout
 
