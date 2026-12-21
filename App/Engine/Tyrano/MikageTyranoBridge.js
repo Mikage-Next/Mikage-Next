@@ -365,6 +365,100 @@
     }
     if (window === window.top) window.requestAnimationFrame(tick);
 
+    // ---- Resume after the page's process dies ---------------------------
+    // iOS can kill the web page's process (mostly for memory) at any time.
+    // The host then loads the page again, which would put the player back
+    // on the title screen. So now and then, at a moment the game's own quick
+    // save would be allowed, the bridge takes the same snapshot a quick save
+    // takes (without a thumbnail) and hands it to the host, which keeps it
+    // in memory only. After a reload the host passes it back as
+    // window.__mikageResume, and the bridge loads it once the engine waits.
+    var resumeData = window.__mikageResume || null;
+    delete window.__mikageResume;
+    var readySince = 0, lastSnap = 0, lastSnapText = "";
+    var SNAP_EVERY = window.__mikageSnapEvery || 15000;
+    function animating() {
+        try {
+            return !!window.jQuery && jQuery(".tyrano-anim:animated, .chara-mod-animation").length > 0;
+        } catch (e) { return true; }
+    }
+    function stable(k) {
+        return !menuOpen() && !remodalOpen() && !on(k.stat.is_skip) && !busy(k) && canShowMenu(k);
+    }
+    function takeSnapshot(k, now) {
+        var menu = k.menu;
+        if (!menu || typeof menu.snapSave !== "function" || !stable(k) || animating()) return;
+        lastSnap = now;
+        var previous = menu.snap, data = null;
+        try {
+            // "false": no thumbnail, so the callback runs right away.
+            menu.snapSave(k.stat.current_save_str || "", function () { data = menu.snap; }, "false");
+        } catch (e) {
+            log("warn", ["mikage.snapshot: " + (e && e.message)]);
+        }
+        // The game's own menu keeps its snapshot in menu.snap; leave it as it was.
+        menu.snap = previous;
+        if (!data) return;
+        var text;
+        try { text = JSON.stringify(data); } catch (e) { return; }
+        if (text === lastSnapText) return;
+        lastSnapText = text;
+        post({ op: "resume", value: text });
+    }
+    function tryResume(k, now) {
+        if (!readySince) readySince = now;
+        // Let the boot scripts set the game up first, then load at the
+        // first wait (a title screen, a splash's click wait).
+        if (now - readySince < 1500 || menuOpen() || remodalOpen() || busy(k) || !canShowMenu(k)) {
+            // A game that never waits: give up after a minute.
+            if (now - readySince > 60000) { resumeData = null; post({ op: "resumed", ok: false }); }
+            return;
+        }
+        var data = resumeData;
+        resumeData = null;
+        var ok = false;
+        try {
+            k.stat.is_skip = false;
+            if (on(k.stat.is_auto)) k.stat.is_auto = false;
+            k.menu.loadGameData(window.jQuery ? jQuery.extend(true, {}, JSON.parse(data)) : JSON.parse(data));
+            ok = true;
+        } catch (e) {
+            log("error", ["mikage.resume: " + (e && e.message)]);
+        }
+        lastSnap = now;
+        post({ op: "resumed", ok: ok });
+    }
+    function keepResumable() {
+        var k = kag();
+        if (!k || !k.menu) return;
+        var now = Date.now();
+        if (resumeData) { tryResume(k, now); return; }
+        if (now - lastSnap >= SNAP_EVERY) takeSnapshot(k, now);
+    }
+
+    // What the page holds, for the diagnostics log: sounds (decoded audio
+    // is the usual memory hog), media and image elements, DOM size.
+    function memoryText() {
+        var howls = 0, decodedSeconds = 0;
+        try {
+            if (window.Howler && Howler._howls) {
+                howls = Howler._howls.length;
+                Howler._howls.forEach(function (howl) {
+                    if (howl._webAudio && howl._state === "loaded") decodedSeconds += howl._duration || 0;
+                });
+            }
+        } catch (e) { /* older Howler */ }
+        var count = function (selector) { try { return document.querySelectorAll(selector).length; } catch (e) { return -1; } };
+        var imagePixels = 0;
+        try {
+            Array.prototype.forEach.call(document.images, function (img) { imagePixels += (img.naturalWidth || 0) * (img.naturalHeight || 0); });
+        } catch (e) { /* none */ }
+        return " howls=" + howls + " decodedAudioSec=" + Math.round(decodedSeconds) +
+            " img=" + count("img") + " imgMpx=" + Math.round(imagePixels / 1e6) +
+            " video=" + count("video") + " audio=" + count("audio") + " canvas=" + count("canvas") +
+            " nodes=" + count("*") + " snap=" + Math.round(lastSnapText.length / 1024) + "k";
+    }
+
     function describe() {
         var k = kag();
         if (!k) return "engine not ready";
@@ -377,11 +471,13 @@
             " version=" + (k.version || (k.config && k.config.config_version) || "?") +
             " window=" + window.innerWidth + "x" + window.innerHeight +
             " base=" + (box ? Math.round(box.left) + "," + Math.round(box.top) + " " + Math.round(box.width) + "x" + Math.round(box.height) : "none") +
-            " scenario=" + (s.current_scenario || "") + ":" + (s.current_line != null ? s.current_line : "");
+            " scenario=" + (s.current_scenario || "") + ":" + (s.current_line != null ? s.current_line : "") +
+            memoryText();
     }
 
     // The host reads this twice a second; one call returns everything.
     function status() {
+        try { keepResumable(); } catch (e) { /* never break the status call */ }
         var k = kag();
         var size = null;
         if (k && k.config) {

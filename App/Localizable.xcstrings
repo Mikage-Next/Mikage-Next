@@ -2178,6 +2178,70 @@
         }
       }
     },
+    "BSXX failed to start." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX の起動に失敗しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX 启动失败。"
+          }
+        }
+      }
+    },
+    "BSXX failed to start: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX の起動に失敗しました：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX 启动失败：%@"
+          }
+        }
+      }
+    },
+    "BSXX stopped." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX が停止しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX 已停止。"
+          }
+        }
+      }
+    },
+    "BSXX stopped: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX が停止しました：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX 已停止：%@"
+          }
+        }
+      }
+    },
     "Can Free" : {
       "localizations" : {
         "ja" : {
@@ -3440,22 +3504,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "空存档位"
-          }
-        }
-      }
-    },
-    "Empty slots aren’t shown. Deleted saves can’t be recovered." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "空きスロットは表示されません。削除したセーブは元に戻せません。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "空存档位不显示。删除后无法恢复。"
           }
         }
       }
@@ -5859,6 +5907,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未找到 Silky 数据（script.arc）"
+          }
+        }
+      }
+    },
+    "No BSXX game found (bsxx.dat, or a disc image holding it)" : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BSXX のゲーム（bsxx.dat、またはそれを含むディスクイメージ）が見つかりません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到 BSXX 游戏（bsxx.dat，或包含它的光盘镜像）"
           }
         }
       }
@@ -11449,34 +11515,34 @@
         }
       }
     },
-    "Twelve Engines, One Library" : {
+    "Thirteen Engines, One Library" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "12 のエンジン、ひとつのライブラリ"
+            "value" : "13 のエンジン、ひとつのライブラリ"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "十二种引擎，一个游戏库"
+            "value" : "十三种引擎，一个游戏库"
           }
         }
       }
     },
-    "KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky and TyranoScript games run natively." : {
+    "KiriKiri, ONScripter, Artemis, Ren’Py, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, TyranoScript and BSXX games run natively." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript のゲームがネイティブで動きます。"
+            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript、BSXX のゲームがネイティブで動きます。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky 和 TyranoScript 游戏均可原生运行。"
+            "value" : "KiriKiri、ONScripter、Artemis、Ren’Py、Siglus、FVP、BGI、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript 和 BSXX 游戏均可原生运行。"
           }
         }
       }
@@ -13069,6 +13135,22 @@
         }
       }
     },
+    "The game’s page keeps stopping, so the game was closed. Your saves are kept." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのページが何度も停止したため、ゲームを閉じました。セーブデータは残っています。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏页面反复停止，已关闭游戏。存档仍然保留。"
+          }
+        }
+      }
+    },
     "The game’s page stopped and was reloaded." : {
       "localizations" : {
         "ja" : {
@@ -13081,6 +13163,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "游戏页面已停止并重新加载。"
+          }
+        }
+      }
+    },
+    "The game’s page stopped and was reloaded where you were." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲームのページが停止したため、再読み込みして元の場面に戻しました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏页面已停止，已重新加载并回到原来的位置。"
           }
         }
       }
@@ -13705,6 +13803,1418 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拖到这里取消"
+          }
+        }
+      }
+    },
+    "Saves & Patches" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブとパッチ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存档与补丁"
+          }
+        }
+      }
+    },
+    "Patch" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "补丁"
+          }
+        }
+      }
+    },
+    "Section" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セクション"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分区"
+          }
+        }
+      }
+    },
+    "Saves %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブ %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存档 %lld"
+          }
+        }
+      }
+    },
+    "Patches %lld" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチ %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "补丁 %lld"
+          }
+        }
+      }
+    },
+    "Mikage backs up your saves first, so you can bring it back from Backups." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先に Mikage がセーブをバックアップするので、「バックアップ」から元に戻せます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除前 Mikage 会先备份存档，之后可以在“备份”中恢复。"
+          }
+        }
+      }
+    },
+    "Restore This Backup?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このバックアップを復元しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复此备份？"
+          }
+        }
+      }
+    },
+    "Restore" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复"
+          }
+        }
+      }
+    },
+    "Your saves are replaced with the %lld files from %@. The saves you have now are backed up first." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブは %2$@ のバックアップの %1$lld ファイルに置き換わります。現在のセーブは先にバックアップされます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存档将替换为 %2$@ 备份中的 %1$lld 个文件。当前的存档会先备份。"
+          }
+        }
+      }
+    },
+    "Remove %@?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を取り除きますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除%@？"
+          }
+        }
+      }
+    },
+    "Remove Patch" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチを取り除く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除补丁"
+          }
+        }
+      }
+    },
+    "The patch’s %lld files are deleted from the game folder. Your saves are backed up first." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このパッチの %lld ファイルをゲームフォルダから削除します。セーブは先にバックアップされます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将从游戏文件夹中删除此补丁的 %lld 个文件。存档会先备份。"
+          }
+        }
+      }
+    },
+    "The patch’s %lld files are deleted and the %lld game files it replaced are put back. Your saves are backed up first." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このパッチの %1$lld ファイルを削除し、置き換えられていたゲームの %2$lld ファイルを元に戻します。セーブは先にバックアップされます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将删除此补丁的 %1$lld 个文件，并恢复被它替换的 %2$lld 个游戏文件。存档会先备份。"
+          }
+        }
+      }
+    },
+    "Show All %lld Saves" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 件のセーブをすべて表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示全部 %lld 个存档"
+          }
+        }
+      }
+    },
+    "Save Files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存档文件"
+          }
+        }
+      }
+    },
+    "Swipe left on a save to delete it. Deleted saves can be brought back from a backup." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブを左にスワイプすると削除できます。削除したセーブはバックアップから戻せます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "向左轻扫存档即可删除。删除的存档可从备份中恢复。"
+          }
+        }
+      }
+    },
+    "Backups" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份"
+          }
+        }
+      }
+    },
+    "Back Up Saves Now" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐセーブをバックアップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即备份存档"
+          }
+        }
+      }
+    },
+    "A backup is a copy of savedata. Mikage makes one before a patch is added or removed, before saves are imported, deleted or restored, and when you ask. The last %lld are kept." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップは savedata のコピーです。パッチの追加・削除の前、セーブの読み込み・削除・復元の前、そしてご自身で操作したときに Mikage が作成します。最新の %lld 件を保持します。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "备份是 savedata 的副本。添加或移除补丁前、导入、删除或恢复存档前，以及你手动操作时，Mikage 都会创建备份。仅保留最近的 %lld 个。"
+          }
+        }
+      }
+    },
+    "Import Saves…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブを読み込む…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入存档…"
+          }
+        }
+      }
+    },
+    "Saves live in the game folder’s savedata, the same files the in-game save and load menus use. Import takes a .zip that Export made, or a savedata folder; files with the same name are replaced." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブはゲームフォルダ内の savedata にあり、ゲーム内のセーブ・ロードメニューと同じファイルです。読み込めるのは「書き出す」で作成した .zip か savedata フォルダで、同じ名前のファイルは置き換わります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "存档位于游戏文件夹的 savedata 中，与游戏内存档和读档菜单使用的是同一批文件。导入支持“导出”生成的 .zip 或 savedata 文件夹，同名文件会被替换。"
+          }
+        }
+      }
+    },
+    "%lld files · %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ファイル · %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld 个文件 · %2$@"
+          }
+        }
+      }
+    },
+    "Now %@, from your language" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在は %@（使用言語に合わせたもの）"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前为 %@，按你的语言选择"
+          }
+        }
+      }
+    },
+    "Play With" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用するパッチ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用的补丁"
+          }
+        }
+      }
+    },
+    "Automatic picks the patch that matches your language. Every choice uses the same saves, but a save made with one patch may not load with another." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「自動」では使用言語に合ったパッチが選ばれます。どれを選んでもセーブは共通ですが、あるパッチで作ったセーブが別のパッチでは読み込めないことがあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“自动”会选择与你的语言匹配的补丁。所有选项共用同一批存档，但用某个补丁创建的存档可能无法在另一个补丁下读取。"
+          }
+        }
+      }
+    },
+    "Added Patches" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加したパッチ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加的补丁"
+          }
+        }
+      }
+    },
+    "%@ finds a patch in the game folder by itself, so there is nothing to pick." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ はゲームフォルダ内のパッチを自動で見つけるため、選ぶ必要はありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 会自行在游戏文件夹中找到补丁，无需选择。"
+          }
+        }
+      }
+    },
+    "Automatic reads a translation’s text as GBK and the original’s as Shift-JIS. Pick one if the text shows as garbage." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「自動」では翻訳版のテキストを GBK、オリジナルのテキストを Shift-JIS として読み取ります。文字化けする場合は手動で選んでください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“自动”会将汉化版的文本按 GBK 读取，原版文本按 Shift-JIS 读取。如果文字出现乱码，请手动选择。"
+          }
+        }
+      }
+    },
+    "Add Patch…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチを追加…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加补丁…"
+          }
+        }
+      }
+    },
+    "Show Game Folder in Files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルAppでゲームフォルダを表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“文件”中显示游戏文件夹"
+          }
+        }
+      }
+    },
+    "Pick a patch as a folder, a .zip, .rar or .7z, or an .exe. Mikage backs up your saves, copies the patch into the game folder and lists it here. Patches already in the folder are found by themselves." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチはフォルダ、.zip、.rar、.7z、または .exe で選べます。Mikage がセーブをバックアップし、パッチをゲームフォルダにコピーして、ここに表示します。フォルダ内にすでにあるパッチは自動で見つかります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可选择文件夹、.zip、.rar、.7z 或 .exe 形式的补丁。Mikage 会先备份存档，再将补丁拷贝到游戏文件夹并列在此处。文件夹中已有的补丁会被自动识别。"
+          }
+        }
+      }
+    },
+    "Original Game" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オリジナル版"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原版游戏"
+          }
+        }
+      }
+    },
+    "The game’s own files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲーム本来のファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "游戏自带的文件"
+          }
+        }
+      }
+    },
+    "Selected" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选择"
+          }
+        }
+      }
+    },
+    "Play with This" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これで遊ぶ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用此补丁游玩"
+          }
+        }
+      }
+    },
+    "Couldn’t back up the saves: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブをバックアップできませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法备份存档：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t restore the backup: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップを復元できませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法恢复备份：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t remove the patch: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチを取り除けませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法移除补丁：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t import saves: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブを読み込めませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法导入存档：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t read the patch: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチを読み取れませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取补丁：%@"
+          }
+        }
+      }
+    },
+    "Imported %lld save files. The saves you had are in Backups." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブファイルを %lld 件読み込みました。それまでのセーブは「バックアップ」にあります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已导入 %lld 个存档文件。原有的存档在“备份”中。"
+          }
+        }
+      }
+    },
+    "Backed Up by You" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手動でバックアップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手动备份"
+          }
+        }
+      }
+    },
+    "Before Adding %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を追加する前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加%@前"
+          }
+        }
+      }
+    },
+    "Before Adding a Patch" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチを追加する前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加补丁前"
+          }
+        }
+      }
+    },
+    "Before Removing %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を取り除く前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除%@前"
+          }
+        }
+      }
+    },
+    "Before Removing a Patch" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチを取り除く前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除补丁前"
+          }
+        }
+      }
+    },
+    "Before a Restore" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元する前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复前"
+          }
+        }
+      }
+    },
+    "Before Importing Saves" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブを読み込む前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入存档前"
+          }
+        }
+      }
+    },
+    "Before Deleting a Save" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セーブを削除する前"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除存档前"
+          }
+        }
+      }
+    },
+    "added %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@に追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@添加"
+          }
+        }
+      }
+    },
+    "found in the folder" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フォルダ内で検出"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在文件夹中发现"
+          }
+        }
+      }
+    },
+    "And %lld more files" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほか %lld ファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "另有 %lld 个文件"
+          }
+        }
+      }
+    },
+    "Found Inside" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "含まれるファイル"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含的文件"
+          }
+        }
+      }
+    },
+    "The %lld game files this patch replaces are kept, so removing the patch puts them back." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このパッチが置き換えるゲームの %lld ファイルは保管されるため、パッチを取り除くと元に戻ります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此补丁替换的 %lld 个游戏文件会被保留，移除补丁后即可恢复。"
+          }
+        }
+      }
+    },
+    "Back Up Saves First" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先にセーブをバックアップ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先备份存档"
+          }
+        }
+      }
+    },
+    "Play With This Patch" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このパッチで遊ぶ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用此补丁游玩"
+          }
+        }
+      }
+    },
+    "Mikage copies %lld files into the game folder. Play With switches the game from Automatic to this patch." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage が %lld ファイルをゲームフォルダにコピーします。「使用するパッチ」が「自動」からこのパッチに切り替わります。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage 会将 %lld 个文件拷贝到游戏文件夹。打开“使用此补丁游玩”后，游戏会从“自动”改用此补丁。"
+          }
+        }
+      }
+    },
+    "Mikage copies %lld files into the game folder. %@ picks the patch up from there." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage が %1$lld ファイルをゲームフォルダにコピーします。%2$@ がそこからパッチを見つけます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage 会将 %1$lld 个文件拷贝到游戏文件夹，%2$@ 会从中找到补丁。"
+          }
+        }
+      }
+    },
+    "Add Patch" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチを追加"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加补丁"
+          }
+        }
+      }
+    },
+    "for %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@用"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "适用于%@"
+          }
+        }
+      }
+    },
+    "Replaces" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "置き換え"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换"
+          }
+        }
+      }
+    },
+    "Replaces the game’s own file" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲーム本来のファイルを置き換えます"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "替换游戏自带的文件"
+          }
+        }
+      }
+    },
+    "Couldn’t add the patch: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パッチを追加できませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法添加补丁：%@"
+          }
+        }
+      }
+    },
+    "There are no save files in what you picked." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択したものにセーブファイルがありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所选内容中没有存档文件。"
+          }
+        }
+      }
+    },
+    "Latest: %@, %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新：%1$@、%2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最近：%1$@，%2$@"
+          }
+        }
+      }
+    },
+    "Automatic: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动：%@"
+          }
+        }
+      }
+    },
+    "%lld patches added" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加したパッチ %lld 件"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加 %lld 个补丁"
+          }
+        }
+      }
+    },
+    "There are no files to add in this patch." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このパッチには追加できるファイルがありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此补丁中没有可添加的文件。"
+          }
+        }
+      }
+    },
+    "This patch holds %lld files, more than a patch usually does. Is it a whole game? Add it from the library instead." : {
+      "comment" : "Shown by VNCore; the package resolves strings against the app's catalog.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このパッチには %lld ファイルが含まれており、通常のパッチより多すぎます。ゲーム本体ではありませんか？その場合はライブラリから追加してください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此补丁包含 %lld 个文件，远多于一般补丁。它是不是整个游戏？若是，请从游戏库中添加。"
+          }
+        }
+      }
+    },
+    "Screenshot saved" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショットを保存しました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图已保存"
+          }
+        }
+      }
+    },
+    "Can’t take a screenshot right now" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今はスクリーンショットを撮れません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在无法截图"
+          }
+        }
+      }
+    },
+    "%lld screenshots taken in games" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲーム内で撮った %lld 枚のスクリーンショット"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在游戏中截取的 %lld 张截图"
+          }
+        }
+      }
+    },
+    "Screenshots" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショット"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图"
+          }
+        }
+      }
+    },
+    "Other Screenshots" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他のスクリーンショット"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他截图"
+          }
+        }
+      }
+    },
+    "Removed Game" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除したゲーム"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已删除的游戏"
+          }
+        }
+      }
+    },
+    "Couldn’t delete the screenshots: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショットを削除できませんでした：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法删除截图：%@"
+          }
+        }
+      }
+    },
+    "Delete %lld screenshots?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 枚のスクリーンショットを削除しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除 %lld 张截图？"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
+          }
+        }
+      }
+    },
+    "They are removed from Mikage and can’t be brought back." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage から削除され、元に戻せません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图将从 Mikage 中删除，且无法恢复。"
+          }
+        }
+      }
+    },
+    "Select" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择"
+          }
+        }
+      }
+    },
+    "Share" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "共有"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分享"
+          }
+        }
+      }
+    },
+    "Select Screenshots" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショットを選択"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择截图"
+          }
+        }
+      }
+    },
+    "%lld Selected" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 枚を選択"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选择 %lld 张"
+          }
+        }
+      }
+    },
+    "No Screenshots" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショットはありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有截图"
+          }
+        }
+      }
+    },
+    "Take one in a game with Screenshot in the game menu or the quick actions. They’re kept here." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ゲーム中にゲームメニューかクイックアクションの「スクリーンショット」で撮ると、ここに保存されます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在游戏中通过游戏菜单或快捷操作里的“截图”截取，截图会保存在这里。"
+          }
+        }
+      }
+    },
+    "Delete this screenshot?" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このスクリーンショットを削除しますか？"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除这张截图？"
+          }
+        }
+      }
+    },
+    "%lld screenshots" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 枚のスクリーンショット"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 张截图"
+          }
+        }
+      }
+    },
+    "Keep Stats HUD in Screenshots" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリーンショットにパフォーマンス表示を含める"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "截图中保留性能统计"
           }
         }
       }

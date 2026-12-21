@@ -44,6 +44,7 @@ Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹
 | SoftPAL | [MikageSoftPAL](https://github.com/Mikage-Next/MikageSoftPAL) | 试验性 |
 | Silky Engine | [MikageSilky](https://github.com/Mikage-Next/MikageSilky) | 试验性 |
 | TyranoScript | 游戏自带引擎， 运行在 WebKit | 可运行 |
+| BSXX | [MikageBSXX](https://github.com/Mikage-Next/MikageBSXX) | 试验性；可直接运行游戏文件夹或光盘镜像（`.iso`、`.img`、`.mdf`） |
 
 “试验性”指引擎已经能识别并运行我们测试过的游戏，但仍有多数游戏尚未充分验证。每种引擎需要的文件、启动文件、文本编码和存档位置见 [docs/GAME-FOLDERS.md](docs/GAME-FOLDERS.md)。
 
@@ -61,10 +62,12 @@ Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹
 
 **游玩**
 - 游戏内菜单（悬浮球或三指轻点）提供存档、读档、回看、自动、快进、截图、鼠标指针、性能统计和退出。引擎当前无法执行的操作会置灰。
+- 截图直接存进应用内的截图库，按游戏分组；可从游戏库右上角菜单、游戏详情页或「设置 › 存储空间」打开，在那里查看、分享或删除。
 - 最多两个快捷操作悬浮在游戏旁，一次轻点即可执行，悬浮球可以拖拽到任意位置。
 - 切到后台时游戏暂停，切回来后继续。可以随时退出并换另一个游戏，无需重启 Mikage。
 - 使用 Metal 渲染，支持 E-mote 动画和各引擎的转场效果。
 - 存档保存在游戏自己的 `savedata` 文件夹中；Mikage 还可以显示每个游戏占用的空间，导出存档，或在保留存档的前提下删除游戏。
+- 每个游戏的“存档与补丁”页面：查看、导入、导出和删除存档，自动备份并可恢复；添加汉化补丁（文件夹、压缩包或 exe）、选择用哪个补丁游玩，以及移除补丁并放回原文件。
 
 **应用**
 - 设置里有完整的开源许可证列表（各引擎运行时、C/C++ 库、字体和 Rust 依赖），可离线查看。“报告问题”会打开一个预填好的 GitHub issue。
@@ -82,7 +85,7 @@ brew install cmake xcodegen
 bash scripts/fetch-metalangle-ios.sh
 bash scripts/build-sdl3-ios.sh
 bash scripts/build-ffmpeg-ios.sh
-for e in krkr ons artemis renpy siglus rfvp ethornell yuris cmvs softpal silky; do
+for e in krkr ons artemis renpy siglus rfvp ethornell yuris cmvs softpal silky bsxx; do
   bash scripts/build-$e-ios.sh
 done
 xcodegen generate
@@ -135,5 +138,7 @@ Mikage Next 是自由软件，以 [GNU 通用公共许可证第 3 版或更高�
 
 内置的 MikageSilky 以 GPL-3.0-or-later 发布，Eluna 以 MPL-2.0 发布，见 [Engine/SilkyRuntime/README.md](Engine/SilkyRuntime/README.md)。
 
+内置的 MikageBSXX 以 GPL-3.0-or-later 发布，见 [Engine/BSXXRuntime/README.md](Engine/BSXXRuntime/README.md)。
 
-KiriKiri、ONScripter、Ren’Py、Artemis、SiglusEngine、FVP、BGI（Ethornell）、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript、Bangumi、VNDB 和 NextMoe 归各自作者所有，Mikage 与它们没有任何关联。
+
+KiriKiri、ONScripter、Ren’Py、Artemis、SiglusEngine、FVP、BGI（Ethornell）、YU-RIS、CMVS、SoftPAL、Silky、TyranoScript、BSXX、Bangumi、VNDB 和 NextMoe 归各自作者所有，Mikage 与它们没有任何关联。

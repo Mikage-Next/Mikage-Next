@@ -3,13 +3,17 @@ import VNCore
 
 /// What Mikage keeps on the device, measured for the storage page.
 struct StorageReport: Equatable, Sendable {
-    /// Size of each library game's `savedata` folder, by record id.
+    /// Size of each library game's `savedata` folder and its backups, by
+    /// record id.
     var saves: [UUID: Int64] = [:]
     /// Saves kept from games removed with "keep saves", by record id.
     var keptSaves: [UUID: Int64] = [:]
     /// Covers, Bangumi and VNDB artwork, and the library file.
     var metadata: Int64 = 0
     var logs: Int64 = 0
+    /// The screenshot library.
+    var screenshots: Int64 = 0
+    var screenshotCount = 0
     var deviceTotal: Int64?
     var deviceAvailable: Int64?
 
@@ -31,7 +35,9 @@ extension AppModel {
             var report = StorageReport()
             for game in games {
                 guard let saves = try? repository.savesURL(for: game) else { continue }
+                // Backups of the saves count as saves too.
                 report.saves[game.id] = GameScanner.directorySize(saves)
+                    + GameScanner.directorySize(repository.saveBackups(for: game.id).root)
             }
             for game in missing where repository.hasKeptSaves(game) {
                 report.keptSaves[game.id] = GameScanner.directorySize(repository.keptSavesURL(for: game.id))
@@ -39,6 +45,9 @@ extension AppModel {
             let libraryFile = (try? repository.libraryURL.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             report.metadata = GameScanner.directorySize(repository.coversURL) + Int64(libraryFile)
             report.logs = GameScanner.directorySize(logDirectory)
+            let screenshots = repository.screenshots.list()
+            report.screenshots = screenshots.reduce(0) { $0 + $1.byteCount }
+            report.screenshotCount = screenshots.count
             if let values = try? repository.documentsRoot.resourceValues(forKeys: [
                 .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey
             ]) {

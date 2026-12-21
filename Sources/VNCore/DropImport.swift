@@ -12,7 +12,12 @@ public struct DroppedGame: Sendable, Equatable, Identifiable {
     public var byteCount: Int64
 
     public var id: String { url.standardizedFileURL.path }
-    public var name: String { url.lastPathComponent }
+    /// The folder's name; a disc image (a dropped .iso) is named without
+    /// its extension, as the folder it gets.
+    public var name: String {
+        let isFile = (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true
+        return isFile ? url.deletingPathExtension().lastPathComponent : url.lastPathComponent
+    }
 
     public init(url: URL, engines: [EngineID], byteCount: Int64) {
         self.url = url
@@ -84,6 +89,11 @@ public enum DropSorter {
                 contents.folders.append(folder(url))
             } else if ArchiveFileName(url.lastPathComponent) != nil {
                 archiveFiles.append(url)
+            } else if DiscImage.isBSXXImage(url) {
+                // A BSXX package disc image is played as it is: it gets a
+                // folder of its own, like a game folder.
+                let game = DroppedGame(url: url, engines: [.bsxx], byteCount: fileSize(url))
+                contents.folders.append(DroppedFolder(url: url, games: [game], isCollection: false))
             } else {
                 contents.others.append(url)
             }
@@ -167,6 +177,13 @@ extension LibraryRepository {
         let staging = try makeStagingDirectory()
         defer { try? FileManager.default.removeItem(at: staging) }
         let fm = FileManager.default
+        // A disc image (a dropped .iso) is copied into the new folder.
+        if (try? source.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true {
+            try fm.copyItem(at: source, to: staging.appendingPathComponent(source.lastPathComponent))
+            if !progress(DropSorter.fileSize(source)) { throw CocoaError(.userCancelled) }
+            try adoptStagedFolder(staging, folderName: folderName, engine: engine, addedAt: addedAt)
+            return
+        }
         guard let walker = fm.enumerator(
             at: source,
             includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey],

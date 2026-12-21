@@ -46,9 +46,12 @@ struct PlayerView: View {
         Task { @MainActor in
             do {
                 let configuration = try model.launchConfiguration(for: game)
+                // An alert raised from the library while the player covers it
+                // closes the player, so warnings wait until the game ends.
+                var warning: String?
                 model.krkrSession.onWarning = { error in
                     AppDiagnostics.shared.event("player", "runtime.warning", ["error": error.localizedDescription])
-                    model.alert = error.localizedDescription
+                    warning = error.localizedDescription
                 }
                 model.krkrSession.onReturningToLibrary = {
                     withAnimation(.easeInOut(duration: 0.2)) {
@@ -62,6 +65,8 @@ struct PlayerView: View {
                     model.finishedPlaying(game, duration: TimeInterval(elapsed), markFinished: markFinished)
                     if case .failure(let error) = result {
                         model.alert = error.localizedDescription
+                    } else if let warning {
+                        model.alert = warning
                     }
                     model.closePlayer(game)
                 }

@@ -191,6 +191,7 @@ final class NativeYurisSession: NSObject, KRKRSession {
         elapsedSeconds = 0
         let overlay = KRKROverlayCoordinator(
             gameTitle: configuration.gameTitle,
+            screenshots: configuration.screenshotTarget,
             engineName: EngineID.yuris.displayName,
             performanceVisible: configuration.performance,
             performanceDetail: configuration.performanceDetail,

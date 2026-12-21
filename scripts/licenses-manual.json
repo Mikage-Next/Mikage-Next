@@ -15,7 +15,7 @@
       "repo": "Mikage-Next/OnscripterYuri"
     },
     "sdl2_compat": {
-      "pin": "13c76b7b525878d30c3b13ed934735ae933c97a9",
+      "pin": "77c5916ac03f2a548fb1b23a7f655a3b8abb9f65",
       "repo": "Mikage-Next/sdl2-compat",
       "note": "pinned by FetchContent in ONSRuntime's src/onsyuri_mikage/CMakeLists.txt, not a submodule"
     },
@@ -61,6 +61,11 @@
       "path": "vendor/eluna",
       "repo": "Mikage-Next/eluna",
       "optional": true
+    }
+,
+    "bsxx": {
+      "submodule": "Engine/BSXXRuntime/Source",
+      "repo": "Mikage-Next/MikageBSXX"
     }
   },
   "app": [
@@ -327,11 +332,32 @@
       "runtime": "silky-rs",
       "cargo": {
         "checkout": "silky",
-        "package": "silky-mobile",
+        "package": "mikage-silky",
         "features": [
           "ffmpeg"
         ],
         "label": "Silky"
+      }
+    },
+    {
+      "id": "bsxx-rs",
+      "name": "MikageBSXX",
+      "version": "@sha:bsxx",
+      "spdx": "GPL-3.0-or-later",
+      "usedFor": "BSXX games",
+      "homepage": "https://github.com/itsCheney/bsxx-rs",
+      "texts": [
+        {
+          "checkout": "bsxx",
+          "path": "LICENSE"
+        }
+      ],
+      "engine": "BSXX",
+      "runtime": "bsxx-rs",
+      "cargo": {
+        "checkout": "bsxx",
+        "package": "bsxx-mobile",
+        "label": "BSXX"
       }
     }
   ],

@@ -44,6 +44,7 @@ Mikage Next is a visual novel player for iPhone and iPad. Drop in a game folder 
 | SoftPAL | [MikageSoftPAL](https://github.com/Mikage-Next/MikageSoftPAL) | Experimental |
 | Silky Engine | [MikageSilky](https://github.com/Mikage-Next/MikageSilky) | Experimental |
 | TyranoScript | The game's own engine, run in WebKit | Playable |
+| BSXX | [MikageBSXX](https://github.com/Mikage-Next/MikageBSXX) | Experimental; plays from the game folder or its disc image (`.iso`, `.img`, `.mdf`) |
 
 Experimental means the engine runs the games we have tested, but many games haven't been verified yet. What each engine needs in a game folder, along with startup files, text encodings and save locations, is in [docs/GAME-FOLDERS.en.md](docs/GAME-FOLDERS.en.md).
 
@@ -62,10 +63,12 @@ Experimental means the engine runs the games we have tested, but many games have
 
 **Playing**
 - An in-game menu (floating button or three-finger tap) has save, load, backlog, auto, skip, a screenshot, Mouse mode (the screen becomes a trackpad), performance stats and quit. Actions the engine can't do right now are greyed out.
+- Screenshots go to an in-app screenshot library, grouped by game. Open it from the library's top-right menu, a game's page or Settings › Storage to view, share or delete them.
 - Up to two quick actions float beside the game, one tap each, and the floating button can be dragged anywhere.
 - The game pauses fully in the background and resumes where you left it. You can quit and switch to another game without restarting Mikage.
 - Rendering uses Metal, with E-mote animation and each engine's transitions.
 - Saves live in the game's own `savedata` folder. Mikage also shows how much space each game uses, exports saves, and can delete a game while keeping its saves.
+- Each game's Saves & Patches page lists, imports, exports and deletes saves, with automatic backups you can restore; it adds translation patches (a folder, an archive or an .exe), picks which one to play with, and removes a patch again, putting back the files it replaced.
 
 **App**
 - Settings has the full open-source license list (every engine runtime, C/C++ libraries, fonts and Rust crates), readable offline. Report an Issue opens a prefilled GitHub issue.
@@ -83,7 +86,7 @@ brew install cmake xcodegen
 bash scripts/fetch-metalangle-ios.sh
 bash scripts/build-sdl3-ios.sh
 bash scripts/build-ffmpeg-ios.sh
-for e in krkr ons artemis renpy siglus rfvp ethornell yuris cmvs softpal silky; do
+for e in krkr ons artemis renpy siglus rfvp ethornell yuris cmvs softpal silky bsxx; do
   bash scripts/build-$e-ios.sh
 done
 xcodegen generate
@@ -136,6 +139,8 @@ MikageSoftPAL is MPL-2.0: see [Engine/SoftPALRuntime/README.md](Engine/SoftPALRu
 
 MikageSilky is GPL-3.0-or-later and the Eluna it uses for E-mote is MPL-2.0: see [Engine/SilkyRuntime/README.md](Engine/SilkyRuntime/README.md).
 
+MikageBSXX is GPL-3.0-or-later: see [Engine/BSXXRuntime/README.md](Engine/BSXXRuntime/README.md).
+
 TyranoScript's engine comes with each player's own game; Mikage neither ships nor distributes it.
 
-KiriKiri, ONScripter, Ren’Py, Artemis, SiglusEngine, FVP, BGI (Ethornell), YU-RIS, CMVS, SoftPAL, Silky, TyranoScript, Bangumi, VNDB and NextMoe belong to their respective owners, and Mikage is not affiliated with any of them.
+KiriKiri, ONScripter, Ren’Py, Artemis, SiglusEngine, FVP, BGI (Ethornell), YU-RIS, CMVS, SoftPAL, Silky, TyranoScript, BSXX, Bangumi, VNDB and NextMoe belong to their respective owners, and Mikage is not affiliated with any of them.

@@ -23,6 +23,9 @@ struct PlayerSettings: Codable {
     var respectSilentMode = true
     var performance = false
     var performanceDetail = PerformanceDetail.storageDefault
+    /// Draws the stats HUD, when shown, into screenshots. Off by default:
+    /// a screenshot is the game's own picture.
+    var screenshotHUD = false
     var listLayout = false
     /// How grid cards show covers that aren't 16:9.
     var coverLayout = CoverLayout.storageDefault
@@ -76,6 +79,7 @@ struct PlayerSettings: Codable {
         respectSilentMode = value(.respectSilentMode, fallback.respectSilentMode)
         performance = value(.performance, fallback.performance)
         performanceDetail = value(.performanceDetail, fallback.performanceDetail)
+        screenshotHUD = value(.screenshotHUD, fallback.screenshotHUD)
         listLayout = value(.listLayout, fallback.listLayout)
         coverLayout = value(.coverLayout, fallback.coverLayout)
         sort = value(.sort, fallback.sort)

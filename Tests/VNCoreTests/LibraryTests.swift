@@ -627,6 +627,108 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(try GameScanner.startupCandidates(in: bgi, engine: .silky), [])
     }
 
+    /// A tiny disc image: an ISO 9660 volume descriptor in sector 16 and a
+    /// directory record naming `name` (8-bit, or UTF-16 big-endian as
+    /// Joliet and 16-bit UDF names are) in sector 20.
+    private func discImage(named file: String, in folder: URL, naming name: String?, wide: Bool = false, descriptor: Bool = true) throws {
+        var bytes = [UInt8](repeating: 0, count: 24 * 2048)
+        if descriptor {
+            bytes[16 * 2048] = 1
+            bytes.replaceSubrange(16 * 2048 + 1 ..< 16 * 2048 + 6, with: Array("CD001".utf8))
+        }
+        if let name {
+            let encoded = wide ? Array(name.utf8).flatMap { [UInt8(0), $0] } : Array(name.utf8)
+            bytes.replaceSubrange(20 * 2048 + 33 ..< 20 * 2048 + 33 + encoded.count, with: encoded)
+        }
+        try write(bytes, named: file, in: folder)
+    }
+
+    func testBSXXGameStartsFromItsFolderOrDiscImage() throws {
+        // bsxx.dat in the folder, or in Files/ as the installer leaves it.
+        let folder = try directory("Shinshoku")
+        try Data("BSXScript".utf8).write(to: folder.appendingPathComponent("BSXX.DAT"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: folder), [.bsxx])
+        XCTAssertEqual(try GameScanner.startupCandidates(in: folder, engine: .bsxx).map(\.relativePath), ["."])
+        XCTAssertEqual(GameTextEncoding.choices(for: .bsxx), [])
+        let installer = try directory("Yakata")
+        try Data("x".utf8).write(to: installer.appendingPathComponent("INSTALL.DAT"))
+        let files = try directory("Yakata/Files")
+        try Data("BSXScript".utf8).write(to: files.appendingPathComponent("bsxx.dat"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: installer), [.bsxx])
+
+        // A package disc image holding bsxx.dat is read in place; each one
+        // is a startup file of its own.
+        let disc = try directory("Kss")
+        try discImage(named: "kss.iso", in: disc, naming: "BSXX.DAT;1")
+        try Data("mds".utf8).write(to: disc.appendingPathComponent("kss.mds"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: disc), [.bsxx])
+        let startup = try GameScanner.startupCandidates(in: disc, engine: .bsxx)
+        XCTAssertEqual(startup.map(\.relativePath), ["kss.iso"])
+        XCTAssertEqual(startup.map(\.kind), [.archive])
+        // A patch copied next to the image (loose bsxx.dat, bsxx.cfg) is
+        // laid over it by the runtime: still one game, the image.
+        try Data("BSXScript".utf8).write(to: disc.appendingPathComponent("bsxx.dat"))
+        try Data("cfg".utf8).write(to: disc.appendingPathComponent("bsxx.cfg"))
+        XCTAssertEqual(try GameScanner.detectEngines(in: disc), [.bsxx])
+        XCTAssertEqual(try GameScanner.startupCandidates(in: disc, engine: .bsxx).map(\.relativePath), ["kss.iso"])
+        // Joliet (UTF-16) names, in an Alcohol .mdf.
+        let joliet = try directory("Kutsujoku2")
+        try discImage(named: "ktjk2.mdf", in: joliet, naming: "bsxx.dat", wide: true)
+        XCTAssertEqual(try GameScanner.detectEngines(in: joliet), [.bsxx])
+
+        // Other images are not BSXX games: no bsxx.dat, no descriptor.
+        let other = try directory("Other Disc")
+        try discImage(named: "game.iso", in: other, naming: "SETUP.EXE;1")
+        try discImage(named: "fake.iso", in: other, naming: "BSXX.DAT;1", descriptor: false)
+        XCTAssertEqual(try GameScanner.detectEngines(in: other), [])
+    }
+
+    func testBSXXSavesStayInTheGamesSaveFolder() throws {
+        // Beside the disc image, as the Windows game writes them.
+        let disc = try directory("Snk2")
+        try discImage(named: "snk2.iso", in: disc, naming: "BSXX.DAT;1")
+        XCTAssertEqual(LibraryRepository.savesDirectory(in: disc, engine: .bsxx).lastPathComponent, "save")
+        XCTAssertEqual(LibraryRepository.savesDirectory(in: disc, engine: .bsxx).deletingLastPathComponent().lastPathComponent, "Snk2")
+        XCTAssertEqual(LibraryRepository.savesDirectory(in: disc, engine: .siglus).lastPathComponent, "savedata")
+        // An existing folder keeps its letter case.
+        try FileManager.default.createDirectory(at: disc.appendingPathComponent("Save"), withIntermediateDirectories: true)
+        XCTAssertEqual(LibraryRepository.savesDirectory(in: disc, engine: .bsxx).lastPathComponent, "Save")
+        // Beside bsxx.dat when it sits in a subfolder.
+        let installer = try directory("Yakata")
+        let files = try directory("Yakata/Files")
+        try Data("BSXScript".utf8).write(to: files.appendingPathComponent("bsxx.dat"))
+        let saves = LibraryRepository.savesDirectory(in: installer, engine: .bsxx)
+        XCTAssertEqual(saves.deletingLastPathComponent().lastPathComponent, "Files")
+
+        // Saves an earlier build wrote to savedata move over; a file the
+        // save folder has already wins.
+        let old = try directory("Snk2/savedata")
+        try Data("old common".utf8).write(to: old.appendingPathComponent("common.dat"))
+        try Data("old slot".utf8).write(to: old.appendingPathComponent("no001"))
+        let target = LibraryRepository.savesDirectory(in: disc, engine: .bsxx)
+        try Data("pc common".utf8).write(to: target.appendingPathComponent("common.dat"))
+        GameScanner.moveOldBSXXSaves(in: disc, to: target)
+        XCTAssertEqual(try Data(contentsOf: target.appendingPathComponent("common.dat")), Data("pc common".utf8))
+        XCTAssertEqual(try Data(contentsOf: target.appendingPathComponent("no001")), Data("old slot".utf8))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: old.appendingPathComponent("common.dat").path))
+    }
+
+    func testLooseBSXXDiscImageGetsAFolder() throws {
+        try repository.ensureStructure()
+        try discImage(named: "slie.iso", in: repository.gamesRoot, naming: "BSXX.DAT;1")
+        try Data("mds".utf8).write(to: repository.gamesRoot.appendingPathComponent("slie.mds"))
+        try Data("x".utf8).write(to: repository.gamesRoot.appendingPathComponent("notes.iso"))
+        let snapshot = try repository.scan()
+        let game = try XCTUnwrap(snapshot.active.first { $0.folderName == "slie" })
+        XCTAssertEqual(game.engine, .bsxx)
+        XCTAssertEqual(game.launchTarget, "slie.iso")
+        let folder = repository.gamesRoot.appendingPathComponent("slie")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("slie.iso").path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("slie.mds").path))
+        // An image that is not a BSXX game stays where it is.
+        XCTAssertTrue(FileManager.default.fileExists(atPath: repository.gamesRoot.appendingPathComponent("notes.iso").path))
+    }
+
     func testGameLanguageIsKeptWithTheRecord() throws {
         try repository.ensureStructure()
         let folder = repository.gamesRoot.appendingPathComponent("Kimaten2")

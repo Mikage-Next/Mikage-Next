@@ -57,6 +57,16 @@ struct StorageView: View {
                 breakdownRow("Game Files", detail: gameFilesDetail, size: gameFilesBytes)
                 breakdownRow("Saves", detail: savesDetail, size: report?.totalSaves)
                 breakdownRow("Covers & Details", detail: String(localized: "Custom covers, Bangumi and VNDB artwork"), size: report?.metadata)
+                NavigationLink {
+                    ScreenshotLibraryView(gameID: nil)
+                } label: {
+                    breakdownRow(
+                        "Screenshots",
+                        detail: String(localized: "\(report?.screenshotCount ?? 0) screenshots taken in games"),
+                        size: report?.screenshots
+                    )
+                }
+                .accessibilityIdentifier("storage-screenshots")
                 HStack(spacing: 12) {
                     labelStack(Text("Diagnostic Logs"), detail: String(localized: "Up to about 16 MB, rotated automatically"))
                     sizeText(report?.logs)
@@ -216,6 +226,7 @@ struct StorageView: View {
             + report.keptSaves.values.reduce(0, +)
             + report.metadata
             + report.logs
+            + report.screenshots
     }
 
     private var offloadCandidates: [GameRecord] {
