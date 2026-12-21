@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-17",
-  "appCommit": "268585f",
+  "generated": "2026-12-21",
+  "appCommit": "8a17167",
   "sections": [
     {
       "id": "app",
@@ -11,7 +11,7 @@
           "version": "",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "The app itself",
-          "source": "LICENSE in Mikage-Next @ 268585f",
+          "source": "LICENSE in Mikage-Next @ 8a17167",
           "homepage": "https://github.com/Mikage-Next/Mikage-Next",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -40,12 +40,12 @@
         {
           "id": "onscripter-yuri",
           "name": "ONScripter Yuri",
-          "version": "c7df18b",
+          "version": "3d4da66",
           "spdx": "GPL-2.0-or-later",
           "usedFor": "ONScripter games",
           "engine": "ONScripter",
           "runtime": "ONScripter Yuri",
-          "source": "LICENSE in Mikage-Next/OnscripterYuri @ c7df18b",
+          "source": "LICENSE in Mikage-Next/OnscripterYuri @ 3d4da66",
           "homepage": "https://github.com/YuriSizuku/OnscripterYuri",
           "texts": [
             "texts/8177f97513213526.txt"
@@ -68,12 +68,12 @@
         {
           "id": "renpy",
           "name": "Ren’Py",
-          "version": "ca0f657",
+          "version": "51cbf6f",
           "spdx": "MIT AND LGPL-2.1-or-later",
           "usedFor": "Ren’Py games",
           "engine": "Ren’Py",
           "runtime": "Ren’Py",
-          "source": "Ren’Py MIT license (renpy/__init__.py header) in Mikage-Next/renpy @ ca0f657; LGPL text (sphinx/source/license.rst) in Mikage-Next/renpy @ ca0f657; SPDX canonical text (GPL-3.0-or-later) - Most of Ren’Py is MIT; portions derived from LGPL code (pygame_sdl2). Mikage’s Python 2 compatibility files are GPL-3.0-or-later.",
+          "source": "Ren’Py MIT license (renpy/__init__.py header) in Mikage-Next/renpy @ 51cbf6f; LGPL text (sphinx/source/license.rst) in Mikage-Next/renpy @ 51cbf6f; SPDX canonical text (GPL-3.0-or-later) - Most of Ren’Py is MIT; portions derived from LGPL code (pygame_sdl2). Mikage’s Python 2 compatibility files are GPL-3.0-or-later.",
           "homepage": "https://www.renpy.org",
           "texts": [
             "texts/77bb8ece578ca5ca.txt",
@@ -84,12 +84,12 @@
         {
           "id": "siglus-rs",
           "name": "siglus_rs",
-          "version": "8a22e52",
+          "version": "b972ac6",
           "spdx": "MPL-2.0",
           "usedFor": "SiglusEngine games",
           "engine": "SiglusEngine",
           "runtime": "siglus_rs",
-          "source": "LICENSE-MPL-2.0 in Mikage-Next/MikageSiglus @ 8a22e52",
+          "source": "LICENSE-MPL-2.0 in Mikage-Next/MikageSiglus @ b972ac6",
           "homepage": "https://github.com/xmoezzz/siglus_rs",
           "texts": [
             "texts/1f256ecad1928805.txt"
@@ -112,12 +112,12 @@
         {
           "id": "ethornell-rs",
           "name": "ethornell-rs",
-          "version": "9aa1420",
+          "version": "698b301",
           "spdx": "MPL-2.0",
           "usedFor": "BGI (Ethornell) games",
           "engine": "BGI",
           "runtime": "ethornell-rs",
-          "source": "LICENSE in Mikage-Next/MikageBGI @ 9aa1420",
+          "source": "LICENSE in Mikage-Next/MikageBGI @ 698b301",
           "homepage": "https://github.com/xmoezzz/ethornell-rs",
           "texts": [
             "texts/3f3d9e0024b1921b.txt"
@@ -126,16 +126,16 @@
         {
           "id": "yuris-kernel",
           "name": "MikageYURIS",
-          "version": "4307978",
+          "version": "f2dc6b9",
           "spdx": "GPL-3.0-or-later AND MPL-2.0",
           "usedFor": "YU-RIS games",
           "engine": "YU-RIS",
           "runtime": "yuris-kernel",
-          "source": "LICENSE in Mikage-Next/MikageYURIS @ 4307978; NOTICE in Mikage-Next/MikageYURIS @ 4307978; SPDX canonical text (MPL-2.0) - GPL-3.0-or-later except crates/yuris-format/src/evb.rs (MPL-2.0, from ethornell-rs; canonical MPL text).",
+          "source": "LICENSE in Mikage-Next/MikageYURIS @ f2dc6b9; NOTICE in Mikage-Next/MikageYURIS @ f2dc6b9; SPDX canonical text (MPL-2.0) - GPL-3.0-or-later except crates/yuris-format/src/evb.rs (MPL-2.0, from ethornell-rs; canonical MPL text).",
           "homepage": "https://github.com/Mikage-Next/MikageYURIS",
           "texts": [
             "texts/3972dc9744f6499f.txt",
-            "texts/1da14488dcb8115f.txt",
+            "texts/2ecc9389eb990386.txt",
             "texts/3f3d9e0024b1921b.txt"
           ]
         },
@@ -256,7 +256,7 @@
           "version": "2026.11.20",
           "spdx": "MPL-2.0",
           "usedFor": "TLS certificate bundle for Ren’Py",
-          "source": "mikage/pylib/certifi/LICENSE in Mikage-Next/renpy @ ca0f657",
+          "source": "mikage/pylib/certifi/LICENSE in Mikage-Next/renpy @ 51cbf6f",
           "homepage": "https://github.com/certifi/python-certifi",
           "texts": [
             "texts/e93716da6b9c0d5a.txt"
@@ -368,7 +368,7 @@
           "version": "14.2.1",
           "spdx": "MIT-Modern-Variant",
           "usedFor": "Text shaping in Ren’Py",
-          "source": "section 'Harfbuzz License' of sphinx/source/license.rst in Mikage-Next/renpy @ ca0f657 - Text taken from the dependency licenses section of Ren’Py’s license.rst (Harfbuzz License).",
+          "source": "section 'Harfbuzz License' of sphinx/source/license.rst in Mikage-Next/renpy @ 51cbf6f - Text taken from the dependency licenses section of Ren’Py’s license.rst (Harfbuzz License).",
           "homepage": "https://harfbuzz.github.io",
           "texts": [
             "texts/ba8f810f2455c2f0.txt"
@@ -442,7 +442,7 @@
           "version": "",
           "spdx": "ISC",
           "usedFor": "Signatures and hashing in Ren’Py",
-          "source": "src/libhydrogen/LICENSE in Mikage-Next/renpy @ ca0f657",
+          "source": "src/libhydrogen/LICENSE in Mikage-Next/renpy @ 51cbf6f",
           "homepage": "https://github.com/jedisct1/libhydrogen",
           "texts": [
             "texts/a75e94f4bf9855e1.txt"
@@ -598,7 +598,7 @@
           "version": "fec7881",
           "spdx": "BSD-3-Clause",
           "usedFor": "OpenGL ES on Metal for SDL3 and Ren’Py",
-          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 268585f - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
+          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 8a17167 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
           "homepage": "https://github.com/kakashidinho/metalangle",
           "texts": [
             "texts/bf4da21bd20bcfb5.txt"
@@ -646,7 +646,7 @@
           "version": "2.1.0",
           "spdx": "Apache-2.0 OR ISC OR MIT",
           "usedFor": "Post-quantum signatures in Ren’Py",
-          "source": "src/mldsa-native/LICENSE in Mikage-Next/renpy @ ca0f657",
+          "source": "src/mldsa-native/LICENSE in Mikage-Next/renpy @ 51cbf6f",
           "homepage": "https://github.com/pq-code-package/mldsa-native",
           "texts": [
             "texts/22f7173776d0a36d.txt"
@@ -835,10 +835,10 @@
         {
           "id": "sdl2-compat",
           "name": "sdl2-compat",
-          "version": "431aa48",
+          "version": "77c5916",
           "spdx": "Zlib",
           "usedFor": "SDL2 API on top of SDL3 for ONScripter",
-          "source": "LICENSE.txt in Mikage-Next/sdl2-compat @ 431aa48",
+          "source": "LICENSE.txt in Mikage-Next/sdl2-compat @ 77c5916",
           "homepage": "https://github.com/libsdl-org/sdl2-compat",
           "texts": [
             "texts/888a051838996fa8.txt"
@@ -910,7 +910,7 @@
           "version": "",
           "spdx": "Zlib",
           "usedFor": "Image scaling in Ren’Py’s pygame layer",
-          "source": "header of src/pygame/SDL3_rotozoom.c in Mikage-Next/renpy @ ca0f657",
+          "source": "header of src/pygame/SDL3_rotozoom.c in Mikage-Next/renpy @ 51cbf6f",
           "homepage": "https://www.ferzkopp.net/",
           "texts": [
             "texts/699c0099c04431e8.txt"
@@ -999,7 +999,7 @@
           "name": "ab_glyph",
           "version": "0.2.32",
           "spdx": "Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, CMVS, SoftPAL",
+          "usedFor": "FVP, BGI, CMVS, SoftPAL",
           "source": "LICENSE in crate ab_glyph 0.2.32",
           "homepage": "https://github.com/alexheretic/ab-glyph",
           "texts": [
@@ -1011,7 +1011,7 @@
           "name": "ab_glyph",
           "version": "0.2.33",
           "spdx": "Apache-2.0",
-          "usedFor": "BSXX",
+          "usedFor": "Siglus, BSXX",
           "source": "LICENSE in crate ab_glyph 0.2.33",
           "homepage": "https://github.com/alexheretic/ab-glyph",
           "texts": [
@@ -2504,12 +2504,24 @@
           ]
         },
         {
-          "id": "crate:eluna_rs",
+          "id": "crate:eluna_rs@0.1.0",
           "name": "eluna_rs",
           "version": "0.1.0",
           "spdx": "MPL-2.0",
-          "usedFor": "Siglus, Silky",
+          "usedFor": "Silky",
+          "source": "SPDX canonical text (MPL-2.0; no licence file for it in the crate)",
+          "texts": [
+            "texts/3f3d9e0024b1921b.txt"
+          ]
+        },
+        {
+          "id": "crate:eluna_rs@0.1.1",
+          "name": "eluna_rs",
+          "version": "0.1.1",
+          "spdx": "MPL-2.0",
+          "usedFor": "Siglus",
           "source": "LICENSE-MPL-2.0 in path dependency siglus/vendor/eluna_rs of the engine checkout",
+          "homepage": "https://github.com/xmoezzz/siglus_rs",
           "texts": [
             "texts/1f256ecad1928805.txt"
           ]
@@ -5116,7 +5128,7 @@
           "name": "owned_ttf_parser",
           "version": "0.25.1",
           "spdx": "Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, CMVS, SoftPAL",
+          "usedFor": "FVP, BGI, CMVS, SoftPAL",
           "source": "LICENSE in crate owned_ttf_parser 0.25.1",
           "homepage": "https://github.com/alexheretic/owned-ttf-parser",
           "texts": [
@@ -5128,7 +5140,7 @@
           "name": "owned_ttf_parser",
           "version": "0.25.3",
           "spdx": "Apache-2.0",
-          "usedFor": "BSXX",
+          "usedFor": "Siglus, BSXX",
           "source": "LICENSE in crate owned_ttf_parser 0.25.3",
           "homepage": "https://github.com/alexheretic/owned-ttf-parser",
           "texts": [
@@ -5264,12 +5276,12 @@
           ]
         },
         {
-          "id": "crate:pin-project-lite@0.2.16",
+          "id": "crate:pin-project-lite@0.2.17",
           "name": "pin-project-lite",
-          "version": "0.2.16",
+          "version": "0.2.17",
           "spdx": "Apache-2.0 OR MIT",
-          "usedFor": "Siglus",
-          "source": "LICENSE-APACHE in crate pin-project-lite 0.2.16; LICENSE-MIT in crate pin-project-lite 0.2.16",
+          "usedFor": "FVP, BGI",
+          "source": "LICENSE-APACHE in crate pin-project-lite 0.2.17; LICENSE-MIT in crate pin-project-lite 0.2.17",
           "homepage": "https://github.com/taiki-e/pin-project-lite",
           "texts": [
             "texts/a6cba85bc92e0cff.txt",
@@ -5277,12 +5289,12 @@
           ]
         },
         {
-          "id": "crate:pin-project-lite@0.2.17",
+          "id": "crate:pin-project-lite@0.2.19",
           "name": "pin-project-lite",
-          "version": "0.2.17",
+          "version": "0.2.19",
           "spdx": "Apache-2.0 OR MIT",
-          "usedFor": "FVP, BGI",
-          "source": "LICENSE-APACHE in crate pin-project-lite 0.2.17; LICENSE-MIT in crate pin-project-lite 0.2.17",
+          "usedFor": "Siglus",
+          "source": "LICENSE-APACHE in crate pin-project-lite 0.2.19; LICENSE-MIT in crate pin-project-lite 0.2.19",
           "homepage": "https://github.com/taiki-e/pin-project-lite",
           "texts": [
             "texts/a6cba85bc92e0cff.txt",
@@ -8387,7 +8399,7 @@
           "version": "",
           "spdx": "LicenseRef-Bitstream-Vera AND LicenseRef-Arev AND LicenseRef-Public-Domain",
           "usedFor": "Default font of Ren’Py",
-          "source": "section 'DejaVu Fonts License' of sphinx/source/license.rst in Mikage-Next/renpy @ ca0f657 - Bitstream Vera Fonts License, Arev Fonts License and public-domain DejaVu changes, as given in Ren’Py’s license.rst.",
+          "source": "section 'DejaVu Fonts License' of sphinx/source/license.rst in Mikage-Next/renpy @ 51cbf6f - Bitstream Vera Fonts License, Arev Fonts License and public-domain DejaVu changes, as given in Ren’Py’s license.rst.",
           "homepage": "https://dejavu-fonts.github.io",
           "texts": [
             "texts/5fe93f9ee914fc7c.txt"
@@ -8483,10 +8495,10 @@
         {
           "id": "the-question",
           "name": "The Question",
-          "version": "ca0f657",
+          "version": "51cbf6f",
           "spdx": "MIT",
           "usedFor": "Ren’Py’s sample game, built in as a test game",
-          "source": "Ren’Py MIT license in Mikage-Next/renpy @ ca0f657 - Released under the same MIT terms as Ren’Py (license.rst: the demo’s artwork is by various copyright holders under the same terms).",
+          "source": "Ren’Py MIT license in Mikage-Next/renpy @ 51cbf6f - Released under the same MIT terms as Ren’Py (license.rst: the demo’s artwork is by various copyright holders under the same terms).",
           "homepage": "https://www.renpy.org/the-question.html",
           "texts": [
             "texts/77bb8ece578ca5ca.txt"
@@ -8523,7 +8535,7 @@
           "version": "",
           "spdx": "Apache-2.0",
           "usedFor": "CJK font of Ren’Py",
-          "source": "SPDX canonical text (Apache-2.0); section 'UmeFont License' of sphinx/source/license.rst in Mikage-Next/renpy @ ca0f657 - Dual-licensed Apache-2.0 or GPL-3.0 with font exception; Ren’Py uses it under Apache-2.0. Includes UmeFont material (UmeFont License from Ren’Py’s license.rst).",
+          "source": "SPDX canonical text (Apache-2.0); section 'UmeFont License' of sphinx/source/license.rst in Mikage-Next/renpy @ 51cbf6f - Dual-licensed Apache-2.0 or GPL-3.0 with font exception; Ren’Py uses it under Apache-2.0. Includes UmeFont material (UmeFont License from Ren’Py’s license.rst).",
           "homepage": "http://wenq.org",
           "texts": [
             "texts/6d435d72eabfb76d.txt",
