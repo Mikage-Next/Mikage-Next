@@ -5,10 +5,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Mikage-Next/Mikage-Next/actions/workflows/ios.yml"><img alt="ci" src="https://img.shields.io/github/actions/workflow/status/Mikage-Next/Mikage-Next/ios.yml?branch=runtime-dev&label=ci"></a>
+  <a href="https://github.com/Mikage-Next/Mikage-Next/actions/workflows/ios.yml"><img alt="ci" src="https://img.shields.io/github/actions/workflow/status/Mikage-Next/Mikage-Next/ios.yml?branch=main&label=ci"></a>
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-iOS%2016%2B%20%7C%20iPadOS-purple">
-  <img alt="engines" src="https://img.shields.io/badge/engines-12-green">
+  <img alt="engines" src="https://img.shields.io/badge/engines-13-green">
 </p>
 
 <p align="center"><a href="README.md">简体中文</a> · English</p>
@@ -63,7 +63,7 @@ Experimental means the engine runs the games we have tested, but many games have
 
 **Playing**
 - An in-game menu (floating button or three-finger tap) has save, load, backlog, auto, skip, a screenshot, Mouse mode (the screen becomes a trackpad), performance stats and quit. Actions the engine can't do right now are greyed out.
-- Screenshots go to an in-app screenshot library, grouped by game. Open it from the library's top-right menu, a game's page or Settings › Storage to view, share or delete them.
+- Screenshots go to an in-app screenshot library, grouped by game. Open it from the library's top-right menu, a game's page or Settings › Storage to view, share or delete them. A screenshot holds only the game's picture by default; Settings › Advanced › Keep Stats HUD in Screenshots adds the performance stats.
 - Up to two quick actions float beside the game, one tap each, and the floating button can be dragged anywhere.
 - The game pauses fully in the background and resumes where you left it. You can quit and switch to another game without restarting Mikage.
 - Rendering uses Metal, with E-mote animation and each engine's transitions.

@@ -5,10 +5,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Mikage-Next/Mikage-Next/actions/workflows/ios.yml"><img alt="ci" src="https://img.shields.io/github/actions/workflow/status/Mikage-Next/Mikage-Next/ios.yml?branch=runtime-dev&label=ci"></a>
+  <a href="https://github.com/Mikage-Next/Mikage-Next/actions/workflows/ios.yml"><img alt="ci" src="https://img.shields.io/github/actions/workflow/status/Mikage-Next/Mikage-Next/ios.yml?branch=main&label=ci"></a>
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue">
   <img alt="platform" src="https://img.shields.io/badge/platform-iOS%2016%2B%20%7C%20iPadOS-purple">
-  <img alt="engines" src="https://img.shields.io/badge/engines-12-green">
+  <img alt="engines" src="https://img.shields.io/badge/engines-13-green">
 </p>
 
 <p align="center">简体中文 · <a href="README.en.md">English</a></p>
@@ -62,7 +62,7 @@ Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹
 
 **游玩**
 - 游戏内菜单（悬浮球或三指轻点）提供存档、读档、回看、自动、快进、截图、鼠标指针、性能统计和退出。引擎当前无法执行的操作会置灰。
-- 截图直接存进应用内的截图库，按游戏分组；可从游戏库右上角菜单、游戏详情页或「设置 › 存储空间」打开，在那里查看、分享或删除。
+- 截图直接存进应用内的截图库，按游戏分组；可从游戏库右上角菜单、游戏详情页或「设置 › 存储空间」打开，在那里查看、分享或删除。截图默认只有游戏画面，可在「设置 › 高级 › 截图中保留性能统计」中加入性能统计。
 - 最多两个快捷操作悬浮在游戏旁，一次轻点即可执行，悬浮球可以拖拽到任意位置。
 - 切到后台时游戏暂停，切回来后继续。可以随时退出并换另一个游戏，无需重启 Mikage。
 - 使用 Metal 渲染，支持 E-mote 动画和各引擎的转场效果。
