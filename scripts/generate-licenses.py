@@ -26,8 +26,6 @@ scripts/licenses-manual.json, each at the commit this repository pins:
     renpy        git ls-tree HEAD Engine/RenPyRuntime/Source
     siglus, fvp, bgi, yuris, cmvs, softpal, silky, bsxx   the Rust engines'
                  Engine/{Siglus,RFVP,Ethornell,Yuris,CMVS,SoftPAL,Silky,BSXX}Runtime/Source
-    eluna        git ls-tree <silky> vendor/eluna; it must also sit at silky/vendor/eluna,
-                 because cargo reads it as a path dependency
 
 Make them with `git worktree add --detach <dir>/<name> <sha>` from a clone of
 each repository (or `git submodule update --init` plus a copy). The script

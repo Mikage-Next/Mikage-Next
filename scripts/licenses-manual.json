@@ -53,16 +53,8 @@
     },
     "silky": {
       "submodule": "Engine/SilkyRuntime/Source",
-      "repo": "Mikage-Next/MikageSilky",
-      "note": "vendor/eluna must be populated (Eluna submodule), cargo needs it"
+      "repo": "Mikage-Next/MikageSilky"
     },
-    "eluna": {
-      "parent": "silky",
-      "path": "vendor/eluna",
-      "repo": "Mikage-Next/eluna",
-      "optional": true
-    }
-,
     "bsxx": {
       "submodule": "Engine/BSXXRuntime/Source",
       "repo": "Mikage-Next/MikageBSXX"

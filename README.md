@@ -136,7 +136,7 @@ Mikage Next 是自由软件，以 [GNU 通用公共许可证第 3 版或更高�
 
 内置的 MikageSoftPAL 以 MPL-2.0 发布，见 [Engine/SoftPALRuntime/README.md](Engine/SoftPALRuntime/README.md)。
 
-内置的 MikageSilky 以 GPL-3.0-or-later 发布，Eluna 以 MPL-2.0 发布，见 [Engine/SilkyRuntime/README.md](Engine/SilkyRuntime/README.md)。
+内置的 MikageSilky 和 MikageMotion（E-mote）均以 GPL-3.0-or-later 发布，见 [Engine/SilkyRuntime/README.md](Engine/SilkyRuntime/README.md)。
 
 内置的 MikageBSXX 以 GPL-3.0-or-later 发布，见 [Engine/BSXXRuntime/README.md](Engine/BSXXRuntime/README.md)。
 

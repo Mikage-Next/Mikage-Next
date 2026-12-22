@@ -137,7 +137,7 @@ MikageCMVS is MIT or Apache-2.0: see [Engine/CMVSRuntime/README.md](Engine/CMVSR
 
 MikageSoftPAL is MPL-2.0: see [Engine/SoftPALRuntime/README.md](Engine/SoftPALRuntime/README.md).
 
-MikageSilky is GPL-3.0-or-later and the Eluna it uses for E-mote is MPL-2.0: see [Engine/SilkyRuntime/README.md](Engine/SilkyRuntime/README.md).
+MikageSilky and the MikageMotion it uses for E-mote are GPL-3.0-or-later: see [Engine/SilkyRuntime/README.md](Engine/SilkyRuntime/README.md).
 
 MikageBSXX is GPL-3.0-or-later: see [Engine/BSXXRuntime/README.md](Engine/BSXXRuntime/README.md).
 
