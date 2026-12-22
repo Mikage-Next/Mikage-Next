@@ -1517,6 +1517,9 @@
       }
     },
     "overrides": {
+      "asb-decrypt": {
+        "spdx": "BSD-3-Clause"
+      },
       "southstar-codecs": {
         "extra_files": [
           "crates/plmpeg/LICENSE-pl_mpeg"

@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-22",
-  "appCommit": "04ec368",
+  "appCommit": "493cd9e",
   "sections": [
     {
       "id": "app",
@@ -11,7 +11,7 @@
           "version": "",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "The app itself",
-          "source": "LICENSE in Mikage-Next @ 04ec368",
+          "source": "LICENSE in Mikage-Next @ 493cd9e",
           "homepage": "https://github.com/Mikage-Next/Mikage-Next",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -52,17 +52,19 @@
           ]
         },
         {
-          "id": "openartemis",
-          "name": "openArtemis",
-          "version": "bbb558a",
-          "spdx": "MIT OR GPL-3.0-or-later",
+          "id": "art3m1s",
+          "name": "MikageArt3m1s",
+          "version": "4e9cae8",
+          "spdx": "MPL-2.0 AND GPL-3.0-or-later",
           "usedFor": "Artemis games",
           "engine": "Artemis",
-          "runtime": "openArtemis",
-          "source": "LICENSE in Mikage-Next/openartemis @ bbb558a - Mikage uses it under GPL-3.0-or-later.",
-          "homepage": "https://github.com/Mikage-Next/openartemis",
+          "runtime": "MikageArt3m1s",
+          "source": "LICENSE in Mikage-Next/MikageArt3m1s @ 4e9cae8; SPDX canonical text (GPL-3.0-or-later); vendored pf8 MIT license (crates/pf8/LICENSE) in Mikage-Next/MikageArt3m1s @ 4e9cae8 - Fork of Alphaly2K/art3m1s-core (MPL-2.0); Mikage’s additions are GPL-3.0-or-later.",
+          "homepage": "https://github.com/Mikage-Next/MikageArt3m1s",
           "texts": [
-            "texts/4ebc2da356833b49.txt"
+            "texts/3f3d9e0024b1921b.txt",
+            "texts/b00b61e37fbacc1a.txt",
+            "texts/3faed4d683918f9d.txt"
           ]
         },
         {
@@ -84,12 +86,12 @@
         {
           "id": "siglus-rs",
           "name": "siglus_rs",
-          "version": "658dc5d",
+          "version": "b860403",
           "spdx": "MPL-2.0",
           "usedFor": "SiglusEngine games",
           "engine": "SiglusEngine",
           "runtime": "siglus_rs",
-          "source": "LICENSE-MPL-2.0 in Mikage-Next/MikageSiglus @ 658dc5d",
+          "source": "LICENSE-MPL-2.0 in Mikage-Next/MikageSiglus @ b860403",
           "homepage": "https://github.com/xmoezzz/siglus_rs",
           "texts": [
             "texts/1f256ecad1928805.txt"
@@ -172,12 +174,12 @@
         {
           "id": "silky-rs",
           "name": "MikageSilky",
-          "version": "6ba6bdc",
+          "version": "f2fe0cf",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "Silky Engine games",
           "engine": "Silky",
           "runtime": "silky-rs",
-          "source": "LICENSE in Mikage-Next/MikageSilky @ 6ba6bdc",
+          "source": "LICENSE in Mikage-Next/MikageSilky @ f2fe0cf",
           "homepage": "https://github.com/itsCheney/silky-rs",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -212,18 +214,6 @@
           "homepage": "https://source.android.com",
           "texts": [
             "texts/32fcc45bf0cad6c0.txt"
-          ]
-        },
-        {
-          "id": "bc7decomp",
-          "name": "bc7decomp (bc7enc)",
-          "version": "",
-          "spdx": "MIT OR Unlicense",
-          "usedFor": "BC7 texture decoding in openArtemis",
-          "source": "header of core/emote/bc7decomp.cpp in Mikage-Next/openartemis @ bbb558a",
-          "homepage": "https://github.com/richgel999/bc7enc",
-          "texts": [
-            "texts/55f528322fbecb93.txt"
           ]
         },
         {
@@ -305,7 +295,7 @@
           "name": "FreeType",
           "version": "2.14.3",
           "spdx": "FTL OR GPL-2.0-or-later",
-          "usedFor": "Font rendering in KiriKiri, openArtemis and Ren’Py",
+          "usedFor": "Font rendering in KiriKiri and Ren’Py",
           "source": "freetype-2.14.3-FTL.txt from https://raw.githubusercontent.com/freetype/freetype/VER-2-14-3/docs/FTL.TXT; freetype-2.14.3-GPLv2.txt from https://raw.githubusercontent.com/freetype/freetype/VER-2-14-3/docs/GPLv2.TXT",
           "homepage": "https://freetype.org",
           "texts": [
@@ -453,7 +443,7 @@
           "name": "libjpeg-turbo",
           "version": "3.2.0",
           "spdx": "IJG AND BSD-3-Clause AND Zlib",
-          "usedFor": "JPEG images in KiriKiri, openArtemis and Ren’Py",
+          "usedFor": "JPEG images in KiriKiri and Ren’Py",
           "source": "libjpeg-turbo-3.2.0-LICENSE.md from https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.2.0/LICENSE.md",
           "homepage": "https://libjpeg-turbo.org",
           "texts": [
@@ -489,7 +479,7 @@
           "name": "libogg",
           "version": "1.3.6",
           "spdx": "BSD-3-Clause",
-          "usedFor": "Ogg container for KiriKiri and openArtemis",
+          "usedFor": "Ogg container for KiriKiri",
           "source": "libogg-1.3.6-COPYING from https://raw.githubusercontent.com/xiph/ogg/v1.3.6/COPYING",
           "homepage": "https://xiph.org/ogg/",
           "texts": [
@@ -501,7 +491,7 @@
           "name": "libpng",
           "version": "1.6.58",
           "spdx": "libpng-2.0",
-          "usedFor": "PNG images in KiriKiri, openArtemis and Ren’Py",
+          "usedFor": "PNG images in KiriKiri and Ren’Py",
           "source": "libpng-1.6.58-LICENSE from https://raw.githubusercontent.com/pnggroup/libpng/v1.6.58/LICENSE",
           "homepage": "http://www.libpng.org/pub/png/libpng.html",
           "texts": [
@@ -509,23 +499,11 @@
           ]
         },
         {
-          "id": "libtheora",
-          "name": "libtheora",
-          "version": "1.2.0",
-          "spdx": "BSD-3-Clause",
-          "usedFor": "Theora movies in openArtemis",
-          "source": "libtheora-1.2.0-COPYING from https://raw.githubusercontent.com/xiph/theora/v1.2.0/COPYING",
-          "homepage": "https://theora.org",
-          "texts": [
-            "texts/8417fad7da775735.txt"
-          ]
-        },
-        {
           "id": "libvorbis",
           "name": "libvorbis",
           "version": "1.3.7",
           "spdx": "BSD-3-Clause",
-          "usedFor": "Ogg Vorbis audio in KiriKiri and openArtemis",
+          "usedFor": "Ogg Vorbis audio in KiriKiri",
           "source": "libvorbis-1.3.7-COPYING from https://raw.githubusercontent.com/xiph/vorbis/v1.3.7/COPYING",
           "homepage": "https://xiph.org/vorbis/",
           "texts": [
@@ -542,18 +520,6 @@
           "homepage": "https://developers.google.com/speed/webp",
           "texts": [
             "texts/e293d1dddc978520.txt"
-          ]
-        },
-        {
-          "id": "lua-5.1",
-          "name": "Lua",
-          "version": "5.1.5",
-          "spdx": "MIT",
-          "usedFor": "Scripting in openArtemis (vendored in third_party)",
-          "source": "third_party/lua-5.1.5/COPYRIGHT in Mikage-Next/openartemis @ bbb558a",
-          "homepage": "https://www.lua.org",
-          "texts": [
-            "texts/ee5e3e82af1e1b54.txt"
           ]
         },
         {
@@ -598,7 +564,7 @@
           "version": "fec7881",
           "spdx": "BSD-3-Clause",
           "usedFor": "OpenGL ES on Metal for SDL3 and Ren’Py",
-          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 04ec368 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
+          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 493cd9e - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
           "homepage": "https://github.com/kakashidinho/metalangle",
           "texts": [
             "texts/bf4da21bd20bcfb5.txt"
@@ -725,18 +691,6 @@
           ]
         },
         {
-          "id": "physfs",
-          "name": "PhysicsFS",
-          "version": "3.2.0",
-          "spdx": "Zlib",
-          "usedFor": "Virtual file system in openArtemis",
-          "source": "physfs-3.2.0-LICENSE.txt from https://raw.githubusercontent.com/icculus/physfs/release-3.2.0/LICENSE.txt",
-          "homepage": "https://icculus.org/physfs/",
-          "texts": [
-            "texts/19b290a34bce2503.txt"
-          ]
-        },
-        {
           "id": "pl-mpeg",
           "name": "pl_mpeg",
           "version": "",
@@ -825,7 +779,7 @@
           "name": "SDL",
           "version": "3.4.12",
           "spdx": "Zlib",
-          "usedFor": "Window, input, audio and rendering for every SDL-based engine (KiriKiri, ONScripter, Artemis, Ren’Py)",
+          "usedFor": "Window, input, audio and rendering for every SDL-based engine (KiriKiri, ONScripter, Ren’Py)",
           "source": "sdl3-release-3.4.12-LICENSE.txt from https://raw.githubusercontent.com/libsdl-org/SDL/f87239e71e42da91ca317a12eefb82cfbf3393eb/LICENSE.txt - Built as one shared SDL3.framework, patched to run OpenGL ES on MetalANGLE (Engine/SDL3/patches).",
           "homepage": "https://libsdl.org",
           "texts": [
@@ -982,7 +936,7 @@
           "name": "zlib",
           "version": "1.3.2",
           "spdx": "Zlib",
-          "usedFor": "Compression in KiriKiri, openArtemis and Ren’Py",
+          "usedFor": "Compression in KiriKiri and Ren’Py",
           "source": "zlib-1.3.2-LICENSE.txt from https://raw.githubusercontent.com/madler/zlib/v1.3.2/LICENSE",
           "homepage": "https://www.zlib.net",
           "texts": [
@@ -999,7 +953,7 @@
           "name": "ab_glyph",
           "version": "0.2.32",
           "spdx": "Apache-2.0",
-          "usedFor": "FVP, BGI, CMVS, SoftPAL",
+          "usedFor": "Artemis, FVP, BGI, CMVS, SoftPAL",
           "source": "LICENSE in crate ab_glyph 0.2.32",
           "homepage": "https://github.com/alexheretic/ab-glyph",
           "texts": [
@@ -1023,7 +977,7 @@
           "name": "ab_glyph_rasterizer",
           "version": "0.1.10",
           "spdx": "Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, CMVS, SoftPAL, BSXX",
+          "usedFor": "Artemis, Siglus, FVP, BGI, CMVS, SoftPAL, BSXX",
           "source": "LICENSE in crate ab_glyph_rasterizer 0.1.10",
           "homepage": "https://github.com/alexheretic/ab-glyph",
           "texts": [
@@ -1062,7 +1016,7 @@
           "name": "adler2",
           "version": "2.0.1",
           "spdx": "0BSD OR MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-0BSD in crate adler2 2.0.1; LICENSE-APACHE in crate adler2 2.0.1; LICENSE-MIT in crate adler2 2.0.1",
           "homepage": "https://github.com/oyvindln/adler2",
           "texts": [
@@ -1265,6 +1219,50 @@
           "texts": [
             "texts/a60eea8175145316.txt",
             "texts/4da95ec4ecb65b73.txt"
+          ]
+        },
+        {
+          "id": "crate:art3m1s-log",
+          "name": "art3m1s-log",
+          "version": "0.1.0",
+          "spdx": "MPL-2.0",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (MPL-2.0; no licence file for it in the crate)",
+          "texts": [
+            "texts/3f3d9e0024b1921b.txt"
+          ]
+        },
+        {
+          "id": "crate:art3m1s-render",
+          "name": "art3m1s-render",
+          "version": "0.1.0",
+          "spdx": "MPL-2.0",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (MPL-2.0; no licence file for it in the crate)",
+          "texts": [
+            "texts/3f3d9e0024b1921b.txt"
+          ]
+        },
+        {
+          "id": "crate:asb-decrypt",
+          "name": "asb-decrypt",
+          "version": "1.1.0",
+          "spdx": "BSD-3-Clause",
+          "usedFor": "Artemis",
+          "source": "LICENSE in Alphaly2K/asb-decrypt#824663bd41388ee701ee10348a069005f4b72a1d @ 824663b",
+          "texts": [
+            "texts/d88385273d9afd65.txt"
+          ]
+        },
+        {
+          "id": "crate:asb-interpreter",
+          "name": "asb-interpreter",
+          "version": "0.2.0",
+          "spdx": "MPL-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE in path dependency artemis/crates/asb-interpreter of the engine checkout",
+          "texts": [
+            "texts/3f3d9e0024b1921b.txt"
           ]
         },
         {
@@ -1513,6 +1511,19 @@
           ]
         },
         {
+          "id": "crate:bitflags@2.13.1",
+          "name": "bitflags",
+          "version": "2.13.1",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate bitflags 2.13.1; LICENSE-MIT in crate bitflags 2.13.1",
+          "homepage": "https://github.com/bitflags/bitflags",
+          "texts": [
+            "texts/a60eea8175145316.txt",
+            "texts/6485b8ed310d3f03.txt"
+          ]
+        },
+        {
           "id": "crate:bitflags@2.13.2",
           "name": "bitflags",
           "version": "2.13.2",
@@ -1551,7 +1562,7 @@
           ]
         },
         {
-          "id": "crate:block-buffer",
+          "id": "crate:block-buffer@0.10.4",
           "name": "block-buffer",
           "version": "0.10.4",
           "spdx": "MIT OR Apache-2.0",
@@ -1561,6 +1572,19 @@
           "texts": [
             "texts/a9040321c3712d8f.txt",
             "texts/d5c22aa3118d240e.txt"
+          ]
+        },
+        {
+          "id": "crate:block-buffer@0.12.1",
+          "name": "block-buffer",
+          "version": "0.12.1",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate block-buffer 0.12.1; LICENSE-MIT in crate block-buffer 0.12.1",
+          "homepage": "https://github.com/RustCrypto/utils",
+          "texts": [
+            "texts/a9040321c3712d8f.txt",
+            "texts/98181e7249d0c017.txt"
           ]
         },
         {
@@ -1592,7 +1616,7 @@
           "name": "bstr",
           "version": "1.13.0",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "BGI",
+          "usedFor": "Artemis, BGI",
           "source": "COPYING in crate bstr 1.13.0; LICENSE-APACHE in crate bstr 1.13.0; LICENSE-MIT in crate bstr 1.13.0",
           "homepage": "https://github.com/BurntSushi/bstr",
           "texts": [
@@ -1632,7 +1656,7 @@
           "name": "bytemuck",
           "version": "1.25.2",
           "spdx": "Zlib OR Apache-2.0 OR MIT",
-          "usedFor": "YU-RIS, CMVS, Silky",
+          "usedFor": "Artemis, YU-RIS, CMVS, Silky",
           "source": "LICENSE-APACHE in crate bytemuck 1.25.2; LICENSE-MIT in crate bytemuck 1.25.2; LICENSE-ZLIB in crate bytemuck 1.25.2",
           "homepage": "https://github.com/Lokathor/bytemuck",
           "texts": [
@@ -1674,7 +1698,7 @@
           "name": "byteorder-lite",
           "version": "0.1.0",
           "spdx": "Unlicense OR MIT",
-          "usedFor": "BGI, YU-RIS",
+          "usedFor": "Artemis, BGI, YU-RIS",
           "source": "LICENSE-MIT in crate byteorder-lite 0.1.0; UNLICENSE in crate byteorder-lite 0.1.0",
           "homepage": "https://github.com/image-rs/byteorder-lite",
           "texts": [
@@ -1711,7 +1735,7 @@
           "name": "cfg-if",
           "version": "1.0.4",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, SoftPAL",
+          "usedFor": "Artemis, Siglus, FVP, BGI, SoftPAL",
           "source": "LICENSE-APACHE in crate cfg-if 1.0.4; LICENSE-MIT in crate cfg-if 1.0.4",
           "homepage": "https://github.com/rust-lang/cfg-if",
           "texts": [
@@ -1987,6 +2011,19 @@
           ]
         },
         {
+          "id": "crate:const-oid",
+          "name": "const-oid",
+          "version": "0.10.2",
+          "spdx": "Apache-2.0 OR MIT",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate const-oid 0.10.2; LICENSE-MIT in crate const-oid 0.10.2",
+          "homepage": "https://github.com/RustCrypto/formats",
+          "texts": [
+            "texts/a9040321c3712d8f.txt",
+            "texts/73b9dc2e79c73089.txt"
+          ]
+        },
+        {
           "id": "crate:core-foundation@0.9.4",
           "name": "core-foundation",
           "version": "0.9.4",
@@ -2100,7 +2137,7 @@
           ]
         },
         {
-          "id": "crate:cpufeatures",
+          "id": "crate:cpufeatures@0.2.17",
           "name": "cpufeatures",
           "version": "0.2.17",
           "spdx": "MIT OR Apache-2.0",
@@ -2110,6 +2147,19 @@
           "texts": [
             "texts/a9040321c3712d8f.txt",
             "texts/ae9baa7beea91027.txt"
+          ]
+        },
+        {
+          "id": "crate:cpufeatures@0.3.1",
+          "name": "cpufeatures",
+          "version": "0.3.1",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate cpufeatures 0.3.1; LICENSE-MIT in crate cpufeatures 0.3.1",
+          "homepage": "https://github.com/RustCrypto/utils",
+          "texts": [
+            "texts/a9040321c3712d8f.txt",
+            "texts/73b9dc2e79c73089.txt"
           ]
         },
         {
@@ -2143,7 +2193,7 @@
           "name": "crc32fast",
           "version": "1.5.0",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, SoftPAL",
+          "usedFor": "Artemis, Siglus, FVP, BGI, SoftPAL",
           "source": "LICENSE-APACHE in crate crc32fast 1.5.0; LICENSE-MIT in crate crc32fast 1.5.0",
           "homepage": "https://github.com/srijs/rust-crc32fast",
           "texts": [
@@ -2283,7 +2333,7 @@
           ]
         },
         {
-          "id": "crate:crypto-common",
+          "id": "crate:crypto-common@0.1.7",
           "name": "crypto-common",
           "version": "0.1.7",
           "spdx": "MIT OR Apache-2.0",
@@ -2293,6 +2343,31 @@
           "texts": [
             "texts/a9040321c3712d8f.txt",
             "texts/3521672491a34794.txt"
+          ]
+        },
+        {
+          "id": "crate:crypto-common@0.2.2",
+          "name": "crypto-common",
+          "version": "0.2.2",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate crypto-common 0.2.2; LICENSE-MIT in crate crypto-common 0.2.2",
+          "homepage": "https://github.com/RustCrypto/traits",
+          "texts": [
+            "texts/a9040321c3712d8f.txt",
+            "texts/d2e7ec5355c96eea.txt"
+          ]
+        },
+        {
+          "id": "crate:ctt-astcenc",
+          "name": "ctt-astcenc",
+          "version": "0.5.0",
+          "spdx": "(MIT OR Apache-2.0 OR Zlib) AND Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE-ASTCENC.md in crate ctt-astcenc 0.5.0",
+          "homepage": "https://github.com/cwfitzgerald/ctt",
+          "texts": [
+            "texts/835ae98d0ef637ab.txt"
           ]
         },
         {
@@ -2361,7 +2436,7 @@
           ]
         },
         {
-          "id": "crate:digest",
+          "id": "crate:digest@0.10.7",
           "name": "digest",
           "version": "0.10.7",
           "spdx": "MIT OR Apache-2.0",
@@ -2371,6 +2446,19 @@
           "texts": [
             "texts/a9040321c3712d8f.txt",
             "texts/9e0dfd2dd4173a53.txt"
+          ]
+        },
+        {
+          "id": "crate:digest@0.11.3",
+          "name": "digest",
+          "version": "0.11.3",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate digest 0.11.3; LICENSE-MIT in crate digest 0.11.3",
+          "homepage": "https://github.com/RustCrypto/traits",
+          "texts": [
+            "texts/a9040321c3712d8f.txt",
+            "texts/af59cea35d7f5e27.txt"
           ]
         },
         {
@@ -2504,6 +2592,19 @@
           ]
         },
         {
+          "id": "crate:either@1.17.0",
+          "name": "either",
+          "version": "1.17.0",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate either 1.17.0; LICENSE-MIT in crate either 1.17.0",
+          "homepage": "https://github.com/rayon-rs/either",
+          "texts": [
+            "texts/a60eea8175145316.txt",
+            "texts/7576269ea71f767b.txt"
+          ]
+        },
+        {
           "id": "crate:emath@0.27.2",
           "name": "emath",
           "version": "0.27.2",
@@ -2534,7 +2635,7 @@
           "name": "encoding_rs",
           "version": "0.8.35",
           "spdx": "(Apache-2.0 OR MIT) AND BSD-3-Clause",
-          "usedFor": "Siglus, FVP, BGI, SoftPAL",
+          "usedFor": "Artemis, Siglus, FVP, BGI, SoftPAL",
           "source": "COPYRIGHT in crate encoding_rs 0.8.35; LICENSE-APACHE in crate encoding_rs 0.8.35; LICENSE-MIT in crate encoding_rs 0.8.35; LICENSE-WHATWG in crate encoding_rs 0.8.35",
           "homepage": "https://github.com/hsivonen/encoding_rs",
           "texts": [
@@ -2696,6 +2797,19 @@
           ]
         },
         {
+          "id": "crate:erased-serde",
+          "name": "erased-serde",
+          "version": "0.4.10",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate erased-serde 0.4.10; LICENSE-MIT in crate erased-serde 0.4.10",
+          "homepage": "https://github.com/dtolnay/erased-serde",
+          "texts": [
+            "texts/62c7a1e35f564068.txt",
+            "texts/23f18e03dc49df91.txt"
+          ]
+        },
+        {
           "id": "crate:euclid",
           "name": "euclid",
           "version": "0.22.14",
@@ -2776,7 +2890,7 @@
           "name": "fdeflate",
           "version": "0.3.7",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-APACHE in crate fdeflate 0.3.7; LICENSE-MIT in crate fdeflate 0.3.7",
           "homepage": "https://github.com/image-rs/fdeflate",
           "texts": [
@@ -2807,6 +2921,31 @@
           "homepage": "https://github.com/daboross/fern",
           "texts": [
             "texts/618bcda011fe31b4.txt"
+          ]
+        },
+        {
+          "id": "crate:ffmpeg-next",
+          "name": "ffmpeg-next",
+          "version": "9.0.0",
+          "spdx": "WTFPL",
+          "usedFor": "Artemis",
+          "source": "LICENSE in crate ffmpeg-next 9.0.0; SPDX canonical text (WTFPL; no licence file for it in the crate)",
+          "homepage": "https://github.com/zmwangx/rust-ffmpeg",
+          "texts": [
+            "texts/2760d89351936fc5.txt",
+            "texts/13d8825a59e5e546.txt"
+          ]
+        },
+        {
+          "id": "crate:ffmpeg-sys-next",
+          "name": "ffmpeg-sys-next",
+          "version": "9.0.0",
+          "spdx": "WTFPL",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (WTFPL; no licence file for it in the crate)",
+          "homepage": "https://github.com/zmwangx/rust-ffmpeg-sys",
+          "texts": [
+            "texts/13d8825a59e5e546.txt"
           ]
         },
         {
@@ -2852,7 +2991,7 @@
           "name": "flate2",
           "version": "1.1.9",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, BGI, SoftPAL",
+          "usedFor": "Artemis, Siglus, BGI, SoftPAL",
           "source": "LICENSE-APACHE in crate flate2 1.1.9; LICENSE-MIT in crate flate2 1.1.9",
           "homepage": "https://github.com/rust-lang/flate2-rs",
           "texts": [
@@ -3367,7 +3506,7 @@
           "name": "glam",
           "version": "0.30.10",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "FVP",
+          "usedFor": "Artemis, FVP",
           "source": "LICENSE-APACHE in crate glam 0.30.10; LICENSE-MIT in crate glam 0.30.10",
           "homepage": "https://github.com/bitshifter/glam-rs",
           "texts": [
@@ -3567,6 +3706,19 @@
           ]
         },
         {
+          "id": "crate:hybrid-array",
+          "name": "hybrid-array",
+          "version": "0.4.14",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate hybrid-array 0.4.14; LICENSE-MIT in crate hybrid-array 0.4.14",
+          "homepage": "https://github.com/RustCrypto/hybrid-array",
+          "texts": [
+            "texts/a9040321c3712d8f.txt",
+            "texts/70c9d40f1f9545c3.txt"
+          ]
+        },
+        {
           "id": "crate:iana-time-zone",
           "name": "iana-time-zone",
           "version": "0.1.65",
@@ -3745,7 +3897,7 @@
           "name": "image",
           "version": "0.25.10",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "BGI, YU-RIS",
+          "usedFor": "Artemis, BGI, YU-RIS",
           "source": "LICENSE-APACHE in crate image 0.25.10; LICENSE-MIT in crate image 0.25.10",
           "homepage": "https://github.com/image-rs/image",
           "texts": [
@@ -3901,7 +4053,7 @@
           "name": "itoa",
           "version": "1.0.18",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, Silky",
+          "usedFor": "Artemis, Siglus, FVP, BGI, Silky",
           "source": "LICENSE-APACHE in crate itoa 1.0.18; LICENSE-MIT in crate itoa 1.0.18",
           "homepage": "https://github.com/dtolnay/itoa",
           "texts": [
@@ -4078,6 +4230,19 @@
           ]
         },
         {
+          "id": "crate:libc@0.2.189",
+          "name": "libc",
+          "version": "0.2.189",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate libc 0.2.189; LICENSE-MIT in crate libc 0.2.189",
+          "homepage": "https://github.com/rust-lang/libc",
+          "texts": [
+            "texts/62c7a1e35f564068.txt",
+            "texts/123a331b5dbf04c3.txt"
+          ]
+        },
+        {
           "id": "crate:libc@0.2.191",
           "name": "libc",
           "version": "0.2.191",
@@ -4095,7 +4260,7 @@
           "name": "libloading",
           "version": "0.8.9",
           "spdx": "ISC",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL",
           "source": "LICENSE in crate libloading 0.8.9",
           "homepage": "https://github.com/nagisa/rust_libloading/",
           "texts": [
@@ -4153,6 +4318,19 @@
           ]
         },
         {
+          "id": "crate:link-cplusplus",
+          "name": "link-cplusplus",
+          "version": "1.0.12",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate link-cplusplus 1.0.12; LICENSE-MIT in crate link-cplusplus 1.0.12",
+          "homepage": "https://github.com/dtolnay/link-cplusplus",
+          "texts": [
+            "texts/62c7a1e35f564068.txt",
+            "texts/23f18e03dc49df91.txt"
+          ]
+        },
+        {
           "id": "crate:litemap",
           "name": "litemap",
           "version": "0.8.2",
@@ -4169,7 +4347,7 @@
           "name": "lock_api",
           "version": "0.4.14",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky",
           "source": "LICENSE-APACHE in crate lock_api 0.4.14; LICENSE-MIT in crate lock_api 0.4.14",
           "homepage": "https://github.com/Amanieu/parking_lot",
           "texts": [
@@ -4208,7 +4386,7 @@
           "name": "log",
           "version": "0.4.34",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "FVP, YU-RIS",
+          "usedFor": "Artemis, FVP, YU-RIS",
           "source": "LICENSE-APACHE in crate log 0.4.34; LICENSE-MIT in crate log 0.4.34",
           "homepage": "https://github.com/rust-lang/log",
           "texts": [
@@ -4402,7 +4580,7 @@
           "name": "memchr",
           "version": "2.8.3",
           "spdx": "Unlicense OR MIT",
-          "usedFor": "YU-RIS, Silky",
+          "usedFor": "Artemis, YU-RIS, Silky",
           "source": "COPYING in crate memchr 2.8.3; LICENSE-MIT in crate memchr 2.8.3; UNLICENSE in crate memchr 2.8.3",
           "homepage": "https://github.com/BurntSushi/memchr",
           "texts": [
@@ -4456,7 +4634,7 @@
           "name": "mikage-motion",
           "version": "0.1.0",
           "spdx": "GPL-3.0-or-later",
-          "usedFor": "Siglus, YU-RIS, Silky",
+          "usedFor": "Artemis, Siglus, YU-RIS, Silky",
           "source": "LICENSE in Mikage-Next/MikageMotion @ 84b451a; NOTICE.md in Mikage-Next/MikageMotion @ 84b451a",
           "homepage": "https://github.com/Mikage-Next/MikageMotion",
           "texts": [
@@ -4508,7 +4686,7 @@
           "name": "miniz_oxide",
           "version": "0.8.9",
           "spdx": "MIT OR Zlib OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE in crate miniz_oxide 0.8.9; LICENSE-APACHE.md in crate miniz_oxide 0.8.9; LICENSE-MIT.md in crate miniz_oxide 0.8.9; LICENSE-ZLIB.md in crate miniz_oxide 0.8.9",
           "homepage": "https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide",
           "texts": [
@@ -4546,11 +4724,35 @@
           ]
         },
         {
+          "id": "crate:mlua",
+          "name": "mlua",
+          "version": "0.10.5",
+          "spdx": "MIT",
+          "usedFor": "Artemis",
+          "source": "LICENSE in crate mlua 0.10.5",
+          "homepage": "https://github.com/mlua-rs/mlua",
+          "texts": [
+            "texts/63b61a30d3e3abcf.txt"
+          ]
+        },
+        {
+          "id": "crate:mlua-sys",
+          "name": "mlua-sys",
+          "version": "0.6.8",
+          "spdx": "MIT",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (MIT; no licence file for it in the crate)",
+          "homepage": "https://github.com/mlua-rs/mlua",
+          "texts": [
+            "texts/25c4576db4a90dda.txt"
+          ]
+        },
+        {
           "id": "crate:moxcms",
           "name": "moxcms",
           "version": "0.8.1",
           "spdx": "BSD-3-Clause OR Apache-2.0",
-          "usedFor": "BGI, YU-RIS",
+          "usedFor": "Artemis, BGI, YU-RIS",
           "source": "LICENSE-APACHE.md in crate moxcms 0.8.1; LICENSE.md in crate moxcms 0.8.1",
           "homepage": "https://github.com/awxkee/moxcms.git",
           "texts": [
@@ -4854,7 +5056,7 @@
           "name": "num-traits",
           "version": "0.2.19",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-APACHE in crate num-traits 0.2.19; LICENSE-MIT in crate num-traits 0.2.19",
           "homepage": "https://github.com/rust-num/num-traits",
           "texts": [
@@ -4916,7 +5118,7 @@
           "name": "objc2",
           "version": "0.6.4",
           "spdx": "MIT",
-          "usedFor": "Siglus, BGI, SoftPAL",
+          "usedFor": "Artemis, Siglus, BGI, SoftPAL",
           "source": "SPDX canonical text (MIT; no licence file for it in the crate)",
           "homepage": "https://github.com/madsmtm/objc2",
           "texts": [
@@ -4940,7 +5142,7 @@
           "name": "objc2-core-foundation",
           "version": "0.3.2",
           "spdx": "Zlib OR Apache-2.0 OR MIT",
-          "usedFor": "Siglus, BGI, YU-RIS, CMVS, SoftPAL",
+          "usedFor": "Artemis, Siglus, BGI, YU-RIS, CMVS, SoftPAL",
           "source": "SPDX canonical text (Zlib; no licence file for it in the crate); SPDX canonical text (Apache-2.0; no licence file for it in the crate); SPDX canonical text (MIT; no licence file for it in the crate)",
           "homepage": "https://github.com/madsmtm/objc2",
           "texts": [
@@ -4968,7 +5170,7 @@
           "name": "objc2-encode",
           "version": "4.1.0",
           "spdx": "MIT",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL",
           "source": "SPDX canonical text (MIT; no licence file for it in the crate)",
           "homepage": "https://github.com/madsmtm/objc2",
           "texts": [
@@ -4992,10 +5194,24 @@
           "name": "objc2-foundation",
           "version": "0.3.2",
           "spdx": "MIT",
-          "usedFor": "Siglus, BGI, YU-RIS, CMVS, SoftPAL",
+          "usedFor": "Artemis, Siglus, BGI, YU-RIS, CMVS, SoftPAL",
           "source": "SPDX canonical text (MIT; no licence file for it in the crate)",
           "homepage": "https://github.com/madsmtm/objc2",
           "texts": [
+            "texts/25c4576db4a90dda.txt"
+          ]
+        },
+        {
+          "id": "crate:objc2-io-surface",
+          "name": "objc2-io-surface",
+          "version": "0.3.2",
+          "spdx": "Zlib OR Apache-2.0 OR MIT",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (Zlib; no licence file for it in the crate); SPDX canonical text (Apache-2.0; no licence file for it in the crate); SPDX canonical text (MIT; no licence file for it in the crate)",
+          "homepage": "https://github.com/madsmtm/objc2",
+          "texts": [
+            "texts/bfb1112d49db5b1d.txt",
+            "texts/074e6e32c86a4c0e.txt",
             "texts/25c4576db4a90dda.txt"
           ]
         },
@@ -5004,7 +5220,7 @@
           "name": "objc2-metal",
           "version": "0.3.2",
           "spdx": "Zlib OR Apache-2.0 OR MIT",
-          "usedFor": "Siglus, BGI, YU-RIS, CMVS, SoftPAL",
+          "usedFor": "Artemis, Siglus, BGI, YU-RIS, CMVS, SoftPAL",
           "source": "SPDX canonical text (Zlib; no licence file for it in the crate); SPDX canonical text (Apache-2.0; no licence file for it in the crate); SPDX canonical text (MIT; no licence file for it in the crate)",
           "homepage": "https://github.com/madsmtm/objc2",
           "texts": [
@@ -5018,7 +5234,7 @@
           "name": "objc2-quartz-core",
           "version": "0.3.2",
           "spdx": "Zlib OR Apache-2.0 OR MIT",
-          "usedFor": "Siglus, BGI, YU-RIS, CMVS, SoftPAL",
+          "usedFor": "Artemis, Siglus, BGI, YU-RIS, CMVS, SoftPAL",
           "source": "SPDX canonical text (Zlib; no licence file for it in the crate); SPDX canonical text (Apache-2.0; no licence file for it in the crate); SPDX canonical text (MIT; no licence file for it in the crate)",
           "homepage": "https://github.com/madsmtm/objc2",
           "texts": [
@@ -5115,11 +5331,23 @@
           ]
         },
         {
+          "id": "crate:ordered-float",
+          "name": "ordered-float",
+          "version": "2.10.1",
+          "spdx": "MIT",
+          "usedFor": "Artemis",
+          "source": "LICENSE-MIT in crate ordered-float 2.10.1",
+          "homepage": "https://github.com/reem/rust-ordered-float",
+          "texts": [
+            "texts/f7715d38a3fa1b4a.txt"
+          ]
+        },
+        {
           "id": "crate:owned_ttf_parser@0.25.1",
           "name": "owned_ttf_parser",
           "version": "0.25.1",
           "spdx": "Apache-2.0",
-          "usedFor": "FVP, BGI, CMVS, SoftPAL",
+          "usedFor": "Artemis, FVP, BGI, CMVS, SoftPAL",
           "source": "LICENSE in crate owned_ttf_parser 0.25.1",
           "homepage": "https://github.com/alexheretic/owned-ttf-parser",
           "texts": [
@@ -5181,7 +5409,7 @@
           "name": "parking_lot",
           "version": "0.12.5",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky",
           "source": "LICENSE-APACHE in crate parking_lot 0.12.5; LICENSE-MIT in crate parking_lot 0.12.5",
           "homepage": "https://github.com/Amanieu/parking_lot",
           "texts": [
@@ -5194,7 +5422,7 @@
           "name": "parking_lot_core",
           "version": "0.9.12",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky",
           "source": "LICENSE-APACHE in crate parking_lot_core 0.9.12; LICENSE-MIT in crate parking_lot_core 0.9.12",
           "homepage": "https://github.com/Amanieu/parking_lot",
           "texts": [
@@ -5267,6 +5495,29 @@
           ]
         },
         {
+          "id": "crate:pf8",
+          "name": "pf8",
+          "version": "0.1.6",
+          "spdx": "MIT",
+          "usedFor": "Artemis",
+          "source": "LICENSE in path dependency artemis/crates/pf8 of the engine checkout",
+          "homepage": "https://github.com/sakarie9/pfs-rs",
+          "texts": [
+            "texts/3faed4d683918f9d.txt"
+          ]
+        },
+        {
+          "id": "crate:pfs-upk-rust",
+          "name": "pfs-upk-rust",
+          "version": "0.2.0",
+          "spdx": "MPL-2.0",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (MPL-2.0; no licence file for it in the crate)",
+          "texts": [
+            "texts/3f3d9e0024b1921b.txt"
+          ]
+        },
+        {
           "id": "crate:pin-project-lite@0.2.17",
           "name": "pin-project-lite",
           "version": "0.2.17",
@@ -5322,7 +5573,7 @@
           "name": "png",
           "version": "0.18.1",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "BGI, YU-RIS",
+          "usedFor": "Artemis, BGI, YU-RIS",
           "source": "LICENSE-APACHE in crate png 0.18.1; LICENSE-MIT in crate png 0.18.1",
           "homepage": "https://github.com/image-rs/image-png",
           "texts": [
@@ -5490,7 +5741,7 @@
           "name": "pxfm",
           "version": "0.1.30",
           "spdx": "BSD-3-Clause OR Apache-2.0",
-          "usedFor": "YU-RIS",
+          "usedFor": "Artemis, YU-RIS",
           "source": "LICENSE-APACHE.md in crate pxfm 0.1.30; LICENSE.md in crate pxfm 0.1.30",
           "homepage": "https://github.com/awxkee/pxfm",
           "texts": [
@@ -5894,7 +6145,7 @@
           "name": "rtrb",
           "version": "0.3.6",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "YU-RIS",
+          "usedFor": "Artemis, YU-RIS",
           "source": "LICENSE-APACHE in crate rtrb 0.3.6; LICENSE-MIT in crate rtrb 0.3.6",
           "homepage": "https://github.com/mgeier/rtrb",
           "texts": [
@@ -6031,7 +6282,7 @@
           "name": "rustc-hash",
           "version": "2.1.3",
           "spdx": "Apache-2.0 OR MIT",
-          "usedFor": "YU-RIS",
+          "usedFor": "Artemis, YU-RIS",
           "source": "LICENSE-APACHE in crate rustc-hash 2.1.3; LICENSE-MIT in crate rustc-hash 2.1.3",
           "homepage": "https://github.com/rust-lang/rustc-hash",
           "texts": [
@@ -6160,7 +6411,7 @@
           "name": "same-file",
           "version": "1.0.6",
           "spdx": "Unlicense OR MIT",
-          "usedFor": "BGI",
+          "usedFor": "Artemis, BGI",
           "source": "COPYING in crate same-file 1.0.6; LICENSE-MIT in crate same-file 1.0.6; UNLICENSE in crate same-file 1.0.6",
           "homepage": "https://github.com/BurntSushi/same-file",
           "texts": [
@@ -6174,7 +6425,7 @@
           "name": "scopeguard",
           "version": "1.2.0",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-APACHE in crate scopeguard 1.2.0; LICENSE-MIT in crate scopeguard 1.2.0",
           "homepage": "https://github.com/bluss/scopeguard",
           "texts": [
@@ -6213,12 +6464,24 @@
           "name": "serde",
           "version": "1.0.229",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Silky",
+          "usedFor": "Artemis, Silky",
           "source": "LICENSE-APACHE in crate serde 1.0.229; LICENSE-MIT in crate serde 1.0.229",
           "homepage": "https://github.com/serde-rs/serde",
           "texts": [
             "texts/62c7a1e35f564068.txt",
             "texts/23f18e03dc49df91.txt"
+          ]
+        },
+        {
+          "id": "crate:serde-value",
+          "name": "serde-value",
+          "version": "0.7.0",
+          "spdx": "MIT",
+          "usedFor": "Artemis",
+          "source": "COPYING in crate serde-value 0.7.0",
+          "homepage": "https://github.com/arcnmx/serde-value",
+          "texts": [
+            "texts/494d714b99fdedc1.txt"
           ]
         },
         {
@@ -6239,7 +6502,7 @@
           "name": "serde_core",
           "version": "1.0.229",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Silky",
+          "usedFor": "Artemis, Silky",
           "source": "LICENSE-APACHE in crate serde_core 1.0.229; LICENSE-MIT in crate serde_core 1.0.229",
           "homepage": "https://github.com/serde-rs/serde",
           "texts": [
@@ -6287,6 +6550,19 @@
           ]
         },
         {
+          "id": "crate:serde_json@1.0.151",
+          "name": "serde_json",
+          "version": "1.0.151",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate serde_json 1.0.151; LICENSE-MIT in crate serde_json 1.0.151",
+          "homepage": "https://github.com/serde-rs/json",
+          "texts": [
+            "texts/62c7a1e35f564068.txt",
+            "texts/23f18e03dc49df91.txt"
+          ]
+        },
+        {
           "id": "crate:serde_json@1.0.154",
           "name": "serde_json",
           "version": "1.0.154",
@@ -6313,7 +6589,7 @@
           ]
         },
         {
-          "id": "crate:sha1",
+          "id": "crate:sha1@0.10.7",
           "name": "sha1",
           "version": "0.10.7",
           "spdx": "MIT OR Apache-2.0",
@@ -6323,6 +6599,19 @@
           "texts": [
             "texts/a9040321c3712d8f.txt",
             "texts/b4eb00df6e2a4d22.txt"
+          ]
+        },
+        {
+          "id": "crate:sha1@0.11.0",
+          "name": "sha1",
+          "version": "0.11.0",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate sha1 0.11.0; LICENSE-MIT in crate sha1 0.11.0",
+          "homepage": "https://github.com/RustCrypto/hashes",
+          "texts": [
+            "texts/a9040321c3712d8f.txt",
+            "texts/831e0f43ad0bf014.txt"
           ]
         },
         {
@@ -6336,6 +6625,30 @@
           "texts": [
             "texts/a9040321c3712d8f.txt",
             "texts/b4eb00df6e2a4d22.txt"
+          ]
+        },
+        {
+          "id": "crate:shaderc",
+          "name": "shaderc",
+          "version": "0.10.1",
+          "spdx": "Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (Apache-2.0; no licence file for it in the crate)",
+          "homepage": "https://github.com/google/shaderc-rs",
+          "texts": [
+            "texts/074e6e32c86a4c0e.txt"
+          ]
+        },
+        {
+          "id": "crate:shaderc-sys",
+          "name": "shaderc-sys",
+          "version": "0.10.1",
+          "spdx": "Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (Apache-2.0; no licence file for it in the crate)",
+          "homepage": "https://github.com/google/shaderc-rs",
+          "texts": [
+            "texts/074e6e32c86a4c0e.txt"
           ]
         },
         {
@@ -6379,7 +6692,7 @@
           "name": "simd-adler32",
           "version": "0.3.10",
           "spdx": "MIT",
-          "usedFor": "YU-RIS, CMVS, Silky, BSXX",
+          "usedFor": "Artemis, YU-RIS, CMVS, Silky, BSXX",
           "source": "LICENSE.md in crate simd-adler32 0.3.10",
           "homepage": "https://github.com/mcountryman/simd-adler32",
           "texts": [
@@ -6466,7 +6779,7 @@
           "name": "smallvec",
           "version": "1.15.2",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "BGI",
+          "usedFor": "Artemis, BGI",
           "source": "LICENSE-APACHE in crate smallvec 1.15.2; LICENSE-MIT in crate smallvec 1.15.2",
           "homepage": "https://github.com/servo/rust-smallvec",
           "texts": [
@@ -6576,7 +6889,7 @@
           ]
         },
         {
-          "id": "crate:spirv",
+          "id": "crate:spirv@0.3.0+sdk-1.3.268.0",
           "name": "spirv",
           "version": "0.3.0+sdk-1.3.268.0",
           "spdx": "Apache-2.0",
@@ -6584,6 +6897,44 @@
           "source": "SPDX canonical text (Apache-2.0; no licence file for it in the crate)",
           "homepage": "https://github.com/gfx-rs/rspirv",
           "texts": [
+            "texts/074e6e32c86a4c0e.txt"
+          ]
+        },
+        {
+          "id": "crate:spirv@0.4.0+sdk-1.4.341.0",
+          "name": "spirv",
+          "version": "0.4.0+sdk-1.4.341.0",
+          "spdx": "Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (Apache-2.0; no licence file for it in the crate)",
+          "homepage": "https://github.com/gfx-rs/rspirv",
+          "texts": [
+            "texts/074e6e32c86a4c0e.txt"
+          ]
+        },
+        {
+          "id": "crate:spirv-cross-sys",
+          "name": "spirv-cross-sys",
+          "version": "0.7.2+38681a3",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (MIT; no licence file for it in the crate); SPDX canonical text (Apache-2.0; no licence file for it in the crate)",
+          "homepage": "https://github.com/SnowflakePowered/spirv-cross2",
+          "texts": [
+            "texts/25c4576db4a90dda.txt",
+            "texts/074e6e32c86a4c0e.txt"
+          ]
+        },
+        {
+          "id": "crate:spirv-cross2",
+          "name": "spirv-cross2",
+          "version": "0.7.1",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "SPDX canonical text (MIT; no licence file for it in the crate); SPDX canonical text (Apache-2.0; no licence file for it in the crate)",
+          "homepage": "https://github.com/SnowflakePowered/spirv-cross2",
+          "texts": [
+            "texts/25c4576db4a90dda.txt",
             "texts/074e6e32c86a4c0e.txt"
           ]
         },
@@ -6899,7 +7250,7 @@
           "name": "thiserror",
           "version": "1.0.69",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, SoftPAL",
+          "usedFor": "Artemis, Siglus, FVP, BGI, SoftPAL",
           "source": "LICENSE-APACHE in crate thiserror 1.0.69; LICENSE-MIT in crate thiserror 1.0.69",
           "homepage": "https://github.com/dtolnay/thiserror",
           "texts": [
@@ -6914,6 +7265,19 @@
           "spdx": "MIT OR Apache-2.0",
           "usedFor": "Siglus, BGI, SoftPAL",
           "source": "LICENSE-APACHE in crate thiserror 2.0.18; LICENSE-MIT in crate thiserror 2.0.18",
+          "homepage": "https://github.com/dtolnay/thiserror",
+          "texts": [
+            "texts/62c7a1e35f564068.txt",
+            "texts/23f18e03dc49df91.txt"
+          ]
+        },
+        {
+          "id": "crate:thiserror@2.0.19",
+          "name": "thiserror",
+          "version": "2.0.19",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate thiserror 2.0.19; LICENSE-MIT in crate thiserror 2.0.19",
           "homepage": "https://github.com/dtolnay/thiserror",
           "texts": [
             "texts/62c7a1e35f564068.txt",
@@ -7204,7 +7568,7 @@
           "name": "ttf-parser",
           "version": "0.25.1",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-APACHE in crate ttf-parser 0.25.1; LICENSE-MIT in crate ttf-parser 0.25.1",
           "homepage": "https://github.com/harfbuzz/ttf-parser",
           "texts": [
@@ -7250,11 +7614,24 @@
           ]
         },
         {
+          "id": "crate:typeid",
+          "name": "typeid",
+          "version": "1.0.3",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "Artemis",
+          "source": "LICENSE-APACHE in crate typeid 1.0.3; LICENSE-MIT in crate typeid 1.0.3",
+          "homepage": "https://github.com/dtolnay/typeid",
+          "texts": [
+            "texts/62c7a1e35f564068.txt",
+            "texts/23f18e03dc49df91.txt"
+          ]
+        },
+        {
           "id": "crate:typenum",
           "name": "typenum",
           "version": "1.20.1",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "YU-RIS, SoftPAL, BSXX",
+          "usedFor": "Artemis, YU-RIS, SoftPAL, BSXX",
           "source": "LICENSE-APACHE in crate typenum 1.20.1; LICENSE-MIT in crate typenum 1.20.1",
           "homepage": "https://github.com/paholg/typenum",
           "texts": [
@@ -7574,7 +7951,7 @@
           "name": "walkdir",
           "version": "2.5.0",
           "spdx": "Unlicense OR MIT",
-          "usedFor": "BGI",
+          "usedFor": "Artemis, BGI",
           "source": "COPYING in crate walkdir 2.5.0; LICENSE-MIT in crate walkdir 2.5.0; UNLICENSE in crate walkdir 2.5.0",
           "homepage": "https://github.com/BurntSushi/walkdir",
           "texts": [
@@ -8251,7 +8628,7 @@
           "name": "zmij",
           "version": "1.0.23",
           "spdx": "MIT",
-          "usedFor": "Silky, BSXX",
+          "usedFor": "Artemis, Silky, BSXX",
           "source": "LICENSE-MIT in crate zmij 1.0.23",
           "homepage": "https://github.com/dtolnay/zmij",
           "texts": [

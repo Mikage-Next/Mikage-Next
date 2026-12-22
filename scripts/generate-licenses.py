@@ -601,7 +601,7 @@ def crate_item(key, record, manual, store, offline, multi_version):
     include = policy["path_crate_includes"].get(name)
     override = policy["overrides"].get(name, {})
     manifest_dir = os.path.dirname(package["manifest_path"])
-    expression = package.get("license")
+    expression = package.get("license") or override.get("spdx")
     if expression:
         expression = policy["spdx_aliases"].get(expression, expression)
         expression = expression.replace("/", " OR ") if "/" in expression and " " not in expression else expression
