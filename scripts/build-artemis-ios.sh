@@ -1,163 +1,141 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Builds the pinned openArtemis fork as ArtemisRuntime.xcframework. It links
-# the shared SDL3.xcframework and FFmpeg.xcframework, so build those first.
+# Builds the pinned MikageArt3m1s runtime (Artemis, Rust) as
+# ArtemisRuntime.xcframework: one dynamic framework per SDK holding the
+# mikage-artemis cdylib. It needs a Rust toolchain with the iOS targets
+# (rustup target add aarch64-apple-ios aarch64-apple-ios-sim), and cmake and
+# python3 (ninja too if present) because shaderc is built from source. The
+# runtime draws with Metal, the app pulls its sound, and movies are decoded
+# by the shared FFmpeg.xcframework, so build that first
+# (scripts/build-ffmpeg-ios.sh).
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SOURCE_DIR="${PROJECT_DIR}/Engine/ArtemisRuntime/Source"
-SDL_HOST_DIR="${PROJECT_DIR}/Engine/MikageSDLHost"
+HEADER="${SOURCE_DIR}/crates/mikage-artemis/include/mikage_artemis.h"
 BUILD_ROOT="${PROJECT_DIR}/build/artemis"
 OUTPUT="${PROJECT_DIR}/build/ArtemisRuntime.xcframework"
-SDL3_XCFRAMEWORK="${PROJECT_DIR}/build/SDL3.xcframework"
-# Matches build-sdl3-ios.sh and the iOS vcpkg triplets.
-DEPLOYMENT_TARGET="13.0"
+DEPLOYMENT_TARGET="15.0"
+CRATE="mikage-artemis"
+LIBRARY="mikage_artemis"
+FRAMEWORK_NAME="ArtemisRuntime"
 
 if [[ -e "${OUTPUT}" ]]; then
     echo "${OUTPUT} already exists; remove the generated build directory before rebuilding." >&2
     exit 1
 fi
 
-if [[ ! -f "${SOURCE_DIR}/src/mikage/CMakeLists.txt" ]]; then
-    echo "openArtemis source submodule is missing. Run: git submodule update --init Engine/ArtemisRuntime/Source" >&2
+if [[ ! -f "${SOURCE_DIR}/Cargo.toml" || ! -f "${HEADER}" ]]; then
+    echo "MikageArt3m1s source submodule is missing. Run: git submodule update --init Engine/ArtemisRuntime/Source" >&2
     exit 1
 fi
 
-if [[ ! -f "${SDL3_XCFRAMEWORK}/ios-arm64/SDL3.framework/SDL3" ]]; then
-    echo "Shared SDL3 is missing. Run: bash scripts/build-sdl3-ios.sh" >&2
-    exit 1
-fi
+for tool in cargo cmake python3; do
+    command -v "${tool}" >/dev/null 2>&1 || { echo "${tool} not found; it is needed to build ${CRATE}." >&2; exit 1; }
+done
 
-# The same vcpkg the KiriKiri build uses: the runner's, or a checkout at the
-# shared baseline.
-VCPKG_BASELINE="8e8dfb4ba483886936ded5ca201b500b8d8b0096"
-if [[ -n "${VCPKG_ROOT:-}" && -x "${VCPKG_ROOT}/vcpkg" ]]; then
-    :
-elif [[ -n "${VCPKG_INSTALLATION_ROOT:-}" && -x "${VCPKG_INSTALLATION_ROOT}/vcpkg" ]]; then
-    VCPKG_ROOT="${VCPKG_INSTALLATION_ROOT}"
-else
-    VCPKG_ROOT="${PROJECT_DIR}/build/vcpkg-${VCPKG_BASELINE}"
-    if [[ ! -x "${VCPKG_ROOT}/vcpkg" ]]; then
-        git init "${VCPKG_ROOT}"
-        git -C "${VCPKG_ROOT}" remote add origin https://github.com/microsoft/vcpkg.git
-        git -C "${VCPKG_ROOT}" fetch --depth 1 origin "${VCPKG_BASELINE}"
-        git -C "${VCPKG_ROOT}" checkout --detach FETCH_HEAD
-        "${VCPKG_ROOT}/bootstrap-vcpkg.sh" -disableMetrics
-    fi
-fi
-export VCPKG_ROOT VCPKG_DISABLE_METRICS=1
-
-# Movies are decoded with the shared FFmpeg.xcframework the app embeds once for
-# every engine (scripts/build-ffmpeg-ios.sh).
+# The shared FFmpeg.xcframework that the app embeds once for every engine.
 FFMPEG_XCFRAMEWORK="${PROJECT_DIR}/build/FFmpeg.xcframework"
 if [[ ! -f "${FFMPEG_XCFRAMEWORK}/ios-arm64/FFmpeg.framework/FFmpeg" || ! -f "${FFMPEG_XCFRAMEWORK}/ios-arm64-simulator/FFmpeg.framework/FFmpeg" ]]; then
     echo "Shared FFmpeg is missing. Run: bash scripts/build-ffmpeg-ios.sh" >&2
     exit 1
 fi
 
-# openArtemis's own dependencies (freetype, libpng, libjpeg-turbo,
-# libvorbis, libtheora, physfs) come from its manifest, which leaves SDL3
-# and FFmpeg out on iOS. Its iOS triplets match KiriKiri's, so packages both
-# use come from the shared binary cache. One installed tree per SDK, as for
-# KiriKiri.
-ARTEMIS_INSTALLED_ROOT="${PROJECT_DIR}/build/artemis-vcpkg-installed"
-
-# Compile through ccache, set up as in build-krkr-ios.sh: the Xcode generator
-# ignores CMAKE_<LANG>_COMPILER_LAUNCHER, so Xcode's CC/CXX settings point at
-# wrappers that carry the ccache settings themselves.
-cmake_launcher_args=()
-if command -v ccache >/dev/null 2>&1; then
-    export CCACHE_DIR="${CCACHE_DIR:-${PROJECT_DIR}/build/artemis-ccache}"
-    export CCACHE_BASEDIR="${PROJECT_DIR}"
-    export CCACHE_SLOPPINESS="clang_index_store,ivfsoverlay,modules,include_file_ctime,include_file_mtime,pch_defines,time_macros,system_headers"
-    export CCACHE_DEPEND=true
-    export CCACHE_MAXSIZE="${CCACHE_MAXSIZE:-1G}"
-    ccache_bin="${PROJECT_DIR}/build/artemis-ccache-bin"
-    mkdir -p "${ccache_bin}"
-    for tool in clang clang++; do
-        cat > "${ccache_bin}/${tool}" <<EOF
-#!/bin/sh
-export CCACHE_DIR='${CCACHE_DIR}' CCACHE_BASEDIR='${CCACHE_BASEDIR}'
-export CCACHE_SLOPPINESS='${CCACHE_SLOPPINESS}' CCACHE_MAXSIZE='${CCACHE_MAXSIZE}' CCACHE_DEPEND=true
-export CCACHE_LOGFILE='${PROJECT_DIR}/build/artemis-ccache.log'
-exec '$(command -v ccache)' '$(xcrun -f "${tool}")' "\$@"
-EOF
-        chmod +x "${ccache_bin}/${tool}"
-    done
-    cmake_launcher_args=(
-        -DCMAKE_XCODE_ATTRIBUTE_CC="${ccache_bin}/clang"
-        -DCMAKE_XCODE_ATTRIBUTE_CXX="${ccache_bin}/clang++"
-        -DCMAKE_XCODE_ATTRIBUTE_LD="$(xcrun -f clang)"
-        -DCMAKE_XCODE_ATTRIBUTE_LDPLUSPLUS="$(xcrun -f clang++)"
-        -DCMAKE_XCODE_ATTRIBUTE_CLANG_ENABLE_EXPLICIT_MODULES=NO
-        -DCMAKE_XCODE_ATTRIBUTE_COMPILER_INDEX_STORE_ENABLE=NO
-    )
-    ccache --zero-stats
-fi
+export IPHONEOS_DEPLOYMENT_TARGET="${DEPLOYMENT_TARGET}"
+export CARGO_TARGET_DIR="${BUILD_ROOT}/target"
+# One codegen unit with thin LTO makes the framework noticeably smaller.
+export CARGO_PROFILE_RELEASE_LTO=thin CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
 
 build_slice() {
-    local sdk="$1"
-    local triplet="$2"
-    local sdl3_slice="$3"
-    local installed_dir="$4"
-    local ffmpeg_slice="$5"
-    local build_dir="${BUILD_ROOT}/${sdk}"
-    mkdir -p "${installed_dir}"
-    "${VCPKG_ROOT}/vcpkg" install \
-        --x-manifest-root="${SOURCE_DIR}" \
-        --x-install-root="${installed_dir}" \
-        --overlay-triplets="${SOURCE_DIR}/cmake/triplets" \
-        --triplet="${triplet}"
-    cmake -S "${SOURCE_DIR}" -B "${build_dir}" -G Xcode \
-        -DCMAKE_SYSTEM_NAME=iOS \
-        -DCMAKE_OSX_SYSROOT="${sdk}" \
-        -DCMAKE_OSX_ARCHITECTURES=arm64 \
-        -DCMAKE_OSX_DEPLOYMENT_TARGET="${DEPLOYMENT_TARGET}" \
-        -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO \
-        -DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" \
-        -DVCPKG_TARGET_TRIPLET="${triplet}" \
-        -DVCPKG_OVERLAY_TRIPLETS="${SOURCE_DIR}/cmake/triplets" \
-        -DVCPKG_INSTALLED_DIR="${installed_dir}" \
-        -DVCPKG_MANIFEST_INSTALL=OFF \
-        -DOA_MIKAGE_RUNTIME=ON \
-        -DOA_BUILD_TOOLS=OFF \
-        -DOA_ENABLE_TESTS=OFF \
-        -DOA_SDL3_FRAMEWORK="${SDL3_XCFRAMEWORK}/${sdl3_slice}/SDL3.framework" \
-        -DOA_FFMPEG_FRAMEWORK="${FFMPEG_XCFRAMEWORK}/${ffmpeg_slice}/FFmpeg.framework" \
-        -DMIKAGE_SDL_HOST_DIR="${SDL_HOST_DIR}" \
-        ${cmake_launcher_args[@]+"${cmake_launcher_args[@]}"}
-    cmake --build "${build_dir}" --config Release --target ArtemisRuntime --parallel
+    local target="$1"
+    local slice="$2"
+    local sdk="$3"
+    local clang_target="$4"
+    echo "Building ${CRATE} for ${target}"
+    local sdk_path
+    sdk_path="$(xcrun --sdk "${sdk}" --show-sdk-path)"
+
+    # ffmpeg-sys-next takes a prebuilt FFmpeg as FFMPEG_DIR/include and
+    # FFMPEG_DIR/lib. Every library it asks for is the one shared framework
+    # binary, whose install name is @rpath/FFmpeg.framework/FFmpeg.
+    local ffmpeg_framework="${FFMPEG_XCFRAMEWORK}/${slice}/FFmpeg.framework"
+    local ffmpeg_dir="${BUILD_ROOT}/${slice}/ffmpeg"
+    rm -rf "${ffmpeg_dir}"
+    mkdir -p "${ffmpeg_dir}/lib"
+    ln -s "${ffmpeg_framework}/Headers" "${ffmpeg_dir}/include"
+    local name
+    for name in avcodec avformat avutil swscale swresample; do
+        ln -s "${ffmpeg_framework}/FFmpeg" "${ffmpeg_dir}/lib/lib${name}.dylib"
+    done
+
+    # bindgen reads the FFmpeg headers for the iOS SDK. SDKROOT stays unset:
+    # ffmpeg-sys-next also compiles and runs a probe program on the host,
+    # and rustc, cc and cmake find the iOS SDK themselves.
+    local bindgen_var="BINDGEN_EXTRA_CLANG_ARGS_${target//-/_}"
+
+    # Only the dynamic library: its exports are the C API.
+    env FFMPEG_DIR="${ffmpeg_dir}" \
+        "${bindgen_var}=--target=${clang_target} -isysroot '${sdk_path}'" \
+        cargo rustc --manifest-path "${SOURCE_DIR}/Cargo.toml" \
+            -p "${CRATE}" --lib --release --locked \
+            --target "${target}" --crate-type cdylib
+
+    local dylib="${CARGO_TARGET_DIR}/${target}/release/lib${LIBRARY}.dylib"
+    if [[ ! -f "${dylib}" ]]; then
+        echo "cargo did not produce ${dylib}." >&2
+        exit 1
+    fi
+
+    local framework="${BUILD_ROOT}/${slice}/${FRAMEWORK_NAME}.framework"
+    rm -rf "${framework}"
+    mkdir -p "${framework}/Headers" "${framework}/Modules"
+    cp "${dylib}" "${framework}/${FRAMEWORK_NAME}"
+    install_name_tool -id "@rpath/${FRAMEWORK_NAME}.framework/${FRAMEWORK_NAME}" "${framework}/${FRAMEWORK_NAME}"
+    cp "${HEADER}" "${framework}/Headers/"
+    cat > "${framework}/Headers/${FRAMEWORK_NAME}.h" <<'EOT'
+#include "mikage_artemis.h"
+EOT
+    cat > "${framework}/Modules/module.modulemap" <<EOT
+framework module ${FRAMEWORK_NAME} {
+    umbrella header "${FRAMEWORK_NAME}.h"
+    export *
 }
+EOT
+    local platform="iPhoneOS"
+    [[ "${sdk}" == "iphonesimulator" ]] && platform="iPhoneSimulator"
+    cat > "${framework}/Info.plist" <<EOT
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleExecutable</key><string>${FRAMEWORK_NAME}</string>
+    <key>CFBundleIdentifier</key><string>moe.cheney233.mikage.ArtemisRuntime</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleName</key><string>${FRAMEWORK_NAME}</string>
+    <key>CFBundlePackageType</key><string>FMWK</string>
+    <key>CFBundleShortVersionString</key><string>1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>CFBundleSupportedPlatforms</key><array><string>${platform}</string></array>
+    <key>MinimumOSVersion</key><string>${DEPLOYMENT_TARGET}</string>
+</dict>
+</plist>
+EOT
 
-build_slice iphoneos arm64-ios ios-arm64 \
-    "${ARTEMIS_INSTALLED_ROOT}/device" ios-arm64
-build_slice iphonesimulator arm64-ios-simulator ios-arm64-simulator \
-    "${ARTEMIS_INSTALLED_ROOT}/simulator" ios-arm64-simulator
-
-DEVICE_FRAMEWORK="${BUILD_ROOT}/iphoneos/src/mikage/Release-iphoneos/ArtemisRuntime.framework"
-SIMULATOR_FRAMEWORK="${BUILD_ROOT}/iphonesimulator/src/mikage/Release-iphonesimulator/ArtemisRuntime.framework"
-for framework in "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}"; do
-    binary="${framework}/ArtemisRuntime"
-    if [[ ! -f "${binary}" ]]; then
-        echo "ArtemisRuntime.framework was not produced at ${framework}." >&2
-        find "${BUILD_ROOT}" -name "ArtemisRuntime.framework" -maxdepth 6 >&2 || true
-        exit 1
-    fi
-    if [[ "$(otool -D "${binary}" | tail -n 1)" != "@rpath/ArtemisRuntime.framework/ArtemisRuntime" ]]; then
-        echo "Unexpected ArtemisRuntime install name: $(otool -D "${binary}" | tail -n 1)" >&2
-        exit 1
-    fi
-    # SDL comes from the app's shared SDL3.framework; a copy compiled in
-    # would register a second set of SDL UIKit classes.
-    if nm -U "${binary}" | grep "_OBJC_CLASS_\$_SDL_uikit" >/dev/null; then
-        echo "${binary} contains its own SDL UIKit code." >&2
-        exit 1
-    fi
-    if ! otool -L "${binary}" | grep "@rpath/SDL3.framework/SDL3" >/dev/null; then
-        echo "${binary} does not link the shared SDL3.framework." >&2
-        exit 1
-    fi
+    local binary="${framework}/${FRAMEWORK_NAME}"
+    for symbol in artemis_abi_version artemis_last_error artemis_set_log_callback artemis_register_font \
+        artemis_clear_fonts artemis_open artemis_platform artemis_screen_size artemis_set_surface \
+        artemis_detach_surface artemis_step artemis_pointer artemis_touch artemis_wheel artemis_key \
+        artemis_set_focused artemis_run_command artemis_controls artemis_next_event artemis_answer_dialog \
+        artemis_capture artemis_audio artemis_audio_sample_rate artemis_audio_render artemis_audio_release \
+        artemis_close; do
+        if ! nm -gU "${binary}" | grep " _${symbol}$" >/dev/null; then
+            echo "${binary} does not export ${symbol}." >&2
+            exit 1
+        fi
+    done
+    # FFmpeg comes from the shared framework, not a copy of its own.
     if ! otool -L "${binary}" | grep "@rpath/FFmpeg.framework/FFmpeg" >/dev/null; then
         echo "${binary} does not link the shared FFmpeg.framework." >&2
         exit 1
@@ -166,33 +144,21 @@ for framework in "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}"; do
         echo "${binary} still contains its own FFmpeg." >&2
         exit 1
     fi
-    if ! nm -gU "${binary}" | grep " _MikageArtemisStart$" >/dev/null; then
-        echo "${binary} does not export the Mikage host API." >&2
-        exit 1
-    fi
-    if nm -gU "${binary}" | grep -E " _(SDL_App[A-Za-z]+|MikageSDLHost[A-Za-z]+)$" >/dev/null; then
-        echo "${binary} exports engine symbols; only the host API should be visible." >&2
-        exit 1
-    fi
-done
+}
+
+build_slice aarch64-apple-ios ios-arm64 iphoneos "arm64-apple-ios${DEPLOYMENT_TARGET}"
+build_slice aarch64-apple-ios-sim ios-arm64-simulator iphonesimulator "arm64-apple-ios${DEPLOYMENT_TARGET}-simulator"
 
 # Drop local symbols: they only take space in the app (several MB per
 # framework). Exported symbols, which the app and dyld use, stay.
-for framework in "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}"; do
+for framework in "${BUILD_ROOT}/ios-arm64/${FRAMEWORK_NAME}.framework" "${BUILD_ROOT}/ios-arm64-simulator/${FRAMEWORK_NAME}.framework"; do
     strip -x "${framework}/$(basename "${framework}" .framework)"
 done
 
 xcodebuild -create-xcframework \
-    -framework "${DEVICE_FRAMEWORK}" \
-    -framework "${SIMULATOR_FRAMEWORK}" \
+    -framework "${BUILD_ROOT}/ios-arm64/${FRAMEWORK_NAME}.framework" \
+    -framework "${BUILD_ROOT}/ios-arm64-simulator/${FRAMEWORK_NAME}.framework" \
     -output "${OUTPUT}"
 
 test -f "${OUTPUT}/Info.plist"
-if command -v ccache >/dev/null 2>&1; then
-    ccache --show-stats --verbose
-    if [[ -f "${PROJECT_DIR}/build/artemis-ccache.log" ]]; then
-        grep -E "Result: |unsupported|Unsupported|Failed|Disabling" "${PROJECT_DIR}/build/artemis-ccache.log" \
-            | sed -E 's/^\[[^]]*\] //' | sort | uniq -c | sort -rn | head -n 20 || true
-    fi
-fi
 echo "Created ${OUTPUT}"

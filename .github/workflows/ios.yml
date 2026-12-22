@@ -40,7 +40,7 @@ jobs:
       - name: Record ONScripter runtime revision
         id: ons-revision
         run: echo "rev=$(git rev-parse HEAD:Engine/ONSRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record openArtemis runtime revision
+      - name: Record Artemis runtime revision
         id: artemis-revision
         run: echo "rev=$(git rev-parse HEAD:Engine/ArtemisRuntime/Source)" >> "$GITHUB_OUTPUT"
       - name: Record Ren'Py runtime revision
@@ -297,7 +297,7 @@ jobs:
           path: build/SDL3.xcframework
           key: ${{ steps.cache-sdl3.outputs.cache-primary-key }}
       # One FFmpeg.xcframework is embedded in the app and shared by KiriKiri,
-      # ONScripter, openArtemis, Ren'Py and Siglus. It only depends on the
+      # ONScripter, Artemis, Ren'Py and Siglus. It only depends on the
       # pinned release tarball, the component list, its patches, this script
       # and the toolchain.
       - name: Restore shared FFmpeg framework
@@ -358,41 +358,46 @@ jobs:
         with:
           path: build/ONSRuntime.xcframework
           key: ${{ steps.cache-ons-runtime.outputs.cache-primary-key }}
-      # openArtemis links the shared SDL3 and FFmpeg frameworks; its other
-      # dependencies come from its own vcpkg manifest, with triplets that
-      # match KRKR's so the binary cache is shared.
-      - name: Restore openArtemis runtime framework
+      # Artemis: the MikageArt3m1s runtime (Rust, Metal) as a dynamic
+      # framework of its own, linking the shared FFmpeg.xcframework.
+      - name: Restore Artemis runtime framework
         id: cache-artemis-runtime
         uses: actions/cache/restore@v4
         with:
           path: build/ArtemisRuntime.xcframework
-          key: artemis-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-artemis-ios.sh', 'scripts/build-sdl3-ios.sh', 'Engine/MikageSDLHost/**', 'scripts/build-ffmpeg-ios.sh', 'Engine/FFmpeg/**') }}-${{ steps.artemis-revision.outputs.rev }}-${{ steps.sdl3-revision.outputs.rev }}
-      # openArtemis's own vcpkg packages are not in the KRKR archive cache
-      # (that key rarely misses, so it is seldom saved again); keep its
-      # installed trees on an exact key instead.
-      - name: Cache openArtemis installed dependencies
+          key: artemis-runtime-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-artemis-ios.sh', 'scripts/build-ffmpeg-ios.sh', 'Engine/FFmpeg/**') }}-${{ steps.artemis-revision.outputs.rev }}
+      - name: Install Rust for Artemis
+        if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
+        run: |
+          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
+          rustup default stable
+          rustc --version
+      # shaderc is built from source.
+      - name: Install build tools for Artemis
+        if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
+        run: |
+          command -v cmake >/dev/null || brew install cmake
+          command -v ninja >/dev/null || brew install ninja
+      - name: Cache Artemis Rust builds
         if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
         uses: actions/cache@v4
         with:
-          path: build/artemis-vcpkg-installed
-          key: artemis-vcpkg-installed-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/ArtemisRuntime/Source/vcpkg.json', 'Engine/ArtemisRuntime/Source/cmake/triplets/arm64-ios.cmake', 'Engine/ArtemisRuntime/Source/cmake/triplets/arm64-ios-simulator.cmake') }}
-      # Compiler results, so a small engine change recompiles only what it
-      # touches (same ccache setup as KRKR).
-      - name: Cache openArtemis compilation results
-        if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: build/artemis-ccache
-          key: artemis-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ steps.artemis-revision.outputs.rev }}-${{ hashFiles('Engine/MikageSDLHost/**', 'scripts/build-artemis-ios.sh') }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            build/artemis/target
+          key: artemis-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/ArtemisRuntime/Source/Cargo.lock') }}-${{ steps.artemis-revision.outputs.rev }}
           restore-keys: |
-            artemis-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build openArtemis runtime framework
+            artemis-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/ArtemisRuntime/Source/Cargo.lock') }}-
+            artemis-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
+      - name: Build Artemis runtime framework
         if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
         run: |
           mkdir -p build
           set -o pipefail
           bash scripts/build-artemis-ios.sh 2>&1 | tee build/artemis-runtime-build.log
-      - name: Save openArtemis runtime framework
+      - name: Save Artemis runtime framework
         if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:

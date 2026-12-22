@@ -1323,7 +1323,7 @@ public enum GameScanner {
             let names = Set(try rootFiles(in: directory).map { normalized($0.lastPathComponent) })
             return names.isDisjoint(with: onscripterScriptNames) ? [] : [StartupFile(.directory, ".")]
         case .artemis:
-            // openArtemis opens root.pfs (or the folder's first pack, or an
+            // MikageArt3m1s opens root.pfs (or the folder's first pack, or an
             // extracted project with system.ini) from the game folder itself.
             return isArtemisGame(try rootFiles(in: directory)) ? [StartupFile(.directory, ".")] : []
         case .renpy:

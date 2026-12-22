@@ -3,7 +3,7 @@ set -euo pipefail
 
 # Builds FFmpeg once as FFmpeg.xcframework: one dynamic framework per SDK that
 # the app embeds and every engine that decodes with FFmpeg links (KiriKiri,
-# ONScripter, openArtemis, Ren'Py and Siglus). Before this, each of them
+# ONScripter, Artemis, Ren'Py and Siglus). Before this, each of them
 # linked its own static copy of every FFmpeg decoder, about 10 MB apiece.
 #
 # Only the decoders, demuxers and parsers in Engine/FFmpeg/components.sh are

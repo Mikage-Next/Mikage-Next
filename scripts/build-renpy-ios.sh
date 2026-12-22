@@ -272,7 +272,7 @@ shutil.copytree(sys.argv[1], sys.argv[2], ignore=shutil.ignore_patterns(
 
 # --- RenPyRuntime.framework per SDK ------------------------------------------
 
-# Compile through ccache, set up as in build-artemis-ios.sh.
+# Compile through ccache, set up as in build-krkr-ios.sh.
 cmake_launcher_args=()
 if command -v ccache >/dev/null 2>&1; then
     export CCACHE_DIR="${CCACHE_DIR:-${PROJECT_DIR}/build/renpy-ccache}"

@@ -5547,18 +5547,18 @@
         }
       }
     },
-    "Mikage 0.1 · Multi-engine visual novel player\n\nIncludes the KRKRSDL3 runtime for KiriKiri games, ONScripter Yuri for ONScripter games, openArtemis for Artemis games, Ren’Py 8 for Ren’Py games, siglus_rs for SiglusEngine games, rfvp for FVP games, ethornell-rs for BGI games and MikageYURIS for YU-RIS games.\n\nThe app includes no game content." : {
+    "Mikage 0.1 · Multi-engine visual novel player\n\nIncludes the KRKRSDL3 runtime for KiriKiri games, ONScripter Yuri for ONScripter games, MikageArt3m1s for Artemis games, Ren’Py 8 for Ren’Py games, siglus_rs for SiglusEngine games, rfvp for FVP games, ethornell-rs for BGI games and MikageYURIS for YU-RIS games.\n\nThe app includes no game content." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikage 0.1 · マルチエンジン対応ビジュアルノベルプレイヤー\n\nKiriKiri ゲーム用の KRKRSDL3 ランタイム、ONScripter ゲーム用の ONScripter Yuri、Artemis ゲーム用の openArtemis、Ren’Py ゲーム用の Ren’Py 8、SiglusEngine ゲーム用の siglus_rs、FVP ゲーム用の rfvp、BGI ゲーム用の ethornell-rs、YU-RIS ゲーム用の MikageYURIS を内蔵しています。\n\nアプリにゲームは含まれていません。"
+            "value" : "Mikage 0.1 · マルチエンジン対応ビジュアルノベルプレイヤー\n\nKiriKiri ゲーム用の KRKRSDL3 ランタイム、ONScripter ゲーム用の ONScripter Yuri、Artemis ゲーム用の MikageArt3m1s、Ren’Py ゲーム用の Ren’Py 8、SiglusEngine ゲーム用の siglus_rs、FVP ゲーム用の rfvp、BGI ゲーム用の ethornell-rs、YU-RIS ゲーム用の MikageYURIS を内蔵しています。\n\nアプリにゲームは含まれていません。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikage 0.1 · 多引擎视觉小说播放器\n\n内置用于 KiriKiri 游戏的 KRKRSDL3 runtime、用于 ONScripter 游戏的 ONScripter Yuri、用于 Artemis 游戏的 openArtemis、用于 Ren’Py 游戏的 Ren’Py 8、用于 SiglusEngine 游戏的 siglus_rs、用于 FVP 游戏的 rfvp、用于 BGI 游戏的 ethornell-rs，以及用于 YU-RIS 游戏的 MikageYURIS。\n\n应用不附带游戏内容。"
+            "value" : "Mikage 0.1 · 多引擎视觉小说播放器\n\n内置用于 KiriKiri 游戏的 KRKRSDL3 runtime、用于 ONScripter 游戏的 ONScripter Yuri、用于 Artemis 游戏的 MikageArt3m1s、用于 Ren’Py 游戏的 Ren’Py 8、用于 SiglusEngine 游戏的 siglus_rs、用于 FVP 游戏的 rfvp、用于 BGI 游戏的 ethornell-rs，以及用于 YU-RIS 游戏的 MikageYURIS。\n\n应用不附带游戏内容。"
           }
         }
       }
@@ -6531,66 +6531,50 @@
         }
       }
     },
-    "openArtemis didn’t create a usable window." : {
+    "Artemis failed to start." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "openArtemis が使用可能なウインドウを作成しませんでした。"
+            "value" : "Artemis の起動に失敗しました。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "openArtemis 没有创建可用的窗口。"
+            "value" : "Artemis 启动失败。"
           }
         }
       }
     },
-    "openArtemis failed to start." : {
+    "Artemis failed to start: %@" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "openArtemis の起動に失敗しました。"
+            "value" : "Artemis の起動に失敗しました：%@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "openArtemis 启动失败。"
+            "value" : "Artemis 启动失败：%@"
           }
         }
       }
     },
-    "openArtemis failed to start: %@" : {
+    "Artemis stopped." : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "openArtemis の起動に失敗しました：%@"
+            "value" : "Artemis が停止しました。"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "openArtemis 启动失败：%@"
-          }
-        }
-      }
-    },
-    "openArtemis stopped." : {
-      "localizations" : {
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "openArtemis が停止しました。"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "openArtemis 已停止。"
+            "value" : "Artemis 已停止。"
           }
         }
       }
@@ -7947,18 +7931,18 @@
         }
       }
     },
-    "openArtemis stopped: %@" : {
+    "Artemis stopped: %@" : {
       "localizations" : {
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "openArtemis が停止しました：%@"
+            "value" : "Artemis が停止しました：%@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "openArtemis 已停止：%@"
+            "value" : "Artemis 已停止：%@"
           }
         }
       }

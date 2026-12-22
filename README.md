@@ -35,7 +35,7 @@ Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹
 | KiriKiri | [KRKRSDL3](https://github.com/Mikage-Next/krkrsdl3) | 可运行 |
 | ONScripter | [ONScripter Yuri](https://github.com/Mikage-Next/OnscripterYuri) | 可运行 |
 | Ren’Py 8 | [Ren’Py](https://github.com/Mikage-Next/renpy) | 可运行，切换另一个 Renpy 游戏需要重启App |
-| Artemis | [openArtemis](https://github.com/Mikage-Next/openartemis) | 试验性 |
+| Artemis | [MikageArt3m1s](https://github.com/Mikage-Next/MikageArt3m1s) | 试验性 |
 | SiglusEngine | [MikageSiglus](https://github.com/Mikage-Next/MikageSiglus) | 试验性 |
 | FVP | [MikageFVP](https://github.com/Mikage-Next/MikageFVP) | 试验性 |
 | BGI / Ethornell | [MikageBGI](https://github.com/Mikage-Next/MikageBGI) | 试验性 |
@@ -107,7 +107,7 @@ open Mikage.xcodeproj
 | `Sources/VNCore/` | Swift 包：游戏库扫描与导入、Bangumi 和 VNDB 客户端、条目匹配 |
 | `Engine/` | Mikage使用的引擎运行时 |
 | `Engine/SDL3/patches/`、`Engine/MetalANGLE/` | 让共享 SDL3 的 OpenGL ES 窗口使用 MetalANGLE 而非 Apple 已弃用的 OpenGLES 的补丁，以及 MetalANGLE 的许可证 |
-| `Engine/MikageSDLHost/` | 基于 SDL 主回调的引擎运行时编译进去的共享宿主层（KiriKiri 和 Artemis）：驱动 SDL 主回调、停止与前后台、音频会话、每局之间的复位 |
+| `Engine/MikageSDLHost/` | 基于 SDL 主回调的引擎运行时编译进去的共享宿主层（KiriKiri）：驱动 SDL 主回调、停止与前后台、音频会话、每局之间的复位 |
 | `Tests/` | Swift 单元测试和原生运行时测试 |
 | `scripts/` | 构建脚本和诊断分析工具 |
 | `docs/` | 文档 |
@@ -120,7 +120,7 @@ Mikage Next 是自由软件，以 [GNU 通用公共许可证第 3 版或更高�
 
 内置的 ONScripter Yuri 以 GPL-2.0-or-later 发布，播放 MIDI 使用的 GeneralUser GS 有其自身的License，均见 [Engine/ONSRuntime/README.md](Engine/ONSRuntime/README.md)。
 
-内置的 openArtemis 以 MIT 或 GPL-3.0-or-later 双许可发布，Mikage 选择 GPL-3.0-or-later，见 [Engine/ArtemisRuntime/README.md](Engine/ArtemisRuntime/README.md)。
+内置的 MikageArt3m1s 是 [art3m1s-core](https://github.com/Alphaly2K/art3m1s-core)（MPL-2.0）的 fork，Mikage 新增部分以 GPL-3.0-or-later 发布，E-mote 同样使用 MikageMotion，见 [Engine/ArtemisRuntime/README.md](Engine/ArtemisRuntime/README.md)。
 
 内置的 Ren’Py 以 MIT 为主（部分组件为 LGPL），CPython 使用 PSF 许可证，MetalANGLE 使用 BSD 许可证，见 [Engine/RenPyRuntime/README.md](Engine/RenPyRuntime/README.md)。
 

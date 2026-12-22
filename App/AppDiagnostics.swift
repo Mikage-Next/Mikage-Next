@@ -43,7 +43,7 @@ final class AppDiagnostics: @unchecked Sendable {
     @MainActor func configure(enabled: Bool) throws {
         MikageKRKRSetLogCallback(nil)
         MikageONSSetLogCallback(nil)
-        MikageArtemisSetLogCallback(nil)
+        artemis_set_log_callback(nil, nil, 0)
         MikageRenPySetLogCallback(nil)
         siglus_mikage_set_log_callback(nil, nil, 0)
         rfvp_mikage_set_log_callback(nil, nil, 0)
@@ -58,7 +58,9 @@ final class AppDiagnostics: @unchecked Sendable {
         if enabled {
             MikageKRKRSetLogCallback(mikageDiagnosticLogCallback)
             MikageONSSetLogCallback(mikageONSDiagnosticLogCallback)
-            MikageArtemisSetLogCallback(mikageArtemisDiagnosticLogCallback)
+            // Artemis INFO has the game and platform section opened; WARN what
+            // the runtime couldn't load or doesn't carry out.
+            artemis_set_log_callback(mikageArtemisDiagnosticLogCallback, nil, 3)
             MikageRenPySetLogCallback(mikageRenPyDiagnosticLogCallback)
             // Warnings and errors: siglus_rs logs what it couldn't load or
             // draw there; info and below are per-frame chatter.
@@ -235,10 +237,10 @@ private func mikageONSDiagnosticLogCallback(_ level: Int32, _ message: UnsafePoi
 }
 
 private func mikageArtemisDiagnosticLogCallback(
-    _ source: UnsafePointer<CChar>?, _ level: Int32, _ message: UnsafePointer<CChar>?
+    _ level: Int32, _ message: UnsafePointer<CChar>?, _ context: UnsafeMutableRawPointer?
 ) {
-    guard let source, let message else { return }
-    AppDiagnostics.shared.runtime(source: "Artemis." + String(cString: source), level: level, message: String(cString: message))
+    guard let message else { return }
+    AppDiagnostics.shared.runtime(source: "Artemis", level: level, message: String(cString: message))
 }
 
 private func mikageRenPyDiagnosticLogCallback(

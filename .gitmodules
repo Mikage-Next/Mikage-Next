@@ -12,7 +12,7 @@
 	branch = mikage
 [submodule "Engine/ArtemisRuntime/Source"]
 	path = Engine/ArtemisRuntime/Source
-	url = https://github.com/Mikage-Next/openartemis.git
+	url = https://github.com/Mikage-Next/MikageArt3m1s.git
 	branch = mikage
 [submodule "Engine/RenPyRuntime/Source"]
 	path = Engine/RenPyRuntime/Source

@@ -4,7 +4,7 @@
 # - KiriKiri (krmovie layer/overlay movies, and the wuffmpeg sound decoder
 #   that takes the files its WAV, Vorbis and Opus decoders refuse)
 # - ONScripter (mpegplay, movie and avi)
-# - openArtemis (every movie that isn't Ogg Theora)
+# - Artemis (MikageArt3m1s: movies and their soundtracks)
 # - Ren'Py (all sound and music, and movies)
 # - Siglus (the H.264 High 10 frames in UCI images)
 #

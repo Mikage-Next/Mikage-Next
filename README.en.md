@@ -35,7 +35,7 @@ Mikage Next is a visual novel player for iPhone and iPad. Drop in a game folder 
 | KiriKiri | [KRKRSDL3](https://github.com/Mikage-Next/krkrsdl3) | Playable |
 | ONScripter | [ONScripter Yuri](https://github.com/Mikage-Next/OnscripterYuri) | Playable |
 | Ren’Py 8 | [Ren’Py](https://github.com/Mikage-Next/renpy) | Playable; switching to another Ren’Py game needs an app restart |
-| Artemis | [openArtemis](https://github.com/Mikage-Next/openartemis) | Experimental |
+| Artemis | [MikageArt3m1s](https://github.com/Mikage-Next/MikageArt3m1s) | Experimental |
 | SiglusEngine | [MikageSiglus](https://github.com/Mikage-Next/MikageSiglus) | Experimental |
 | FVP | [MikageFVP](https://github.com/Mikage-Next/MikageFVP) | Experimental |
 | BGI / Ethornell | [MikageBGI](https://github.com/Mikage-Next/MikageBGI) | Experimental |
@@ -108,7 +108,7 @@ Every push to `main` runs the [iOS build workflow](.github/workflows/ios.yml) on
 | `Sources/VNCore/` | Swift package: library scanning and import, path safety, Bangumi and VNDB clients, matching |
 | `Engine/` | The engine runtimes Mikage uses, each pinned as a submodule |
 | `Engine/SDL3/patches/`, `Engine/MetalANGLE/` | The patches that make the shared SDL3 run OpenGL ES windows on MetalANGLE instead of Apple's deprecated OpenGLES, and MetalANGLE's license |
-| `Engine/MikageSDLHost/` | The shared native host an SDL engine runtime built on SDL's main callbacks compiles in (KiriKiri and Artemis): drives SDL's main callbacks, stopping, foreground changes, the audio session and the reset between games |
+| `Engine/MikageSDLHost/` | The shared native host an SDL engine runtime built on SDL's main callbacks compiles in (KiriKiri): drives SDL's main callbacks, stopping, foreground changes, the audio session and the reset between games |
 | `Tests/` | Swift unit tests and native runtime tests |
 | `scripts/` | Build scripts and diagnostic analysis tools |
 | `docs/` | Documentation |
@@ -121,7 +121,7 @@ The bundled KiriKiri runtime carries its own license: see [Engine/KRKRRuntime/KR
 
 ONScripter Yuri is released under GPL-2.0-or-later; the GeneralUser GS sound font used for MIDI has its own license. Both are described in [Engine/ONSRuntime/README.md](Engine/ONSRuntime/README.md).
 
-openArtemis is dual-licensed MIT or GPL-3.0-or-later, and Mikage uses it under GPL-3.0-or-later: see [Engine/ArtemisRuntime/README.md](Engine/ArtemisRuntime/README.md).
+MikageArt3m1s is a fork of [art3m1s-core](https://github.com/Alphaly2K/art3m1s-core) (MPL-2.0); Mikage’s additions are GPL-3.0-or-later, and it uses MikageMotion for E-mote as well: see [Engine/ArtemisRuntime/README.md](Engine/ArtemisRuntime/README.md).
 
 Ren’Py is mostly MIT (some components LGPL), CPython uses the PSF license and MetalANGLE the BSD license: see [Engine/RenPyRuntime/README.md](Engine/RenPyRuntime/README.md).
 

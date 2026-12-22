@@ -21,7 +21,7 @@
     },
     "artemis": {
       "submodule": "Engine/ArtemisRuntime/Source",
-      "repo": "Mikage-Next/openartemis"
+      "repo": "Mikage-Next/MikageArt3m1s"
     },
     "renpy": {
       "submodule": "Engine/RenPyRuntime/Source",
@@ -115,21 +115,34 @@
       "runtime": "ONScripter Yuri"
     },
     {
-      "id": "openartemis",
-      "name": "openArtemis",
+      "id": "art3m1s",
+      "name": "MikageArt3m1s",
       "version": "@sha:artemis",
-      "spdx": "MIT OR GPL-3.0-or-later",
+      "spdx": "MPL-2.0 AND GPL-3.0-or-later",
       "usedFor": "Artemis games",
-      "homepage": "https://github.com/Mikage-Next/openartemis",
+      "homepage": "https://github.com/Mikage-Next/MikageArt3m1s",
       "texts": [
         {
           "checkout": "artemis",
           "path": "LICENSE"
+        },
+        {
+          "canonical": "GPL-3.0-or-later"
+        },
+        {
+          "checkout": "artemis",
+          "path": "crates/pf8/LICENSE",
+          "label": "vendored pf8 MIT license (crates/pf8/LICENSE)"
         }
       ],
       "engine": "Artemis",
-      "runtime": "openArtemis",
-      "source_note": "Mikage uses it under GPL-3.0-or-later."
+      "runtime": "MikageArt3m1s",
+      "source_note": "Fork of Alphaly2K/art3m1s-core (MPL-2.0); Mikage’s additions are GPL-3.0-or-later.",
+      "cargo": {
+        "checkout": "artemis",
+        "package": "mikage-artemis",
+        "label": "Artemis"
+      }
     },
     {
       "id": "renpy",
@@ -359,7 +372,7 @@
       "name": "SDL",
       "version": "3.4.12",
       "spdx": "Zlib",
-      "usedFor": "Window, input, audio and rendering for every SDL-based engine (KiriKiri, ONScripter, Artemis, Ren’Py)",
+      "usedFor": "Window, input, audio and rendering for every SDL-based engine (KiriKiri, ONScripter, Ren’Py)",
       "homepage": "https://libsdl.org",
       "texts": [
         {
@@ -784,7 +797,7 @@
       "name": "FreeType",
       "version": "2.14.3",
       "spdx": "FTL OR GPL-2.0-or-later",
-      "usedFor": "Font rendering in KiriKiri, openArtemis and Ren’Py",
+      "usedFor": "Font rendering in KiriKiri and Ren’Py",
       "homepage": "https://freetype.org",
       "texts": [
         {
@@ -849,7 +862,7 @@
       "name": "zlib",
       "version": "1.3.2",
       "spdx": "Zlib",
-      "usedFor": "Compression in KiriKiri, openArtemis and Ren’Py",
+      "usedFor": "Compression in KiriKiri and Ren’Py",
       "homepage": "https://www.zlib.net",
       "texts": [
         {
@@ -863,7 +876,7 @@
       "name": "libpng",
       "version": "1.6.58",
       "spdx": "libpng-2.0",
-      "usedFor": "PNG images in KiriKiri, openArtemis and Ren’Py",
+      "usedFor": "PNG images in KiriKiri and Ren’Py",
       "homepage": "http://www.libpng.org/pub/png/libpng.html",
       "texts": [
         {
@@ -877,7 +890,7 @@
       "name": "libjpeg-turbo",
       "version": "3.2.0",
       "spdx": "IJG AND BSD-3-Clause AND Zlib",
-      "usedFor": "JPEG images in KiriKiri, openArtemis and Ren’Py",
+      "usedFor": "JPEG images in KiriKiri and Ren’Py",
       "homepage": "https://libjpeg-turbo.org",
       "texts": [
         {
@@ -905,7 +918,7 @@
       "name": "libogg",
       "version": "1.3.6",
       "spdx": "BSD-3-Clause",
-      "usedFor": "Ogg container for KiriKiri and openArtemis",
+      "usedFor": "Ogg container for KiriKiri",
       "homepage": "https://xiph.org/ogg/",
       "texts": [
         {
@@ -919,26 +932,12 @@
       "name": "libvorbis",
       "version": "1.3.7",
       "spdx": "BSD-3-Clause",
-      "usedFor": "Ogg Vorbis audio in KiriKiri and openArtemis",
+      "usedFor": "Ogg Vorbis audio in KiriKiri",
       "homepage": "https://xiph.org/vorbis/",
       "texts": [
         {
           "file": "upstream/libvorbis-1.3.7-COPYING",
           "url": "https://raw.githubusercontent.com/xiph/vorbis/v1.3.7/COPYING"
-        }
-      ]
-    },
-    {
-      "id": "libtheora",
-      "name": "libtheora",
-      "version": "1.2.0",
-      "spdx": "BSD-3-Clause",
-      "usedFor": "Theora movies in openArtemis",
-      "homepage": "https://theora.org",
-      "texts": [
-        {
-          "file": "upstream/libtheora-1.2.0-COPYING",
-          "url": "https://raw.githubusercontent.com/xiph/theora/v1.2.0/COPYING"
         }
       ]
     },
@@ -1059,34 +1058,6 @@
         }
       ],
       "source_note": "SPDX canonical texts: vcpkg’s egl-registry port declares Apache-2.0 and the opengl-registry port says each header names its own licence (Apache-2.0 or MIT)."
-    },
-    {
-      "id": "physfs",
-      "name": "PhysicsFS",
-      "version": "3.2.0",
-      "spdx": "Zlib",
-      "usedFor": "Virtual file system in openArtemis",
-      "homepage": "https://icculus.org/physfs/",
-      "texts": [
-        {
-          "file": "upstream/physfs-3.2.0-LICENSE.txt",
-          "url": "https://raw.githubusercontent.com/icculus/physfs/release-3.2.0/LICENSE.txt"
-        }
-      ]
-    },
-    {
-      "id": "lua-5.1",
-      "name": "Lua",
-      "version": "5.1.5",
-      "spdx": "MIT",
-      "usedFor": "Scripting in openArtemis (vendored in third_party)",
-      "homepage": "https://www.lua.org",
-      "texts": [
-        {
-          "checkout": "artemis",
-          "path": "third_party/lua-5.1.5/COPYRIGHT"
-        }
-      ]
     },
     {
       "id": "lua-5.4",
@@ -1294,25 +1265,6 @@
         }
       ],
       "source_note": "core/utils/VelocityTracker.* in the KRKR core carry the Apache-2.0 header of the Android Open Source Project; SPDX canonical text."
-    },
-    {
-      "id": "bc7decomp",
-      "name": "bc7decomp (bc7enc)",
-      "version": "",
-      "spdx": "MIT OR Unlicense",
-      "usedFor": "BC7 texture decoding in openArtemis",
-      "homepage": "https://github.com/richgel999/bc7enc",
-      "texts": [
-        {
-          "extract": {
-            "checkout": "artemis",
-            "path": "core/emote/bc7decomp.cpp",
-            "start": "^This software is available under 2 licenses",
-            "end": "^\\*/",
-            "end_exclusive": true
-          }
-        }
-      ]
     },
     {
       "id": "pl-mpeg",
