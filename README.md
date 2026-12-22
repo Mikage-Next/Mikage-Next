@@ -124,13 +124,13 @@ Mikage Next 是自由软件，以 [GNU 通用公共许可证第 3 版或更高�
 
 内置的 Ren’Py 以 MIT 为主（部分组件为 LGPL），CPython 使用 PSF 许可证，MetalANGLE 使用 BSD 许可证，见 [Engine/RenPyRuntime/README.md](Engine/RenPyRuntime/README.md)。
 
-内置的 siglus_rs 以 MPL-2.0 发布（WMV 解码的部分文件为 LGPL-2.1-or-later），见 [Engine/SiglusRuntime/README.md](Engine/SiglusRuntime/README.md)。
+内置的 siglus_rs 以 MPL-2.0 发布（WMV 解码的部分文件为 LGPL-2.1-or-later），E-mote 由 GPL-3.0-or-later 的 MikageMotion 播放，见 [Engine/SiglusRuntime/README.md](Engine/SiglusRuntime/README.md)。
 
 内置的 rfvp 以 MPL-2.0 发布（WMA、VC-1 解码的部分文件为 LGPL-2.1-or-later），见 [Engine/RFVPRuntime/README.md](Engine/RFVPRuntime/README.md)。
 
 内置的 ethornell-rs 以 MPL-2.0 发布，见 [Engine/EthornellRuntime/README.md](Engine/EthornellRuntime/README.md)。
 
-内置的 MikageYURIS 以 GPL-3.0-or-later 发布（其中一个文件为 MPL-2.0），见 [Engine/YurisRuntime/README.md](Engine/YurisRuntime/README.md)。
+内置的 MikageYURIS 以 GPL-3.0-or-later 发布（其中一个文件为 MPL-2.0），E-mote 同样使用 MikageMotion，见 [Engine/YurisRuntime/README.md](Engine/YurisRuntime/README.md)。
 
 内置的 MikageCMVS 以 MIT 或 Apache-2.0 发布，见 [Engine/CMVSRuntime/README.md](Engine/CMVSRuntime/README.md)。
 

@@ -125,13 +125,13 @@ openArtemis is dual-licensed MIT or GPL-3.0-or-later, and Mikage uses it under G
 
 Ren’Py is mostly MIT (some components LGPL), CPython uses the PSF license and MetalANGLE the BSD license: see [Engine/RenPyRuntime/README.md](Engine/RenPyRuntime/README.md).
 
-siglus_rs is MPL-2.0 (some WMV decoding files are LGPL-2.1-or-later): see [Engine/SiglusRuntime/README.md](Engine/SiglusRuntime/README.md).
+siglus_rs is MPL-2.0 (some WMV decoding files are LGPL-2.1-or-later) and plays E-mote with MikageMotion (GPL-3.0-or-later): see [Engine/SiglusRuntime/README.md](Engine/SiglusRuntime/README.md).
 
 rfvp is MPL-2.0 (some WMA and VC-1 decoding files are LGPL-2.1-or-later): see [Engine/RFVPRuntime/README.md](Engine/RFVPRuntime/README.md).
 
 ethornell-rs is MPL-2.0: see [Engine/EthornellRuntime/README.md](Engine/EthornellRuntime/README.md).
 
-MikageYURIS is GPL-3.0-or-later (one file is MPL-2.0): see [Engine/YurisRuntime/README.md](Engine/YurisRuntime/README.md).
+MikageYURIS is GPL-3.0-or-later (one file is MPL-2.0) and uses MikageMotion for E-mote as well: see [Engine/YurisRuntime/README.md](Engine/YurisRuntime/README.md).
 
 MikageCMVS is MIT or Apache-2.0: see [Engine/CMVSRuntime/README.md](Engine/CMVSRuntime/README.md).
 

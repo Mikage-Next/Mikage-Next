@@ -14,4 +14,6 @@ A game folder needs its `*.ypf` packs, in the folder or in its `pac` folder (or 
 
 Known limits: only Erewhon (CLOCKUP, 2018, engine 481) with its Chinese patch has been tested; movies, masks and CGACT transitions are not supported yet; auto mode, quick save and load, and the save and load screens have no engine-level hook, so those menu tiles stay off; saves of the original Windows engine can't be loaded; the Mikage screenshot may come out black (the Metal layer is drawn outside UIKit).
 
-MikageYURIS is GPL-3.0-or-later, except `crates/yuris-format/src/evb.rs` (MPL-2.0, from ethornell-rs); both allow combining with Mikage's GPL-3.0-or-later. The licenses are in the submodule.
+E-mote characters are played by [MikageMotion](https://github.com/Mikage-Next/MikageMotion), which draws them on the GPU.
+
+MikageYURIS and MikageMotion are GPL-3.0-or-later, except `crates/yuris-format/src/evb.rs` (MPL-2.0, from ethornell-rs); all of it allows combining with Mikage's GPL-3.0-or-later. The licenses are in the submodule.

@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-22",
-  "appCommit": "5fb7df2",
+  "appCommit": "04ec368",
   "sections": [
     {
       "id": "app",
@@ -11,7 +11,7 @@
           "version": "",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "The app itself",
-          "source": "LICENSE in Mikage-Next @ 5fb7df2",
+          "source": "LICENSE in Mikage-Next @ 04ec368",
           "homepage": "https://github.com/Mikage-Next/Mikage-Next",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -84,12 +84,12 @@
         {
           "id": "siglus-rs",
           "name": "siglus_rs",
-          "version": "b972ac6",
+          "version": "658dc5d",
           "spdx": "MPL-2.0",
           "usedFor": "SiglusEngine games",
           "engine": "SiglusEngine",
           "runtime": "siglus_rs",
-          "source": "LICENSE-MPL-2.0 in Mikage-Next/MikageSiglus @ b972ac6",
+          "source": "LICENSE-MPL-2.0 in Mikage-Next/MikageSiglus @ 658dc5d",
           "homepage": "https://github.com/xmoezzz/siglus_rs",
           "texts": [
             "texts/1f256ecad1928805.txt"
@@ -126,16 +126,16 @@
         {
           "id": "yuris-kernel",
           "name": "MikageYURIS",
-          "version": "f2dc6b9",
+          "version": "cf310ec",
           "spdx": "GPL-3.0-or-later AND MPL-2.0",
           "usedFor": "YU-RIS games",
           "engine": "YU-RIS",
           "runtime": "yuris-kernel",
-          "source": "LICENSE in Mikage-Next/MikageYURIS @ f2dc6b9; NOTICE in Mikage-Next/MikageYURIS @ f2dc6b9; SPDX canonical text (MPL-2.0) - GPL-3.0-or-later except crates/yuris-format/src/evb.rs (MPL-2.0, from ethornell-rs; canonical MPL text).",
+          "source": "LICENSE in Mikage-Next/MikageYURIS @ cf310ec; NOTICE in Mikage-Next/MikageYURIS @ cf310ec; SPDX canonical text (MPL-2.0) - GPL-3.0-or-later except crates/yuris-format/src/evb.rs (MPL-2.0, from ethornell-rs; canonical MPL text).",
           "homepage": "https://github.com/Mikage-Next/MikageYURIS",
           "texts": [
             "texts/3972dc9744f6499f.txt",
-            "texts/2ecc9389eb990386.txt",
+            "texts/9c4332ac8da85272.txt",
             "texts/3f3d9e0024b1921b.txt"
           ]
         },
@@ -172,12 +172,12 @@
         {
           "id": "silky-rs",
           "name": "MikageSilky",
-          "version": "4ad06f6",
+          "version": "6ba6bdc",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "Silky Engine games",
           "engine": "Silky",
           "runtime": "silky-rs",
-          "source": "LICENSE in Mikage-Next/MikageSilky @ 4ad06f6",
+          "source": "LICENSE in Mikage-Next/MikageSilky @ 6ba6bdc",
           "homepage": "https://github.com/itsCheney/silky-rs",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -598,7 +598,7 @@
           "version": "fec7881",
           "spdx": "BSD-3-Clause",
           "usedFor": "OpenGL ES on Metal for SDL3 and Ren’Py",
-          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 5fb7df2 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
+          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 04ec368 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
           "homepage": "https://github.com/kakashidinho/metalangle",
           "texts": [
             "texts/bf4da21bd20bcfb5.txt"
@@ -1478,7 +1478,7 @@
           "name": "bitflags",
           "version": "1.3.2",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
+          "usedFor": "Siglus, FVP, BGI, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-APACHE in crate bitflags 1.3.2; LICENSE-MIT in crate bitflags 1.3.2",
           "homepage": "https://github.com/bitflags/bitflags",
           "texts": [
@@ -2504,18 +2504,6 @@
           ]
         },
         {
-          "id": "crate:eluna_rs",
-          "name": "eluna_rs",
-          "version": "0.1.1",
-          "spdx": "MPL-2.0",
-          "usedFor": "Siglus",
-          "source": "LICENSE-MPL-2.0 in path dependency siglus/vendor/eluna_rs of the engine checkout",
-          "homepage": "https://github.com/xmoezzz/siglus_rs",
-          "texts": [
-            "texts/1f256ecad1928805.txt"
-          ]
-        },
-        {
           "id": "crate:emath@0.27.2",
           "name": "emath",
           "version": "0.27.2",
@@ -3288,7 +3276,7 @@
           "name": "getrandom",
           "version": "0.3.4",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI",
+          "usedFor": "FVP, BGI",
           "source": "LICENSE-APACHE in crate getrandom 0.3.4; LICENSE-MIT in crate getrandom 0.3.4",
           "homepage": "https://github.com/rust-random/getrandom",
           "texts": [
@@ -3926,7 +3914,7 @@
           "name": "itoa",
           "version": "1.0.19",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "YU-RIS, BSXX",
+          "usedFor": "BSXX",
           "source": "LICENSE-APACHE in crate itoa 1.0.19; LICENSE-MIT in crate itoa 1.0.19",
           "homepage": "https://github.com/dtolnay/itoa",
           "texts": [
@@ -4319,18 +4307,6 @@
           ]
         },
         {
-          "id": "crate:lz4_flex",
-          "name": "lz4_flex",
-          "version": "0.11.6",
-          "spdx": "MIT",
-          "usedFor": "Siglus",
-          "source": "LICENSE in crate lz4_flex 0.11.6",
-          "homepage": "https://github.com/pseitz/lz4_flex",
-          "texts": [
-            "texts/0982c33390159842.txt"
-          ]
-        },
-        {
           "id": "crate:lzma-rs",
           "name": "lzma-rs",
           "version": "0.3.0",
@@ -4480,8 +4456,8 @@
           "name": "mikage-motion",
           "version": "0.1.0",
           "spdx": "GPL-3.0-or-later",
-          "usedFor": "Silky",
-          "source": "LICENSE in Mikage-Next/MikageMotion @ 715debc; NOTICE.md in Mikage-Next/MikageMotion @ 715debc",
+          "usedFor": "Siglus, YU-RIS, Silky",
+          "source": "LICENSE in Mikage-Next/MikageMotion @ 84b451a; NOTICE.md in Mikage-Next/MikageMotion @ 84b451a",
           "homepage": "https://github.com/Mikage-Next/MikageMotion",
           "texts": [
             "texts/3972dc9744f6499f.txt",
@@ -4493,8 +4469,8 @@
           "name": "mikage-motion-wgpu",
           "version": "0.1.0",
           "spdx": "GPL-3.0-or-later",
-          "usedFor": "Silky",
-          "source": "LICENSE in Mikage-Next/MikageMotion @ 715debc; NOTICE.md in Mikage-Next/MikageMotion @ 715debc",
+          "usedFor": "Siglus, YU-RIS, Silky",
+          "source": "LICENSE in Mikage-Next/MikageMotion @ 84b451a; NOTICE.md in Mikage-Next/MikageMotion @ 84b451a",
           "homepage": "https://github.com/Mikage-Next/MikageMotion",
           "texts": [
             "texts/3972dc9744f6499f.txt",
@@ -5333,7 +5309,7 @@
           "name": "png",
           "version": "0.17.16",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
+          "usedFor": "Siglus, FVP, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-APACHE in crate png 0.17.16; LICENSE-MIT in crate png 0.17.16",
           "homepage": "https://github.com/image-rs/image-png",
           "texts": [
@@ -5449,7 +5425,7 @@
           "name": "ppv-lite86",
           "version": "0.2.21",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP",
+          "usedFor": "FVP",
           "source": "LICENSE-APACHE in crate ppv-lite86 0.2.21; LICENSE-MIT in crate ppv-lite86 0.2.21",
           "homepage": "https://github.com/cryptocorrosion/cryptocorrosion",
           "texts": [
@@ -5579,7 +5555,7 @@
           "name": "rand",
           "version": "0.9.5",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, BGI",
+          "usedFor": "BGI",
           "source": "COPYRIGHT in crate rand 0.9.5; LICENSE-APACHE in crate rand 0.9.5; LICENSE-MIT in crate rand 0.9.5",
           "homepage": "https://github.com/rust-random/rand",
           "texts": [
@@ -5589,7 +5565,7 @@
           ]
         },
         {
-          "id": "crate:rand_chacha@0.3.1",
+          "id": "crate:rand_chacha",
           "name": "rand_chacha",
           "version": "0.3.1",
           "spdx": "MIT OR Apache-2.0",
@@ -5599,20 +5575,6 @@
           "texts": [
             "texts/90eb64f0279b0d94.txt",
             "texts/aaff376532ea30a0.txt",
-            "texts/209fbbe0ad52d923.txt"
-          ]
-        },
-        {
-          "id": "crate:rand_chacha@0.9.0",
-          "name": "rand_chacha",
-          "version": "0.9.0",
-          "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus",
-          "source": "COPYRIGHT in crate rand_chacha 0.9.0; LICENSE-APACHE in crate rand_chacha 0.9.0; LICENSE-MIT in crate rand_chacha 0.9.0",
-          "homepage": "https://github.com/rust-random/rand",
-          "texts": [
-            "texts/90eb64f0279b0d94.txt",
-            "texts/35242e7a83f69875.txt",
             "texts/209fbbe0ad52d923.txt"
           ]
         },
@@ -5635,7 +5597,7 @@
           "name": "rand_core",
           "version": "0.9.5",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, BGI",
+          "usedFor": "BGI",
           "source": "COPYRIGHT in crate rand_core 0.9.5; LICENSE-APACHE in crate rand_core 0.9.5; LICENSE-MIT in crate rand_core 0.9.5",
           "homepage": "https://github.com/rust-random/rand",
           "texts": [
@@ -6251,7 +6213,7 @@
           "name": "serde",
           "version": "1.0.229",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "YU-RIS, Silky",
+          "usedFor": "Silky",
           "source": "LICENSE-APACHE in crate serde 1.0.229; LICENSE-MIT in crate serde 1.0.229",
           "homepage": "https://github.com/serde-rs/serde",
           "texts": [
@@ -6277,7 +6239,7 @@
           "name": "serde_core",
           "version": "1.0.229",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "YU-RIS, Silky",
+          "usedFor": "Silky",
           "source": "LICENSE-APACHE in crate serde_core 1.0.229; LICENSE-MIT in crate serde_core 1.0.229",
           "homepage": "https://github.com/serde-rs/serde",
           "texts": [
@@ -6342,23 +6304,12 @@
           "name": "serde_json",
           "version": "1.0.157",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "YU-RIS, BSXX",
+          "usedFor": "BSXX",
           "source": "LICENSE-APACHE in crate serde_json 1.0.157; LICENSE-MIT in crate serde_json 1.0.157",
           "homepage": "https://github.com/serde-rs/json",
           "texts": [
             "texts/62c7a1e35f564068.txt",
             "texts/23f18e03dc49df91.txt"
-          ]
-        },
-        {
-          "id": "crate:serica-sys",
-          "name": "serica-sys",
-          "version": "0.1.0",
-          "spdx": "GPL-3.0-or-later",
-          "usedFor": "YU-RIS",
-          "source": "SPDX canonical text (GPL-3.0-or-later; no licence file for it in the crate)",
-          "texts": [
-            "texts/b00b61e37fbacc1a.txt"
           ]
         },
         {
@@ -7274,24 +7225,12 @@
           ]
         },
         {
-          "id": "crate:twox-hash@1.6.3",
+          "id": "crate:twox-hash",
           "name": "twox-hash",
           "version": "1.6.3",
           "spdx": "MIT",
           "usedFor": "BGI",
           "source": "LICENSE.txt in crate twox-hash 1.6.3",
-          "homepage": "https://github.com/shepmaster/twox-hash",
-          "texts": [
-            "texts/f59bcb1c02654665.txt"
-          ]
-        },
-        {
-          "id": "crate:twox-hash@2.1.3",
-          "name": "twox-hash",
-          "version": "2.1.3",
-          "spdx": "MIT",
-          "usedFor": "Siglus",
-          "source": "LICENSE.txt in crate twox-hash 2.1.3",
           "homepage": "https://github.com/shepmaster/twox-hash",
           "texts": [
             "texts/f59bcb1c02654665.txt"
@@ -8138,22 +8077,6 @@
           ]
         },
         {
-          "id": "crate:yu-emote",
-          "name": "yu-emote",
-          "version": "0.1.0",
-          "spdx": "GPL-3.0-or-later",
-          "usedFor": "YU-RIS",
-          "source": "LICENSE-APACHE in path dependency yuris/yu-emote of the engine checkout; LICENSE-GPL-3.0 in path dependency yuris/yu-emote of the engine checkout; LICENSE-MIT in path dependency yuris/yu-emote of the engine checkout; LICENSE-MPL-2.0 in path dependency yuris/yu-emote of the engine checkout; NOTICE in path dependency yuris/yu-emote of the engine checkout",
-          "homepage": "https://github.com/NotFaceGUI/yu-emote",
-          "texts": [
-            "texts/8ada45cd9f843acf.txt",
-            "texts/3972dc9744f6499f.txt",
-            "texts/23f18e03dc49df91.txt",
-            "texts/1f256ecad1928805.txt",
-            "texts/d5779973789a0fc7.txt"
-          ]
-        },
-        {
           "id": "crate:zeno",
           "name": "zeno",
           "version": "0.3.3",
@@ -8328,7 +8251,7 @@
           "name": "zmij",
           "version": "1.0.23",
           "spdx": "MIT",
-          "usedFor": "YU-RIS, Silky, BSXX",
+          "usedFor": "Silky, BSXX",
           "source": "LICENSE-MIT in crate zmij 1.0.23",
           "homepage": "https://github.com/dtolnay/zmij",
           "texts": [

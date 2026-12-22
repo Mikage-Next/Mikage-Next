@@ -19,6 +19,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 The full license text is in LICENSE. Third-party components remain under
 their own licenses; see THIRD-PARTY-NOTICES.md and third_party/licenses/.
 These include FFmpeg 7.1.1 (LGPL-2.1-or-later, static libraries in Android
-builds), the yu-emote submodule with its vendored Serica runtime
+builds), MikageMotion, the E-mote runtime based on Serica
 (GPL-3.0-or-later), swash (local fork, Apache-2.0 OR MIT), libpng, and the
 egui default fonts (OFL-1.1 / Ubuntu-font-1.0).

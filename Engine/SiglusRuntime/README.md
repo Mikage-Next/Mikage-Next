@@ -14,4 +14,6 @@ A game folder needs `Scene.pck` or `Gameexe.dat`. Retail games need a second-lay
 
 Known limits: the Mikage screenshot may come out black (the Metal layer is drawn outside UIKit); no backlog or save tiles in the Mikage menu yet; audio is muted, not paused, in the background.
 
+E-mote characters are played by [MikageMotion](https://github.com/Mikage-Next/MikageMotion) (GPL-3.0-or-later), which draws them on the GPU.
+
 siglus_rs is MPL-2.0, which allows combining with Mikage's GPL-3.0-or-later. A few WMV/WMA decoder files are LGPL-2.1-or-later. The licenses are in the submodule.
