@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-21",
-  "appCommit": "8a17167",
+  "generated": "2026-12-22",
+  "appCommit": "5fb7df2",
   "sections": [
     {
       "id": "app",
@@ -11,7 +11,7 @@
           "version": "",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "The app itself",
-          "source": "LICENSE in Mikage-Next @ 8a17167",
+          "source": "LICENSE in Mikage-Next @ 5fb7df2",
           "homepage": "https://github.com/Mikage-Next/Mikage-Next",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -25,12 +25,12 @@
         {
           "id": "krkrsdl3",
           "name": "KRKRSDL3",
-          "version": "c5d3175",
+          "version": "155b221",
           "spdx": "LicenseRef-KRKRSDL3 AND GPL-3.0-or-later",
           "usedFor": "KiriKiri (KAG/TJS) games",
           "engine": "KiriKiri",
           "runtime": "KRKRSDL3",
-          "source": "KRKRSDL3 license in Mikage-Next/krkrsdl3_build @ c5d3175; SPDX canonical text (GPL-3.0-or-later) - Upstream code keeps the KiriKiri/KRKRSDL3 licence (with its source-availability clause); code written for Mikage is GPL-3.0-or-later (MIKAGE-NOTICE.md in the runtime).",
+          "source": "KRKRSDL3 license in Mikage-Next/krkrsdl3_build @ 155b221; SPDX canonical text (GPL-3.0-or-later) - Upstream code keeps the KiriKiri/KRKRSDL3 licence (with its source-availability clause); code written for Mikage is GPL-3.0-or-later (MIKAGE-NOTICE.md in the runtime).",
           "homepage": "https://github.com/krkrsdl3/krkrsdl3",
           "texts": [
             "texts/c49fdc26292feabb.txt",
@@ -172,12 +172,12 @@
         {
           "id": "silky-rs",
           "name": "MikageSilky",
-          "version": "442e0fb",
+          "version": "4ad06f6",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "Silky Engine games",
           "engine": "Silky",
           "runtime": "silky-rs",
-          "source": "LICENSE in Mikage-Next/MikageSilky @ 442e0fb",
+          "source": "LICENSE in Mikage-Next/MikageSilky @ 4ad06f6",
           "homepage": "https://github.com/itsCheney/silky-rs",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -586,7 +586,7 @@
           "version": "2002-04-13",
           "spdx": "Zlib",
           "usedFor": "MD5 hashing in KiriKiri",
-          "source": "header of core/utils/math/md5.c in Mikage-Next/krkrsdl3 @ e6352fb",
+          "source": "header of core/utils/math/md5.c in Mikage-Next/krkrsdl3 @ b88daa1",
           "homepage": "https://sourceforge.net/projects/libmd5-rfc/",
           "texts": [
             "texts/8454c69a06fa7e2e.txt"
@@ -598,7 +598,7 @@
           "version": "fec7881",
           "spdx": "BSD-3-Clause",
           "usedFor": "OpenGL ES on Metal for SDL3 and Ren’Py",
-          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 8a17167 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
+          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 5fb7df2 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
           "homepage": "https://github.com/kakashidinho/metalangle",
           "texts": [
             "texts/bf4da21bd20bcfb5.txt"
@@ -658,7 +658,7 @@
           "version": "2002-02-10",
           "spdx": "BSD-3-Clause",
           "usedFor": "Random numbers in KiriKiri (TJS Random)",
-          "source": "header of tjs2/tjsMT19937ar-cok.cpp in Mikage-Next/krkrsdl3 @ e6352fb",
+          "source": "header of tjs2/tjsMT19937ar-cok.cpp in Mikage-Next/krkrsdl3 @ b88daa1",
           "homepage": "http://www.math.sci.hiroshima-u.ac.jp/m-mat/MT/emt.html",
           "texts": [
             "texts/8d155a3bec408ea7.txt"
@@ -934,7 +934,7 @@
           "version": "3.7.14.1",
           "spdx": "LicenseRef-Public-Domain",
           "usedFor": "Database plug-in in KiriKiri",
-          "source": "SQLite blessing (sqlite3.c header) in Mikage-Next/krkrsdl3 @ e6352fb - Public-domain dedication quoted from the amalgamation’s header.",
+          "source": "SQLite blessing (sqlite3.c header) in Mikage-Next/krkrsdl3 @ b88daa1 - Public-domain dedication quoted from the amalgamation’s header.",
           "homepage": "https://www.sqlite.org",
           "texts": [
             "texts/06545a6ec25fbbff.txt"
@@ -2504,18 +2504,7 @@
           ]
         },
         {
-          "id": "crate:eluna_rs@0.1.0",
-          "name": "eluna_rs",
-          "version": "0.1.0",
-          "spdx": "MPL-2.0",
-          "usedFor": "Silky",
-          "source": "SPDX canonical text (MPL-2.0; no licence file for it in the crate)",
-          "texts": [
-            "texts/3f3d9e0024b1921b.txt"
-          ]
-        },
-        {
-          "id": "crate:eluna_rs@0.1.1",
+          "id": "crate:eluna_rs",
           "name": "eluna_rs",
           "version": "0.1.1",
           "spdx": "MPL-2.0",
@@ -3299,7 +3288,7 @@
           "name": "getrandom",
           "version": "0.3.4",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, Silky",
+          "usedFor": "Siglus, FVP, BGI",
           "source": "LICENSE-APACHE in crate getrandom 0.3.4; LICENSE-MIT in crate getrandom 0.3.4",
           "homepage": "https://github.com/rust-random/getrandom",
           "texts": [
@@ -4334,7 +4323,7 @@
           "name": "lz4_flex",
           "version": "0.11.6",
           "spdx": "MIT",
-          "usedFor": "Siglus, Silky",
+          "usedFor": "Siglus",
           "source": "LICENSE in crate lz4_flex 0.11.6",
           "homepage": "https://github.com/pseitz/lz4_flex",
           "texts": [
@@ -4484,6 +4473,32 @@
           "texts": [
             "texts/a60eea8175145316.txt",
             "texts/0621878e61f0d0fd.txt"
+          ]
+        },
+        {
+          "id": "crate:mikage-motion",
+          "name": "mikage-motion",
+          "version": "0.1.0",
+          "spdx": "GPL-3.0-or-later",
+          "usedFor": "Silky",
+          "source": "LICENSE in Mikage-Next/MikageMotion @ 0fe4f8b; NOTICE.md in Mikage-Next/MikageMotion @ 0fe4f8b",
+          "homepage": "https://github.com/Mikage-Next/MikageMotion",
+          "texts": [
+            "texts/3972dc9744f6499f.txt",
+            "texts/a567ab99654638d4.txt"
+          ]
+        },
+        {
+          "id": "crate:mikage-motion-wgpu",
+          "name": "mikage-motion-wgpu",
+          "version": "0.1.0",
+          "spdx": "GPL-3.0-or-later",
+          "usedFor": "Silky",
+          "source": "LICENSE in Mikage-Next/MikageMotion @ 0fe4f8b; NOTICE.md in Mikage-Next/MikageMotion @ 0fe4f8b",
+          "homepage": "https://github.com/Mikage-Next/MikageMotion",
+          "texts": [
+            "texts/3972dc9744f6499f.txt",
+            "texts/a567ab99654638d4.txt"
           ]
         },
         {
@@ -5434,7 +5449,7 @@
           "name": "ppv-lite86",
           "version": "0.2.21",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, Silky",
+          "usedFor": "Siglus, FVP",
           "source": "LICENSE-APACHE in crate ppv-lite86 0.2.21; LICENSE-MIT in crate ppv-lite86 0.2.21",
           "homepage": "https://github.com/cryptocorrosion/cryptocorrosion",
           "texts": [
@@ -5564,7 +5579,7 @@
           "name": "rand",
           "version": "0.9.5",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, BGI, Silky",
+          "usedFor": "Siglus, BGI",
           "source": "COPYRIGHT in crate rand 0.9.5; LICENSE-APACHE in crate rand 0.9.5; LICENSE-MIT in crate rand 0.9.5",
           "homepage": "https://github.com/rust-random/rand",
           "texts": [
@@ -5592,7 +5607,7 @@
           "name": "rand_chacha",
           "version": "0.9.0",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, Silky",
+          "usedFor": "Siglus",
           "source": "COPYRIGHT in crate rand_chacha 0.9.0; LICENSE-APACHE in crate rand_chacha 0.9.0; LICENSE-MIT in crate rand_chacha 0.9.0",
           "homepage": "https://github.com/rust-random/rand",
           "texts": [
@@ -5620,7 +5635,7 @@
           "name": "rand_core",
           "version": "0.9.5",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, BGI, Silky",
+          "usedFor": "Siglus, BGI",
           "source": "COPYRIGHT in crate rand_core 0.9.5; LICENSE-APACHE in crate rand_core 0.9.5; LICENSE-MIT in crate rand_core 0.9.5",
           "homepage": "https://github.com/rust-random/rand",
           "texts": [
@@ -7277,18 +7292,6 @@
           "spdx": "MIT",
           "usedFor": "Siglus",
           "source": "LICENSE.txt in crate twox-hash 2.1.3",
-          "homepage": "https://github.com/shepmaster/twox-hash",
-          "texts": [
-            "texts/f59bcb1c02654665.txt"
-          ]
-        },
-        {
-          "id": "crate:twox-hash@2.1.5",
-          "name": "twox-hash",
-          "version": "2.1.5",
-          "spdx": "MIT",
-          "usedFor": "Silky",
-          "source": "LICENSE.txt in crate twox-hash 2.1.5",
           "homepage": "https://github.com/shepmaster/twox-hash",
           "texts": [
             "texts/f59bcb1c02654665.txt"
