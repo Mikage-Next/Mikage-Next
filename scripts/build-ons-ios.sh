@@ -7,6 +7,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+source "${SCRIPT_DIR}/ios-slices.sh"
 SOURCE_DIR="${PROJECT_DIR}/Engine/ONSRuntime/Source/src/onsyuri_mikage"
 BUILD_ROOT="${PROJECT_DIR}/build/ons"
 OUTPUT="${PROJECT_DIR}/build/ONSRuntime.xcframework"
@@ -77,11 +78,13 @@ build_slice() {
 }
 
 build_slice iphoneos ios-arm64 ios-arm64
-build_slice iphonesimulator ios-arm64-simulator ios-arm64-simulator
+simulator_stubs || build_slice iphonesimulator ios-arm64-simulator ios-arm64-simulator
 
 DEVICE_FRAMEWORK="${BUILD_ROOT}/iphoneos/Release-iphoneos/ONSRuntime.framework"
 SIMULATOR_FRAMEWORK="${BUILD_ROOT}/iphonesimulator/Release-iphonesimulator/ONSRuntime.framework"
-for framework in "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}"; do
+BUILT_FRAMEWORKS=("${DEVICE_FRAMEWORK}")
+simulator_stubs || BUILT_FRAMEWORKS+=("${SIMULATOR_FRAMEWORK}")
+for framework in "${BUILT_FRAMEWORKS[@]}"; do
     binary="${framework}/ONSRuntime"
     if [[ ! -f "${binary}" ]]; then
         echo "ONSRuntime.framework was not produced at ${framework}." >&2
@@ -118,9 +121,12 @@ done
 
 # Drop local symbols: they only take space in the app (several MB per
 # framework). Exported symbols, which the app and dyld use, stay.
-for framework in "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}"; do
+for framework in "${BUILT_FRAMEWORKS[@]}"; do
     strip -x "${framework}/$(basename "${framework}" .framework)"
 done
+if simulator_stubs; then
+    stub_simulator_framework "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}" "${DEPLOYMENT_TARGET}"
+fi
 
 xcodebuild -create-xcframework \
     -framework "${DEVICE_FRAMEWORK}" \

@@ -13,6 +13,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+source "${SCRIPT_DIR}/ios-slices.sh"
 SOURCE_DIR="${PROJECT_DIR}/Engine/RenPyRuntime/Source"
 MIKAGE_DIR="${SOURCE_DIR}/mikage"
 BUILD_ROOT="${PROJECT_DIR}/build/renpy"
@@ -153,7 +154,7 @@ install_deps() {
 }
 
 install_deps arm64-ios "${RENPY_INSTALLED_ROOT}/device"
-install_deps arm64-ios-simulator "${RENPY_INSTALLED_ROOT}/simulator"
+simulator_stubs || install_deps arm64-ios-simulator "${RENPY_INSTALLED_ROOT}/simulator"
 
 # --- CPython 3.12, cross-built for iOS ---------------------------------------
 
@@ -226,7 +227,7 @@ build_python() {
 
 build_python iphoneos "arm64-apple-ios${DEPLOYMENT_TARGET}" \
     "${RENPY_INSTALLED_ROOT}/device/arm64-ios" "${BUILD_ROOT}/python-install-iphoneos"
-build_python iphonesimulator "arm64-apple-ios${DEPLOYMENT_TARGET}-simulator" \
+simulator_stubs || build_python iphonesimulator "arm64-apple-ios${DEPLOYMENT_TARGET}-simulator" \
     "${RENPY_INSTALLED_ROOT}/simulator/arm64-ios-simulator" "${BUILD_ROOT}/python-install-iphonesimulator"
 
 # --- base/: the Python the framework runs ------------------------------------
@@ -329,13 +330,16 @@ build_slice() {
 
 build_slice iphoneos "${RENPY_INSTALLED_ROOT}/device/arm64-ios" \
     ios-arm64 ios-arm64 ios-arm64
-build_slice iphonesimulator "${RENPY_INSTALLED_ROOT}/simulator/arm64-ios-simulator" \
+simulator_stubs || build_slice iphonesimulator "${RENPY_INSTALLED_ROOT}/simulator/arm64-ios-simulator" \
     ios-arm64-simulator ios-arm64-simulator ios-arm64_x86_64-simulator
 
 DEVICE_FRAMEWORK="${BUILD_ROOT}/iphoneos/Release-iphoneos/RenPyRuntime.framework"
 SIMULATOR_FRAMEWORK="${BUILD_ROOT}/iphonesimulator/Release-iphonesimulator/RenPyRuntime.framework"
-for sdk in iphoneos iphonesimulator; do
-    if [[ "${sdk}" == iphoneos ]]; then framework="${DEVICE_FRAMEWORK}"; else framework="${SIMULATOR_FRAMEWORK}"; fi
+BUILT_FRAMEWORKS=("${DEVICE_FRAMEWORK}")
+simulator_stubs || BUILT_FRAMEWORKS+=("${SIMULATOR_FRAMEWORK}")
+for framework in "${BUILT_FRAMEWORKS[@]}"; do
+    sdk=iphoneos
+    [[ "${framework}" == "${SIMULATOR_FRAMEWORK}" ]] && sdk=iphonesimulator
     binary="${framework}/RenPyRuntime"
     if [[ ! -f "${binary}" ]]; then
         echo "RenPyRuntime.framework was not produced at ${framework}." >&2
@@ -388,9 +392,12 @@ rm -f "${SOURCE_DIR}/renpy/vc_version.py"
 
 # Drop local symbols: they only take space in the app (several MB per
 # framework). Exported symbols, which the app and dyld use, stay.
-for framework in "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}"; do
+for framework in "${BUILT_FRAMEWORKS[@]}"; do
     strip -x "${framework}/$(basename "${framework}" .framework)"
 done
+if simulator_stubs; then
+    stub_simulator_framework "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}" "${DEPLOYMENT_TARGET}"
+fi
 
 xcodebuild -create-xcframework \
     -framework "${DEVICE_FRAMEWORK}" \

@@ -15,6 +15,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+source "${SCRIPT_DIR}/ios-slices.sh"
 FFMPEG_VERSION="7.1.2"
 FFMPEG_SHA256="089bc60fb59d6aecc5d994ff530fd0dcb3ee39aa55867849a2bbc4e555f9c304"
 FFMPEG_URL="https://ffmpeg.org/releases/ffmpeg-${FFMPEG_VERSION}.tar.xz"
@@ -159,7 +160,12 @@ EOF
 }
 
 build_slice ios-arm64 iphoneos "arm64-apple-ios${DEPLOYMENT_TARGET}" iPhoneOS
-build_slice ios-arm64-simulator iphonesimulator "arm64-apple-ios${DEPLOYMENT_TARGET}-simulator" iPhoneSimulator
+if simulator_stubs; then
+    stub_simulator_framework "${BUILD_ROOT}/ios-arm64/${FRAMEWORK_NAME}.framework" \
+        "${BUILD_ROOT}/ios-arm64-simulator/${FRAMEWORK_NAME}.framework" "${DEPLOYMENT_TARGET}"
+else
+    build_slice ios-arm64-simulator iphonesimulator "arm64-apple-ios${DEPLOYMENT_TARGET}-simulator" iPhoneSimulator
+fi
 
 xcodebuild -create-xcframework \
     -framework "${BUILD_ROOT}/ios-arm64/${FRAMEWORK_NAME}.framework" \

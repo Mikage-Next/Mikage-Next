@@ -12,6 +12,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+source "${SCRIPT_DIR}/ios-slices.sh"
 SOURCE_DIR="${PROJECT_DIR}/Engine/BSXXRuntime/Source"
 HEADER="${SOURCE_DIR}/platform/ios/include/bsxx_mobile.h"
 BUILD_ROOT="${PROJECT_DIR}/build/bsxx"
@@ -106,13 +107,20 @@ EOF
 }
 
 build_slice aarch64-apple-ios ios-arm64 iphoneos
-build_slice aarch64-apple-ios-sim ios-arm64-simulator iphonesimulator
+simulator_stubs || build_slice aarch64-apple-ios-sim ios-arm64-simulator iphonesimulator
 
 # Drop local symbols: they only take space in the app (several MB per
 # framework). Exported symbols, which the app and dyld use, stay.
-for framework in "${BUILD_ROOT}/ios-arm64/${FRAMEWORK_NAME}.framework" "${BUILD_ROOT}/ios-arm64-simulator/${FRAMEWORK_NAME}.framework"; do
+DEVICE_FRAMEWORK="${BUILD_ROOT}/ios-arm64/${FRAMEWORK_NAME}.framework"
+SIMULATOR_FRAMEWORK="${BUILD_ROOT}/ios-arm64-simulator/${FRAMEWORK_NAME}.framework"
+BUILT_FRAMEWORKS=("${DEVICE_FRAMEWORK}")
+simulator_stubs || BUILT_FRAMEWORKS+=("${SIMULATOR_FRAMEWORK}")
+for framework in "${BUILT_FRAMEWORKS[@]}"; do
     strip -x "${framework}/$(basename "${framework}" .framework)"
 done
+if simulator_stubs; then
+    stub_simulator_framework "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}" "${DEPLOYMENT_TARGET}"
+fi
 
 xcodebuild -create-xcframework \
     -framework "${BUILD_ROOT}/ios-arm64/${FRAMEWORK_NAME}.framework" \

@@ -1,0 +1,176 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Frameworks
+description: Restores the app's prebuilt frameworks from the cache, or saves the ones this job built
+inputs:
+  names:
+    description: Which ones, separated by spaces (see scripts/ci-keys.sh)
+    required: true
+  keys:
+    description: The JSON object scripts/ci-keys.sh prints
+    required: true
+  mode:
+    description: restore, require (fail when one is missing), look-up (download nothing) or save
+    default: restore
+outputs:
+  missing:
+    description: The names the cache doesn't hold, each with a space on both sides
+    value: ${{ steps.missing.outputs.names }}
+runs:
+  using: composite
+  steps:
+    - id: metalangle
+      if: inputs.mode != 'save' && contains(format(' {0} ', inputs.names), ' metalangle ')
+      uses: actions/cache/restore@v4
+      with:
+        path: build/MetalANGLE.xcframework
+        key: ${{ fromJSON(inputs.keys).metalangle }}
+        lookup-only: ${{ inputs.mode == 'look-up' }}
+        fail-on-cache-miss: ${{ inputs.mode == 'require' }}
+    - id: sdl3
+      if: inputs.mode != 'save' && contains(format(' {0} ', inputs.names), ' sdl3 ')
+      uses: actions/cache/restore@v4
+      with:
+        path: build/SDL3.xcframework
+        key: ${{ fromJSON(inputs.keys).sdl3 }}
+        lookup-only: ${{ inputs.mode == 'look-up' }}
+        fail-on-cache-miss: ${{ inputs.mode == 'require' }}
+    - id: ffmpeg
+      if: inputs.mode != 'save' && contains(format(' {0} ', inputs.names), ' ffmpeg ')
+      uses: actions/cache/restore@v4
+      with:
+        path: build/FFmpeg.xcframework
+        key: ${{ fromJSON(inputs.keys).ffmpeg }}
+        lookup-only: ${{ inputs.mode == 'look-up' }}
+        fail-on-cache-miss: ${{ inputs.mode == 'require' }}
+    - id: libarchive
+      if: inputs.mode != 'save' && contains(format(' {0} ', inputs.names), ' libarchive ')
+      uses: actions/cache/restore@v4
+      with:
+        path: build/LibArchive.xcframework
+        key: ${{ fromJSON(inputs.keys).libarchive }}
+        lookup-only: ${{ inputs.mode == 'look-up' }}
+        fail-on-cache-miss: ${{ inputs.mode == 'require' }}
+    - id: krkr
+      if: inputs.mode != 'save' && contains(format(' {0} ', inputs.names), ' krkr ')
+      uses: actions/cache/restore@v4
+      with:
+        path: build/KRKRRuntime.xcframework
+        key: ${{ fromJSON(inputs.keys).krkr }}
+        lookup-only: ${{ inputs.mode == 'look-up' }}
+        fail-on-cache-miss: ${{ inputs.mode == 'require' }}
+    - id: ons
+      if: inputs.mode != 'save' && contains(format(' {0} ', inputs.names), ' ons ')
+      uses: actions/cache/restore@v4
+      with:
+        path: build/ONSRuntime.xcframework
+        key: ${{ fromJSON(inputs.keys).ons }}
+        lookup-only: ${{ inputs.mode == 'look-up' }}
+        fail-on-cache-miss: ${{ inputs.mode == 'require' }}
+    - id: renpy
+      if: inputs.mode != 'save' && contains(format(' {0} ', inputs.names), ' renpy ')
+      uses: actions/cache/restore@v4
+      with:
+        path: build/RenPyRuntime.xcframework
+        key: ${{ fromJSON(inputs.keys).renpy }}
+        lookup-only: ${{ inputs.mode == 'look-up' }}
+        fail-on-cache-miss: ${{ inputs.mode == 'require' }}
+    - id: artemis
+      if: inputs.mode != 'save' && contains(format(' {0} ', inputs.names), ' artemis ')
+      uses: actions/cache/restore@v4
+      with:
+        path: build/ArtemisRuntime.xcframework
+        key: ${{ fromJSON(inputs.keys).artemis }}
+        lookup-only: ${{ inputs.mode == 'look-up' }}
+        fail-on-cache-miss: ${{ inputs.mode == 'require' }}
+    - id: bsxx
+      if: inputs.mode != 'save' && contains(format(' {0} ', inputs.names), ' bsxx ')
+      uses: actions/cache/restore@v4
+      with:
+        path: build/BSXXRuntime.xcframework
+        key: ${{ fromJSON(inputs.keys).bsxx }}
+        lookup-only: ${{ inputs.mode == 'look-up' }}
+        fail-on-cache-miss: ${{ inputs.mode == 'require' }}
+    - id: engines
+      if: inputs.mode != 'save' && contains(format(' {0} ', inputs.names), ' engines ')
+      uses: actions/cache/restore@v4
+      with:
+        path: build/MikageEngines.xcframework
+        key: ${{ fromJSON(inputs.keys).engines }}
+        lookup-only: ${{ inputs.mode == 'look-up' }}
+        fail-on-cache-miss: ${{ inputs.mode == 'require' }}
+    - id: missing
+      if: inputs.mode != 'save'
+      shell: bash
+      env:
+        NAMES: ${{ inputs.names }}
+        HITS: >-
+          metalangle=${{ steps.metalangle.outputs.cache-hit }}
+          sdl3=${{ steps.sdl3.outputs.cache-hit }}
+          ffmpeg=${{ steps.ffmpeg.outputs.cache-hit }}
+          libarchive=${{ steps.libarchive.outputs.cache-hit }}
+          krkr=${{ steps.krkr.outputs.cache-hit }}
+          ons=${{ steps.ons.outputs.cache-hit }}
+          renpy=${{ steps.renpy.outputs.cache-hit }}
+          artemis=${{ steps.artemis.outputs.cache-hit }}
+          bsxx=${{ steps.bsxx.outputs.cache-hit }}
+          engines=${{ steps.engines.outputs.cache-hit }}
+      run: |
+        missing=" "
+        for name in ${NAMES}; do
+          case " ${HITS} " in
+            *" ${name}=true "*) ;;
+            *) missing="${missing}${name} " ;;
+          esac
+        done
+        echo "names=${missing}" >> "$GITHUB_OUTPUT"
+        echo "Not in the cache:${missing}"
+    - if: inputs.mode == 'save' && hashFiles('build/.built-metalangle') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: build/MetalANGLE.xcframework
+        key: ${{ fromJSON(inputs.keys).metalangle }}
+    - if: inputs.mode == 'save' && hashFiles('build/.built-sdl3') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: build/SDL3.xcframework
+        key: ${{ fromJSON(inputs.keys).sdl3 }}
+    - if: inputs.mode == 'save' && hashFiles('build/.built-ffmpeg') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: build/FFmpeg.xcframework
+        key: ${{ fromJSON(inputs.keys).ffmpeg }}
+    - if: inputs.mode == 'save' && hashFiles('build/.built-libarchive') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: build/LibArchive.xcframework
+        key: ${{ fromJSON(inputs.keys).libarchive }}
+    - if: inputs.mode == 'save' && hashFiles('build/.built-krkr') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: build/KRKRRuntime.xcframework
+        key: ${{ fromJSON(inputs.keys).krkr }}
+    - if: inputs.mode == 'save' && hashFiles('build/.built-ons') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: build/ONSRuntime.xcframework
+        key: ${{ fromJSON(inputs.keys).ons }}
+    - if: inputs.mode == 'save' && hashFiles('build/.built-renpy') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: build/RenPyRuntime.xcframework
+        key: ${{ fromJSON(inputs.keys).renpy }}
+    - if: inputs.mode == 'save' && hashFiles('build/.built-artemis') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: build/ArtemisRuntime.xcframework
+        key: ${{ fromJSON(inputs.keys).artemis }}
+    - if: inputs.mode == 'save' && hashFiles('build/.built-bsxx') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: build/BSXXRuntime.xcframework
+        key: ${{ fromJSON(inputs.keys).bsxx }}
+    - if: inputs.mode == 'save' && hashFiles('build/.built-engines') != ''
+      uses: actions/cache/save@v4
+      with:
+        path: build/MikageEngines.xcframework
+        key: ${{ fromJSON(inputs.keys).engines }}

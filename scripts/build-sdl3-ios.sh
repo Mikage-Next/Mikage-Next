@@ -13,6 +13,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
+source "${SCRIPT_DIR}/ios-slices.sh"
 SOURCE_DIR="${PROJECT_DIR}/Engine/SDL3/Source"
 PATCH_DIR="${PROJECT_DIR}/Engine/SDL3/patches"
 BUILD_ROOT="${PROJECT_DIR}/build/sdl3"
@@ -52,31 +53,46 @@ build_slice() {
     local sdk="$1"
     local metalangle_slice="$2"
     local build_dir="${BUILD_ROOT}/${sdk}"
-    cmake -S "${PATCHED_SOURCE}" -B "${build_dir}" -G Xcode \
-        -DCMAKE_SYSTEM_NAME=iOS \
-        -DCMAKE_OSX_SYSROOT="${sdk}" \
-        -DCMAKE_OSX_ARCHITECTURES=arm64 \
-        -DCMAKE_OSX_DEPLOYMENT_TARGET="${DEPLOYMENT_TARGET}" \
-        -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO \
-        -DSDL_SHARED=ON \
-        -DSDL_STATIC=OFF \
-        -DSDL_FRAMEWORK=ON \
-        -DSDL_LIBC=ON \
-        -DSDL_TEST_LIBRARY=OFF \
-        -DSDL_TESTS=OFF \
-        -DSDL_EXAMPLES=OFF \
-        -DSDL_INSTALL=OFF \
-        -DSDL_MIKAGE_METALANGLE_DIR="${METALANGLE_XCFRAMEWORK}/${metalangle_slice}" \
+    local options=(
+        -DCMAKE_SYSTEM_NAME=iOS
+        -DCMAKE_OSX_SYSROOT="${sdk}"
+        -DCMAKE_OSX_ARCHITECTURES=arm64
+        -DCMAKE_OSX_DEPLOYMENT_TARGET="${DEPLOYMENT_TARGET}"
+        -DCMAKE_XCODE_ATTRIBUTE_CODE_SIGNING_ALLOWED=NO
+        -DSDL_SHARED=ON
+        -DSDL_STATIC=OFF
+        -DSDL_FRAMEWORK=ON
+        -DSDL_LIBC=ON
+        -DSDL_TEST_LIBRARY=OFF
+        -DSDL_TESTS=OFF
+        -DSDL_EXAMPLES=OFF
+        -DSDL_INSTALL=OFF
+        -DSDL_MIKAGE_METALANGLE_DIR="${METALANGLE_XCFRAMEWORK}/${metalangle_slice}"
         -DCMAKE_XCODE_ATTRIBUTE_CLANG_MODULES_AUTOLINK=NO
+    )
+    # SDL checks for about 180 headers, functions and compiler flags. Xcode
+    # needs over 7 minutes for them, Ninja well under one: check with Ninja,
+    # then hand the answers to the Xcode project.
+    local seed=()
+    if command -v ninja >/dev/null 2>&1; then
+        local checks="${BUILD_ROOT}/${sdk}-checks"
+        rm -rf "${checks}"
+        cmake -S "${PATCHED_SOURCE}" -B "${checks}" -G Ninja -DCMAKE_BUILD_TYPE=Release "${options[@]}"
+        python3 "${SCRIPT_DIR}/cmake-check-seed.py" "${checks}" "${checks}/seed.cmake"
+        seed=(-C "${checks}/seed.cmake")
+    fi
+    cmake ${seed[@]+"${seed[@]}"} -S "${PATCHED_SOURCE}" -B "${build_dir}" -G Xcode "${options[@]}"
     cmake --build "${build_dir}" --config Release --target SDL3-shared --parallel
 }
 
 build_slice iphoneos ios-arm64
-build_slice iphonesimulator ios-arm64_x86_64-simulator
+simulator_stubs || build_slice iphonesimulator ios-arm64_x86_64-simulator
 
 DEVICE_FRAMEWORK="${BUILD_ROOT}/iphoneos/Release-iphoneos/SDL3.framework"
 SIMULATOR_FRAMEWORK="${BUILD_ROOT}/iphonesimulator/Release-iphonesimulator/SDL3.framework"
-for framework in "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}"; do
+BUILT_FRAMEWORKS=("${DEVICE_FRAMEWORK}")
+simulator_stubs || BUILT_FRAMEWORKS+=("${SIMULATOR_FRAMEWORK}")
+for framework in "${BUILT_FRAMEWORKS[@]}"; do
     if [[ ! -f "${framework}/SDL3" ]]; then
         echo "SDL3.framework was not produced at ${framework}." >&2
         exit 1
@@ -100,6 +116,9 @@ for framework in "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}"; do
         exit 1
     fi
 done
+if simulator_stubs; then
+    stub_simulator_framework "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}" "${DEPLOYMENT_TARGET}"
+fi
 
 xcodebuild -create-xcframework \
     -framework "${DEVICE_FRAMEWORK}" \

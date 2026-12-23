@@ -1,4 +1,9 @@
 name: iOS build
+
+# The app embeds ten frameworks that rarely change: engines and the libraries
+# they share. "plan" works out which of them the cache doesn't hold, the build
+# jobs make those side by side, and "app" and "app-tests" put them together.
+# A push that changes only the app goes straight to those two.
 on:
   workflow_dispatch:
     inputs:
@@ -6,79 +11,370 @@ on:
         description: Run the native runtime tests even if this runtime already passed them
         type: boolean
         default: false
+      clean:
+        description: Build everything from nothing, ignoring every cache
+        type: boolean
+        default: false
   push:
-    branches: [main, master, beta, dev, runtime-dev, yuris, metal_dev, codex/emote-perf]
+    branches: [main]
   pull_request:
 permissions:
   contents: read
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
+env:
+  # Part of every cache key, so changing it rebuilds all frameworks.
+  XCODE_VERSION: '26.6'
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  # The app tests only start the app on a simulator, so the engines' simulator
+  # halves are stubs here (scripts/ios-slices.sh).
+  MIKAGE_SIMULATOR_STUBS: '1'
+  CACHE_PREFIX: ${{ inputs.clean && format('clean-{0}-', github.run_id) || '' }}
 jobs:
-  build:
-    runs-on: macos-26
-    timeout-minutes: 180
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      keys: ${{ steps.keys.outputs.keys }}
+      missing: ${{ steps.look-up.outputs.missing }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - name: Inspect toolchain
+      - id: keys
         run: |
-          xcodebuild -version
-          swift --version
-          XCODE_CACHE_KEY="$(xcodebuild -version | shasum -a 256 | awk '{print $1}')"
-          echo "XCODE_CACHE_KEY=${XCODE_CACHE_KEY}" >> "$GITHUB_ENV"
-          if [[ -n "${VCPKG_ROOT:-}" && -f "${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" ]] || \
-             [[ -n "${VCPKG_INSTALLATION_ROOT:-}" && -f "${VCPKG_INSTALLATION_ROOT}/scripts/buildsystems/vcpkg.cmake" ]]; then
-            echo "KRKR_NEEDS_VCPKG_BOOTSTRAP=false" >> "$GITHUB_ENV"
-          else
-            echo "KRKR_NEEDS_VCPKG_BOOTSTRAP=true" >> "$GITHUB_ENV"
-          fi
-      - name: Record shared SDL3 revision
-        id: sdl3-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/SDL3/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record ONScripter runtime revision
-        id: ons-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/ONSRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record Artemis runtime revision
-        id: artemis-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/ArtemisRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record Ren'Py runtime revision
-        id: renpy-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/RenPyRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record Siglus runtime revision
-        id: siglus-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/SiglusRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record FVP runtime revision
-        id: rfvp-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/RFVPRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record BGI runtime revision
-        id: ethornell-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/EthornellRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record YU-RIS runtime revision
-        id: yuris-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/YurisRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record CMVS runtime revision
-        id: cmvs-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/CMVSRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record SoftPAL runtime revision
-        id: softpal-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/SoftPALRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record Silky runtime revision
-        id: silky-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/SilkyRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Record BSXX runtime revision
-        id: bsxx-revision
-        run: echo "rev=$(git rev-parse HEAD:Engine/BSXXRuntime/Source)" >> "$GITHUB_OUTPUT"
-      - name: Install project generator
-        run: brew install xcodegen sdl3 ccache
+          keys="$(bash scripts/ci-keys.sh "${XCODE_VERSION}" "${CACHE_PREFIX}")"
+          echo "keys=${keys}" >> "$GITHUB_OUTPUT"
+      - id: look-up
+        uses: ./.github/actions/frameworks
+        with:
+          names: metalangle sdl3 ffmpeg libarchive krkr ons renpy artemis bsxx engines
+          keys: ${{ steps.keys.outputs.keys }}
+          mode: look-up
+
+  # MetalANGLE (a pinned download), the SDL3 and FFmpeg every engine shares,
+  # and LibArchive.
+  base:
+    name: Shared libraries
+    runs-on: macos-26
+    timeout-minutes: 45
+    needs: [plan]
+    if: ${{ contains(needs.plan.outputs.missing, ' metalangle ') || contains(needs.plan.outputs.missing, ' sdl3 ') || contains(needs.plan.outputs.missing, ' ffmpeg ') || contains(needs.plan.outputs.missing, ' libarchive ') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/mac-setup
+        with:
+          submodules: Engine/SDL3/Source
+      - uses: ./.github/actions/frameworks
+        with:
+          names: metalangle sdl3 ffmpeg libarchive
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: restore
+      - name: Build the missing libraries
+        run: bash scripts/ci-build.sh metalangle sdl3 ffmpeg libarchive
+      - name: Save what was built
+        uses: ./.github/actions/frameworks
+        with:
+          names: metalangle sdl3 ffmpeg libarchive
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: save
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mikage-validation-base-${{ github.run_number }}
+          path: |
+            build/*.log
+            build/**/Testing/Temporary/LastTest.log
+            build/**/Testing/Temporary/LastTestsFailed.log
+          if-no-files-found: ignore
+
+  krkr-ons:
+    name: KiriKiri and ONScripter
+    runs-on: macos-26
+    timeout-minutes: 90
+    needs: [plan, base]
+    if: ${{ !cancelled() && !failure() && (contains(needs.plan.outputs.missing, ' krkr ') || contains(needs.plan.outputs.missing, ' ons ')) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/mac-setup
+        with:
+          submodules: Engine/KRKRRuntime/Source Engine/ONSRuntime/Source
+          brew: ccache
+      - uses: ./.github/actions/frameworks
+        with:
+          names: sdl3 ffmpeg
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: require
+      - id: runtimes
+        uses: ./.github/actions/frameworks
+        with:
+          names: krkr ons
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: restore
+      # The build script bootstraps this vcpkg when the runner has none.
+      - name: Cache the vcpkg tool
+        uses: actions/cache@v4
+        with:
+          path: build/vcpkg-8e8dfb4ba483886936ded5ca201b500b8d8b0096
+          key: ${{ env.CACHE_PREFIX }}krkr-vcpkg-tool-v1-${{ runner.os }}-${{ runner.arch }}-8e8dfb4ba483886936ded5ca201b500b8d8b0096
+      # vcpkg checks each package's ABI before it uses an archive, so an older
+      # cache is safe. Installed trees aren't checked: exact key only.
+      - name: Cache vcpkg binary packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/vcpkg/archives
+          key: ${{ env.CACHE_PREFIX }}krkr-vcpkg-archives-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/KRKRRuntime/Source/vcpkg.json', 'Engine/KRKRRuntime/Source/vcpkg-configuration.json', 'Engine/KRKRRuntime/Source/vcpkg/ports/**', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios.cmake', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios-simulator.cmake', 'Engine/KRKRRuntime/Source/CMakePresets.json') }}
+          restore-keys: |
+            ${{ env.CACHE_PREFIX }}krkr-vcpkg-archives-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
+      - name: Cache installed dependencies
+        uses: actions/cache@v4
+        with:
+          path: build/krkr-vcpkg-installed
+          key: ${{ env.CACHE_PREFIX }}krkr-vcpkg-installed-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/KRKRRuntime/Source/vcpkg.json', 'Engine/KRKRRuntime/Source/vcpkg-configuration.json', 'Engine/KRKRRuntime/Source/vcpkg/ports/**', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios.cmake', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios-simulator.cmake', 'Engine/KRKRRuntime/Source/CMakePresets.json') }}
+      - name: Cache compilation results
+        uses: actions/cache@v4
+        with:
+          path: build/krkr-ccache
+          key: ${{ env.CACHE_PREFIX }}krkr-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/KRKRRuntime/Source/**', 'Engine/MikageSDLHost/**', 'scripts/build-krkr-ios.sh') }}
+          restore-keys: |
+            ${{ env.CACHE_PREFIX }}krkr-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
+      - name: Build the missing runtimes
+        run: bash scripts/ci-build.sh krkr ons
+      - name: Save what was built
+        uses: ./.github/actions/frameworks
+        with:
+          names: krkr ons
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: save
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mikage-validation-krkr-ons-${{ github.run_number }}
+          path: |
+            build/*.log
+            build/**/Testing/Temporary/LastTest.log
+            build/**/Testing/Temporary/LastTestsFailed.log
+          if-no-files-found: ignore
+
+  # CPython 3.12 cross-built for iOS, Ren'Py's Cython modules and pyobjus in
+  # one framework. A host Python 3.12 generates the C and builds CPython.
+  renpy:
+    name: Ren'Py
+    runs-on: macos-26
+    timeout-minutes: 90
+    needs: [plan, base]
+    if: ${{ !cancelled() && !failure() && contains(needs.plan.outputs.missing, ' renpy ') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/mac-setup
+        with:
+          submodules: Engine/RenPyRuntime/Source
+          brew: ccache
+      - uses: ./.github/actions/frameworks
+        with:
+          names: metalangle sdl3 ffmpeg
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: require
+      - uses: ./.github/actions/frameworks
+        with:
+          names: renpy
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: restore
+      - name: Set up host Python
+        id: host-python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          update-environment: false
+      # The build script bootstraps this vcpkg when the runner has none.
+      - name: Cache the vcpkg tool
+        uses: actions/cache@v4
+        with:
+          path: build/vcpkg-8e8dfb4ba483886936ded5ca201b500b8d8b0096
+          key: ${{ env.CACHE_PREFIX }}krkr-vcpkg-tool-v1-${{ runner.os }}-${{ runner.arch }}-8e8dfb4ba483886936ded5ca201b500b8d8b0096
+      - name: Cache vcpkg binary packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/vcpkg/archives
+          key: ${{ env.CACHE_PREFIX }}renpy-vcpkg-archives-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/RenPyRuntime/Source/mikage/vcpkg.json', 'Engine/RenPyRuntime/Source/mikage/triplets/**', 'Engine/RenPyRuntime/vcpkg-ports/**') }}
+          restore-keys: |
+            ${{ env.CACHE_PREFIX }}renpy-vcpkg-archives-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
+      # CPython only changes with its patches and libraries; raise the version
+      # in the key when build_python in the script changes.
+      - name: Cache CPython builds
+        uses: actions/cache@v4
+        with:
+          path: build/renpy/python-install-iphoneos
+          key: ${{ env.CACHE_PREFIX }}renpy-cpython-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/RenPyRuntime/Source/mikage/python/**', 'Engine/RenPyRuntime/Source/mikage/vcpkg.json') }}
+      - name: Cache compilation results
+        uses: actions/cache@v4
+        with:
+          path: build/renpy-ccache
+          key: ${{ env.CACHE_PREFIX }}renpy-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/RenPyRuntime/Source/mikage/**', 'Engine/RenPyRuntime/Source/src/**', 'scripts/build-renpy-ios.sh') }}
+          restore-keys: |
+            ${{ env.CACHE_PREFIX }}renpy-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
+      - name: Build Ren'Py
+        env:
+          RENPY_HOST_PYTHON: ${{ steps.host-python.outputs.python-path }}
+        run: bash scripts/ci-build.sh renpy
+      - name: Save what was built
+        uses: ./.github/actions/frameworks
+        with:
+          names: renpy
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: save
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mikage-validation-renpy-${{ github.run_number }}
+          path: |
+            build/*.log
+            build/**/Testing/Temporary/LastTest.log
+            build/**/Testing/Temporary/LastTestsFailed.log
+          if-no-files-found: ignore
+
+  # The seven Rust engines that draw with wgpu, in one framework.
+  engines:
+    name: wgpu engines
+    runs-on: macos-26
+    timeout-minutes: 90
+    needs: [plan, base]
+    if: ${{ !cancelled() && !failure() && contains(needs.plan.outputs.missing, ' engines ') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/mac-setup
+        with:
+          submodules: >-
+            Engine/SiglusRuntime/Source
+            Engine/RFVPRuntime/Source
+            Engine/EthornellRuntime/Source
+            Engine/YurisRuntime/Source
+            Engine/CMVSRuntime/Source
+            Engine/SoftPALRuntime/Source
+            Engine/SilkyRuntime/Source
+          rust: 'true'
+      - uses: ./.github/actions/frameworks
+        with:
+          names: ffmpeg
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: require
+      - uses: ./.github/actions/frameworks
+        with:
+          names: engines
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: restore
+      - name: Cache Rust builds
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            build/engines/target
+          key: ${{ env.CACHE_PREFIX }}engines-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/MikageEngines/Cargo.lock') }}-${{ fromJSON(needs.plan.outputs.keys).engines }}
+          restore-keys: |
+            ${{ env.CACHE_PREFIX }}engines-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/MikageEngines/Cargo.lock') }}-
+            ${{ env.CACHE_PREFIX }}engines-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
+      - name: Build the engines
+        run: bash scripts/ci-build.sh engines
+      - name: Save what was built
+        uses: ./.github/actions/frameworks
+        with:
+          names: engines
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: save
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mikage-validation-engines-${{ github.run_number }}
+          path: |
+            build/*.log
+            build/**/Testing/Temporary/LastTest.log
+            build/**/Testing/Temporary/LastTestsFailed.log
+          if-no-files-found: ignore
+
+  # The two Rust engines that don't use wgpu.
+  artemis-bsxx:
+    name: Artemis and BSXX
+    runs-on: macos-26
+    timeout-minutes: 90
+    needs: [plan, base]
+    if: ${{ !cancelled() && !failure() && (contains(needs.plan.outputs.missing, ' artemis ') || contains(needs.plan.outputs.missing, ' bsxx ')) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/mac-setup
+        with:
+          submodules: Engine/ArtemisRuntime/Source Engine/BSXXRuntime/Source
+          rust: 'true'
+      - uses: ./.github/actions/frameworks
+        with:
+          names: ffmpeg
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: require
+      - uses: ./.github/actions/frameworks
+        with:
+          names: artemis bsxx
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: restore
+      - name: Cache Rust builds
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            build/artemis/target
+            build/bsxx/target
+          key: ${{ env.CACHE_PREFIX }}artemis-bsxx-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/ArtemisRuntime/Source/Cargo.lock', 'Engine/BSXXRuntime/Source/Cargo.lock') }}
+          restore-keys: |
+            ${{ env.CACHE_PREFIX }}artemis-bsxx-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
+      - name: Build the missing runtimes
+        run: bash scripts/ci-build.sh artemis bsxx
+      - name: Save what was built
+        uses: ./.github/actions/frameworks
+        with:
+          names: artemis bsxx
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: save
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mikage-validation-artemis-bsxx-${{ github.run_number }}
+          path: |
+            build/*.log
+            build/**/Testing/Temporary/LastTest.log
+            build/**/Testing/Temporary/LastTestsFailed.log
+          if-no-files-found: ignore
+
+  tests:
+    name: Library and native runtime tests
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/mac-setup
+        with:
+          brew: sdl3
+      - name: Fetch the KiriKiri host
+        run: git submodule update --init --depth 1 -- Engine/KRKRRuntime/Source
+      - name: Test library import and persistence
+        run: swift test
+      - name: Check app wiring
+        run: |
+          python3 scripts/check-krkr-work-profile-swift.py
+          python3 scripts/check-app-build-info.py
       # The native runtime tests below (Metal Layer comparison, Emote, TJS,
       # PSB...) only read the KRKR runtime, the shared SDL host, their C++
       # harnesses, the scripts they run, and the few App files two wiring
       # checks inspect. When none of those, nor the toolchain, changed since
       # a run that passed them, skip them: a pass marker is cached under a
       # fingerprint of exactly those inputs. The ONScripter and SDL3 pins,
-      # the engine build scripts and the rest of App do not reach these
+      # the build scripts and the rest of App do not reach these
       # tests, so they stay out. Git tree hashes cover the runtime
       # submodule's pinned commit. Dispatch with force_native_tests to run
       # them anyway.
@@ -90,13 +386,14 @@ jobs:
             echo "sdl3=$(brew list --versions sdl3)"
             cmake --version | head -n 1
             python3 --version
-            for path in Engine/KRKRRuntime Engine/MikageSDLHost \
+            # Raise this after changing the steps below.
+            echo "steps=1"
+            for path in Engine/KRKRRuntime/Source Engine/MikageSDLHost \
                 App/AppBuildInfo.swift App/SettingsView.swift App/AppDiagnostics.swift App/Info.plist \
-                App/Engine/KRKRSession.swift App/Engine/KRKROverlay.swift App/Engine/KRKRLayerWorkSample.swift \
-                .github/workflows/ios.yml; do
+                App/Engine/KRKRSession.swift App/Engine/KRKROverlay.swift App/Engine/KRKRLayerWorkSample.swift; do
               echo "${path}=$(git rev-parse "HEAD:${path}")"
             done
-            git ls-tree HEAD scripts/ | grep -Ev 'scripts/(build-(krkr|ons|sdl3|renpy)|fetch-metalangle)-ios\.sh$'
+            git ls-tree HEAD scripts/ | grep 'scripts/check-'
             # Swift test targets run in their own steps below.
             git ls-tree HEAD Tests/ | grep -Ev 'Tests/(MikageTests|VNCoreTests)$'
           } | tee build-native-fingerprint.txt
@@ -104,7 +401,7 @@ jobs:
           rm build-native-fingerprint.txt
       - name: Restore native runtime test result
         id: native-tests
-        if: ${{ !inputs.force_native_tests }}
+        if: ${{ !inputs.force_native_tests && !inputs.clean }}
         uses: actions/cache/restore@v4
         with:
           path: build/native-tests-passed
@@ -114,6 +411,9 @@ jobs:
         run: |
           echo "Runtime inputs unchanged since a passing run; skipping native runtime tests."
           cat build/native-tests-passed
+      - name: Fetch the KiriKiri core
+        if: steps.native-tests.outputs.cache-hit != 'true'
+        run: git submodule update --init --recursive --depth 1 -- Engine/KRKRRuntime/Source
       - name: Build and test native Metal backend
         if: steps.native-tests.outputs.cache-hit != 'true'
         run: |
@@ -230,579 +530,37 @@ jobs:
         with:
           path: build/native-tests-passed
           key: native-tests-passed-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.native-fingerprint.outputs.hash }}
-      - name: Test library import and persistence
-        run: swift test
-      # `build-krkr-ios.sh` falls back to this checkout only when the runner
-      # does not already provide VCPKG_ROOT. Caching it avoids the fetch and
-      # bootstrap work on such images without retaining vcpkg build trees.
-      - name: Cache vcpkg bootstrap
-        if: env.KRKR_NEEDS_VCPKG_BOOTSTRAP == 'true'
-        uses: actions/cache@v4
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          path: build/vcpkg-8e8dfb4ba483886936ded5ca201b500b8d8b0096
-          key: krkr-vcpkg-tool-v1-${{ runner.os }}-${{ runner.arch }}-8e8dfb4ba483886936ded5ca201b500b8d8b0096
-      # vcpkg verifies package ABIs before restoring an archive, so this
-      # cache may safely fall back across manifest changes. It avoids
-      # rebuilding unchanged packages when only one
-      # dependency input changes.
-      - name: Cache KRKR vcpkg binary packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/vcpkg/archives
-          key: krkr-vcpkg-archives-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/KRKRRuntime/Source/vcpkg.json', 'Engine/KRKRRuntime/Source/vcpkg-configuration.json', 'Engine/KRKRRuntime/Source/vcpkg/ports/**', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios.cmake', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios-simulator.cmake', 'Engine/KRKRRuntime/Source/CMakePresets.json') }}
-          restore-keys: |
-            krkr-vcpkg-archives-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      # Installed trees are not ABI-addressed like archives. Keep them on an
-      # exact key that follows the Xcode toolchain and every manifest,
-      # overlay port, and iOS triplet that can change their ABI.
-      - name: Cache KRKR installed dependencies
-        uses: actions/cache@v4
-        with:
-          path: build/krkr-vcpkg-installed
-          key: krkr-vcpkg-installed-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/KRKRRuntime/Source/vcpkg.json', 'Engine/KRKRRuntime/Source/vcpkg-configuration.json', 'Engine/KRKRRuntime/Source/vcpkg/ports/**', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios.cmake', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios-simulator.cmake', 'Engine/KRKRRuntime/Source/CMakePresets.json') }}
-      # The XCFramework cache is intentionally exact: it is only safe to
-      # reuse when every runtime input is unchanged.  Preserve compiler
-      # results separately so a small runtime change does not force all of
-      # the device and simulator translation units to rebuild on a clean VM.
-      - name: Cache KRKR compilation results
-        uses: actions/cache@v4
-        with:
-          path: build/krkr-ccache
-          key: krkr-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/KRKRRuntime/Source/**', 'Engine/MikageSDLHost/**', 'scripts/build-krkr-ios.sh') }}
-          restore-keys: |
-            krkr-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      # MetalANGLE (OpenGL ES on Metal) is a pinned, checksummed download.
-      # The shared SDL3 links it for GL windows instead of Apple's OpenGLES.
-      - name: Fetch MetalANGLE
-        run: bash scripts/fetch-metalangle-ios.sh
-      # One SDL3.xcframework is embedded in the app and shared by every
-      # engine runtime. It only depends on the pinned SDL submodule, its
-      # patches, this script, MetalANGLE and the toolchain.
-      - name: Restore shared SDL3 framework
-        id: cache-sdl3
-        uses: actions/cache/restore@v4
-        with:
-          path: build/SDL3.xcframework
-          key: sdl3-framework-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-sdl3-ios.sh', 'scripts/fetch-metalangle-ios.sh', 'Engine/SDL3/patches/**') }}-${{ steps.sdl3-revision.outputs.rev }}
-      - name: Build shared SDL3 framework
-        if: steps.cache-sdl3.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-sdl3-ios.sh 2>&1 | tee build/sdl3-build.log
-      - name: Save shared SDL3 framework
-        if: steps.cache-sdl3.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/SDL3.xcframework
-          key: ${{ steps.cache-sdl3.outputs.cache-primary-key }}
-      # One FFmpeg.xcframework is embedded in the app and shared by KiriKiri,
-      # ONScripter, Artemis, Ren'Py and Siglus. It only depends on the
-      # pinned release tarball, the component list, its patches, this script
-      # and the toolchain.
-      - name: Restore shared FFmpeg framework
-        id: cache-ffmpeg
-        uses: actions/cache/restore@v4
-        with:
-          path: build/FFmpeg.xcframework
-          key: ffmpeg-framework-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-ffmpeg-ios.sh', 'Engine/FFmpeg/**') }}
-      - name: Build shared FFmpeg framework
-        if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-ffmpeg-ios.sh 2>&1 | tee build/ffmpeg-build.log
-      - name: Save shared FFmpeg framework
-        if: steps.cache-ffmpeg.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/FFmpeg.xcframework
-          key: ${{ steps.cache-ffmpeg.outputs.cache-primary-key }}
-      - name: Restore KRKR runtime framework
-        id: cache-krkr-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/KRKRRuntime.xcframework
-          key: krkr-runtime-v3-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/KRKRRuntime/Source/**', 'Engine/MikageSDLHost/**', 'scripts/build-krkr-ios.sh', 'scripts/build-sdl3-ios.sh', 'scripts/build-ffmpeg-ios.sh', 'Engine/FFmpeg/**') }}-${{ steps.sdl3-revision.outputs.rev }}
-      - name: Build KRKR runtime framework
-        if: steps.cache-krkr-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-krkr-ios.sh 2>&1 | tee build/krkr-runtime-build.log
-      - name: Save KRKR runtime framework
-        if: steps.cache-krkr-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/KRKRRuntime.xcframework
-          key: ${{ steps.cache-krkr-runtime.outputs.cache-primary-key }}
-      # ONScripter runs on the shared SDL3 through sdl2-compat, which its
-      # CMake build fetches at a pinned commit along with SDL2_image,
-      # SDL2_mixer, SDL2_ttf and Lua. It decodes movies with the shared
-      # FFmpeg.xcframework, so the key follows its inputs.
-      - name: Restore ONScripter runtime framework
-        id: cache-ons-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/ONSRuntime.xcframework
-          key: ons-runtime-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-ons-ios.sh', 'scripts/build-sdl3-ios.sh', 'scripts/build-ffmpeg-ios.sh', 'Engine/FFmpeg/**') }}-${{ steps.ons-revision.outputs.rev }}-${{ steps.sdl3-revision.outputs.rev }}
-      - name: Build ONScripter runtime framework
-        if: steps.cache-ons-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-ons-ios.sh 2>&1 | tee build/ons-runtime-build.log
-      - name: Save ONScripter runtime framework
-        if: steps.cache-ons-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/ONSRuntime.xcframework
-          key: ${{ steps.cache-ons-runtime.outputs.cache-primary-key }}
-      # Artemis: the MikageArt3m1s runtime (Rust, Metal) as a dynamic
-      # framework of its own, linking the shared FFmpeg.xcframework.
-      - name: Restore Artemis runtime framework
-        id: cache-artemis-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/ArtemisRuntime.xcframework
-          key: artemis-runtime-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-artemis-ios.sh', 'scripts/build-ffmpeg-ios.sh', 'Engine/FFmpeg/**') }}-${{ steps.artemis-revision.outputs.rev }}
-      - name: Install Rust for Artemis
-        if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
-        run: |
-          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
-          rustup default stable
-          rustc --version
-      # shaderc is built from source.
-      - name: Install build tools for Artemis
-        if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
-        run: |
-          command -v cmake >/dev/null || brew install cmake
-          command -v ninja >/dev/null || brew install ninja
-      - name: Cache Artemis Rust builds
-        if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
+          name: Mikage-validation-tests-${{ github.run_number }}
           path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            build/artemis/target
-          key: artemis-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/ArtemisRuntime/Source/Cargo.lock') }}-${{ steps.artemis-revision.outputs.rev }}
-          restore-keys: |
-            artemis-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/ArtemisRuntime/Source/Cargo.lock') }}-
-            artemis-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build Artemis runtime framework
-        if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-artemis-ios.sh 2>&1 | tee build/artemis-runtime-build.log
-      - name: Save Artemis runtime framework
-        if: steps.cache-artemis-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+            build/*.log
+            build/**/Testing/Temporary/LastTest.log
+            build/**/Testing/Temporary/LastTestsFailed.log
+          if-no-files-found: ignore
+
+  # The Ren'Py submodule holds the built-in test game the app carries.
+  app-tests:
+    name: App tests
+    runs-on: macos-26
+    timeout-minutes: 45
+    needs: [plan, base, krkr-ons, renpy, engines, artemis-bsxx]
+    if: ${{ !cancelled() && !failure() }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/mac-setup
         with:
-          path: build/ArtemisRuntime.xcframework
-          key: ${{ steps.cache-artemis-runtime.outputs.cache-primary-key }}
-      # Ren'Py: CPython 3.12 cross-built for iOS, Ren'Py's Cython modules
-      # and pyobjus in one framework, on the shared SDL3 and MetalANGLE, with
-      # the shared FFmpeg.xcframework. A host Python 3.12 generates the
-      # C and builds CPython; it stays off PATH for the other steps.
-      - name: Restore Ren'Py runtime framework
-        id: cache-renpy-runtime
-        uses: actions/cache/restore@v4
+          submodules: Engine/RenPyRuntime/Source
+          brew: xcodegen
+      - uses: ./.github/actions/frameworks
         with:
-          path: build/RenPyRuntime.xcframework
-          key: renpy-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-renpy-ios.sh', 'Engine/RenPyRuntime/vcpkg-ports/**', 'scripts/build-sdl3-ios.sh', 'scripts/fetch-metalangle-ios.sh', 'Engine/SDL3/patches/**', 'scripts/build-ffmpeg-ios.sh', 'Engine/FFmpeg/**') }}-${{ steps.renpy-revision.outputs.rev }}-${{ steps.sdl3-revision.outputs.rev }}
-      - name: Set up host Python for Ren'Py
-        id: renpy-host-python
-        if: steps.cache-renpy-runtime.outputs.cache-hit != 'true'
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          update-environment: false
-      - name: Cache Ren'Py installed dependencies
-        if: steps.cache-renpy-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: build/renpy-vcpkg-installed
-          key: renpy-vcpkg-installed-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/RenPyRuntime/Source/mikage/vcpkg.json', 'Engine/RenPyRuntime/Source/mikage/triplets/**', 'Engine/RenPyRuntime/vcpkg-ports/**') }}
-      # CPython only changes with its patches and libraries; bump the key
-      # when build_python in the script changes.
-      - name: Cache Ren'Py's CPython builds
-        if: steps.cache-renpy-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            build/renpy/python-install-iphoneos
-            build/renpy/python-install-iphonesimulator
-          key: renpy-cpython-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/RenPyRuntime/Source/mikage/python/**', 'Engine/RenPyRuntime/Source/mikage/vcpkg.json') }}
-      - name: Cache Ren'Py compilation results
-        if: steps.cache-renpy-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: build/renpy-ccache
-          key: renpy-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ steps.renpy-revision.outputs.rev }}-${{ hashFiles('scripts/build-renpy-ios.sh') }}
-          restore-keys: |
-            renpy-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build Ren'Py runtime framework
-        if: steps.cache-renpy-runtime.outputs.cache-hit != 'true'
-        env:
-          RENPY_HOST_PYTHON: ${{ steps.renpy-host-python.outputs.python-path }}
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-renpy-ios.sh 2>&1 | tee build/renpy-runtime-build.log
-      - name: Save Ren'Py runtime framework
-        if: steps.cache-renpy-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/RenPyRuntime.xcframework
-          key: ${{ steps.cache-renpy-runtime.outputs.cache-primary-key }}
-      # SiglusEngine: the siglus_rs fork (Rust, wgpu on Metal, kira audio)
-      # as a dynamic framework, linking the shared FFmpeg.xcframework for H.264.
-      - name: Restore Siglus runtime framework
-        id: cache-siglus-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/SiglusRuntime.xcframework
-          key: siglus-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-siglus-ios.sh', 'Engine/SiglusRuntime/H264Decoder.c', 'scripts/build-ffmpeg-ios.sh', 'Engine/FFmpeg/**') }}-${{ steps.siglus-revision.outputs.rev }}
-      - name: Install Rust for Siglus
-        if: steps.cache-siglus-runtime.outputs.cache-hit != 'true'
-        run: |
-          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
-          rustup default stable
-          rustc --version
-      - name: Cache Siglus Rust builds
-        if: steps.cache-siglus-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            build/siglus/target
-          key: siglus-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/SiglusRuntime/Source/Cargo.lock') }}-${{ steps.siglus-revision.outputs.rev }}
-          restore-keys: |
-            siglus-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/SiglusRuntime/Source/Cargo.lock') }}-
-            siglus-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build Siglus runtime framework
-        if: steps.cache-siglus-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-siglus-ios.sh 2>&1 | tee build/siglus-runtime-build.log
-      - name: Save Siglus runtime framework
-        if: steps.cache-siglus-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/SiglusRuntime.xcframework
-          key: ${{ steps.cache-siglus-runtime.outputs.cache-primary-key }}
-      # FVP: the rfvp fork (Rust, wgpu on Metal, kira audio) as a dynamic
-      # framework of its own.
-      - name: Restore FVP runtime framework
-        id: cache-rfvp-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/RFVPRuntime.xcframework
-          key: rfvp-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-rfvp-ios.sh') }}-${{ steps.rfvp-revision.outputs.rev }}
-      - name: Install Rust for FVP
-        if: steps.cache-rfvp-runtime.outputs.cache-hit != 'true'
-        run: |
-          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
-          rustup default stable
-          rustc --version
-      - name: Cache FVP Rust builds
-        if: steps.cache-rfvp-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            build/rfvp/target
-          key: rfvp-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/RFVPRuntime/Source/Cargo.lock') }}-${{ steps.rfvp-revision.outputs.rev }}
-          restore-keys: |
-            rfvp-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/RFVPRuntime/Source/Cargo.lock') }}-
-            rfvp-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build FVP runtime framework
-        if: steps.cache-rfvp-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-rfvp-ios.sh 2>&1 | tee build/rfvp-runtime-build.log
-      - name: Save FVP runtime framework
-        if: steps.cache-rfvp-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/RFVPRuntime.xcframework
-          key: ${{ steps.cache-rfvp-runtime.outputs.cache-primary-key }}
-      # BGI: the ethornell-rs fork (Rust, wgpu on Metal, kira audio) as a
-      # dynamic framework of its own. ruffle_core's build script needs Java.
-      - name: Restore BGI runtime framework
-        id: cache-ethornell-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/EthornellRuntime.xcframework
-          key: ethornell-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-ethornell-ios.sh') }}-${{ steps.ethornell-revision.outputs.rev }}
-      - name: Install Rust for BGI
-        if: steps.cache-ethornell-runtime.outputs.cache-hit != 'true'
-        run: |
-          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
-          rustup default stable
-          rustc --version
-      - name: Install Java for BGI
-        if: steps.cache-ethornell-runtime.outputs.cache-hit != 'true'
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Cache BGI Rust builds
-        if: steps.cache-ethornell-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            build/ethornell/target
-          key: ethornell-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/EthornellRuntime/Source/Cargo.lock') }}-${{ steps.ethornell-revision.outputs.rev }}
-          restore-keys: |
-            ethornell-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/EthornellRuntime/Source/Cargo.lock') }}-
-            ethornell-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build BGI runtime framework
-        if: steps.cache-ethornell-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-ethornell-ios.sh 2>&1 | tee build/ethornell-runtime-build.log
-      - name: Save BGI runtime framework
-        if: steps.cache-ethornell-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/EthornellRuntime.xcframework
-          key: ${{ steps.cache-ethornell-runtime.outputs.cache-primary-key }}
-      # YU-RIS: the MikageYURIS runtime (Rust, wgpu on Metal) as a dynamic
-      # framework of its own.
-      - name: Restore YU-RIS runtime framework
-        id: cache-yuris-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/YurisRuntime.xcframework
-          key: yuris-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-yuris-ios.sh') }}-${{ steps.yuris-revision.outputs.rev }}
-      - name: Install Rust for YU-RIS
-        if: steps.cache-yuris-runtime.outputs.cache-hit != 'true'
-        run: |
-          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
-          rustup default stable
-          rustc --version
-      - name: Cache YU-RIS Rust builds
-        if: steps.cache-yuris-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            build/yuris/target
-          key: yuris-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/YurisRuntime/Source/Cargo.lock') }}-${{ steps.yuris-revision.outputs.rev }}
-          restore-keys: |
-            yuris-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/YurisRuntime/Source/Cargo.lock') }}-
-            yuris-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build YU-RIS runtime framework
-        if: steps.cache-yuris-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-yuris-ios.sh 2>&1 | tee build/yuris-runtime-build.log
-      - name: Save YU-RIS runtime framework
-        if: steps.cache-yuris-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/YurisRuntime.xcframework
-          key: ${{ steps.cache-yuris-runtime.outputs.cache-primary-key }}
-      # CMVS: the MikageCMVS runtime (Rust, wgpu on Metal) as a dynamic
-      # framework of its own.
-      - name: Restore CMVS runtime framework
-        id: cache-cmvs-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/CMVSRuntime.xcframework
-          key: cmvs-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-cmvs-ios.sh') }}-${{ steps.cmvs-revision.outputs.rev }}
-      - name: Install Rust for CMVS
-        if: steps.cache-cmvs-runtime.outputs.cache-hit != 'true'
-        run: |
-          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
-          rustup default stable
-          rustc --version
-      - name: Cache CMVS Rust builds
-        if: steps.cache-cmvs-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            build/cmvs/target
-          key: cmvs-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/CMVSRuntime/Source/Cargo.lock') }}-${{ steps.cmvs-revision.outputs.rev }}
-          restore-keys: |
-            cmvs-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/CMVSRuntime/Source/Cargo.lock') }}-
-            cmvs-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build CMVS runtime framework
-        if: steps.cache-cmvs-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-cmvs-ios.sh 2>&1 | tee build/cmvs-runtime-build.log
-      - name: Save CMVS runtime framework
-        if: steps.cache-cmvs-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/CMVSRuntime.xcframework
-          key: ${{ steps.cache-cmvs-runtime.outputs.cache-primary-key }}
-      # SoftPAL: the MikageSoftPAL runtime (Rust, wgpu on Metal) as a dynamic
-      # framework of its own.
-      - name: Restore SoftPAL runtime framework
-        id: cache-softpal-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/SoftPALRuntime.xcframework
-          key: softpal-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-softpal-ios.sh') }}-${{ steps.softpal-revision.outputs.rev }}
-      - name: Install Rust for SoftPAL
-        if: steps.cache-softpal-runtime.outputs.cache-hit != 'true'
-        run: |
-          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
-          rustup default stable
-          rustc --version
-      - name: Cache SoftPAL Rust builds
-        if: steps.cache-softpal-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            build/softpal/target
-          key: softpal-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/SoftPALRuntime/Source/Cargo.lock') }}-${{ steps.softpal-revision.outputs.rev }}
-          restore-keys: |
-            softpal-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/SoftPALRuntime/Source/Cargo.lock') }}-
-            softpal-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build SoftPAL runtime framework
-        if: steps.cache-softpal-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-softpal-ios.sh 2>&1 | tee build/softpal-runtime-build.log
-      - name: Save SoftPAL runtime framework
-        if: steps.cache-softpal-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/SoftPALRuntime.xcframework
-          key: ${{ steps.cache-softpal-runtime.outputs.cache-primary-key }}
-      # Silky: the MikageSilky runtime (Rust, wgpu on Metal) as a dynamic
-      # framework of its own. It links the shared FFmpeg.xcframework for its
-      # movies, so it builds after that step and its key follows its inputs.
-      - name: Restore Silky runtime framework
-        id: cache-silky-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/SilkyRuntime.xcframework
-          key: silky-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-silky-ios.sh', 'scripts/build-ffmpeg-ios.sh', 'Engine/FFmpeg/**') }}-${{ steps.silky-revision.outputs.rev }}
-      - name: Install Rust for Silky
-        if: steps.cache-silky-runtime.outputs.cache-hit != 'true'
-        run: |
-          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
-          rustup default stable
-          rustc --version
-      - name: Cache Silky Rust builds
-        if: steps.cache-silky-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            build/silky/target
-          key: silky-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/SilkyRuntime/Source/Cargo.lock') }}-${{ steps.silky-revision.outputs.rev }}
-          restore-keys: |
-            silky-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/SilkyRuntime/Source/Cargo.lock') }}-
-            silky-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build Silky runtime framework
-        if: steps.cache-silky-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-silky-ios.sh 2>&1 | tee build/silky-runtime-build.log
-      - name: Save Silky runtime framework
-        if: steps.cache-silky-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/SilkyRuntime.xcframework
-          key: ${{ steps.cache-silky-runtime.outputs.cache-primary-key }}
-      # BSXX: the MikageBSXX runtime (Rust, draws on the CPU) as a dynamic
-      # framework of its own. Its key follows its inputs.
-      - name: Restore BSXX runtime framework
-        id: cache-bsxx-runtime
-        uses: actions/cache/restore@v4
-        with:
-          path: build/BSXXRuntime.xcframework
-          key: bsxx-runtime-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-bsxx-ios.sh') }}-${{ steps.bsxx-revision.outputs.rev }}
-      - name: Install Rust for BSXX
-        if: steps.cache-bsxx-runtime.outputs.cache-hit != 'true'
-        run: |
-          rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
-          rustup default stable
-          rustc --version
-      - name: Cache BSXX Rust builds
-        if: steps.cache-bsxx-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry/index
-            ~/.cargo/registry/cache
-            ~/.cargo/git/db
-            build/bsxx/target
-          key: bsxx-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/BSXXRuntime/Source/Cargo.lock') }}-${{ steps.bsxx-revision.outputs.rev }}
-          restore-keys: |
-            bsxx-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/BSXXRuntime/Source/Cargo.lock') }}-
-            bsxx-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build BSXX runtime framework
-        if: steps.cache-bsxx-runtime.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-bsxx-ios.sh 2>&1 | tee build/bsxx-runtime-build.log
-      - name: Save BSXX runtime framework
-        if: steps.cache-bsxx-runtime.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/BSXXRuntime.xcframework
-          key: ${{ steps.cache-bsxx-runtime.outputs.cache-primary-key }}
-      # libarchive (with liblzma) reads ZIP, RAR and 7z archives in the app. It
-      # only depends on the two pinned release tarballs, this script and the
-      # toolchain.
-      - name: Restore LibArchive framework
-        id: cache-libarchive
-        uses: actions/cache/restore@v4
-        with:
-          path: build/LibArchive.xcframework
-          key: libarchive-framework-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('scripts/build-libarchive-ios.sh') }}
-      - name: Build LibArchive framework
-        if: steps.cache-libarchive.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p build
-          set -o pipefail
-          bash scripts/build-libarchive-ios.sh 2>&1 | tee build/libarchive-build.log
-      - name: Save LibArchive framework
-        if: steps.cache-libarchive.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: build/LibArchive.xcframework
-          key: ${{ steps.cache-libarchive.outputs.cache-primary-key }}
+          names: metalangle sdl3 ffmpeg libarchive krkr ons renpy artemis bsxx engines
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: require
       - name: Generate Xcode project
-        run: |
-          python3 scripts/check-krkr-work-profile-swift.py
-          python3 scripts/check-app-build-info.py
-          xcodegen generate
+        run: xcodegen generate
       - name: Test app model on a simulator
         run: |
           set -o pipefail
@@ -835,6 +593,36 @@ jobs:
             [ -f "${report}" ] || continue
             cp "${report}" "build/crash-$(basename "${report}").log"
           done
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mikage-validation-app-tests-${{ github.run_number }}
+          path: |
+            build/*.log
+            build/**/Testing/Temporary/LastTest.log
+            build/**/Testing/Temporary/LastTestsFailed.log
+          if-no-files-found: ignore
+
+  app:
+    name: App
+    runs-on: macos-26
+    timeout-minutes: 45
+    needs: [plan, base, krkr-ons, renpy, engines, artemis-bsxx]
+    if: ${{ !cancelled() && !failure() }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/mac-setup
+        with:
+          submodules: Engine/RenPyRuntime/Source
+          brew: xcodegen
+      - uses: ./.github/actions/frameworks
+        with:
+          names: metalangle sdl3 ffmpeg libarchive krkr ons renpy artemis bsxx engines
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: require
+      - name: Generate Xcode project
+        run: xcodegen generate
       - name: Build unsigned iPhone app
         env:
           # Mikage's Bangumi app (bgm.tv/dev/app), from repository secrets.
@@ -865,7 +653,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Mikage-validation-${{ github.run_number }}
+          name: Mikage-validation-app-${{ github.run_number }}
           path: |
             build/*.log
             build/**/Testing/Temporary/LastTest.log

@@ -1,10 +1,11 @@
 name: Clean runtime caches
 
-# Deletes this branch's engine runtime caches (built frameworks and their
-# Cargo target caches) that were made for a runtime commit the branch no longer
-# pins; for KRKR, every framework but the newest. Shared SDL3, vcpkg, ccache
-# and native-test caches are left alone, as are other branches' caches. Run it
-# from the Actions tab on the branch to clean, after its iOS build finished.
+# Deletes this branch's framework caches that the current commit doesn't use
+# (their keys are in scripts/ci-keys.sh), all but the newest Cargo cache of
+# each kind, what "clean" runs left behind, and the caches of the workflow
+# before the engines were built side by side. vcpkg, ccache and native-test
+# caches are left alone, as are other branches' caches. Run it from the
+# Actions tab on the branch to clean, after its iOS build finished.
 on:
   workflow_dispatch:
     inputs:
@@ -22,31 +23,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Delete caches for runtime commits that are no longer pinned
+      - name: Delete caches the current commit does not use
         env:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          pins=$(git ls-tree -r HEAD Engine | awk '$2 == "commit" { print $3 }')
-          echo "Pinned runtime commits:"
-          echo "${pins}"
+          xcode="$(sed -n "s/^  XCODE_VERSION: '\(.*\)'$/\1/p" .github/workflows/ios.yml)"
+          current="$(bash scripts/ci-keys.sh "${xcode}" "" | jq -r '.[]')"
+          echo "In use:"
+          echo "${current}"
           gh cache list --repo "${GITHUB_REPOSITORY}" --ref "${GITHUB_REF}" \
             --limit 1000 --json id,key,sizeInBytes,createdAt \
             --jq 'sort_by(.createdAt) | reverse | .[] | "\(.id) \(.sizeInBytes) \(.key)"' > caches.txt
           deleted=0
           freed=0
-          krkr_kept=false
-          # Newest first. KRKR's framework key ends in the SDL3 revision (its own
-          # runtime is in the hash of its sources), so only its newest is kept.
+          kept=" "
+          # Newest first.
           while read -r id size key; do
             case "${key}" in
-              krkr-runtime-v*)
-                if [ "${krkr_kept}" = false ]; then krkr_kept=true; continue; fi ;;
-              *-runtime-v*|*-cargo-v*)
-                rev="${key##*-}"
-                [[ "${rev}" =~ ^[0-9a-f]{40}$ ]] || continue
-                grep -qx "${rev}" <<<"${pins}" && continue ;;
+              clean-*) ;;
+              *-framework-xcode*)
+                grep -qxF "${key}" <<<"${current}" && continue ;;
+              engines-cargo-v*|artemis-bsxx-cargo-v*)
+                kind="${key%%-cargo-v*}"
+                if [[ "${kept}" != *" ${kind} "* ]]; then kept="${kept}${kind} "; continue; fi ;;
+              *-runtime-v*|*-cargo-v*|*-framework-v*|renpy-vcpkg-installed-v*) ;;
               *) continue ;;
             esac
             echo "delete ${key} ($((size / 1048576)) MB)"

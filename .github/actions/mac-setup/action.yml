@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+name: Mac setup
+description: Checks the toolchain and fetches only what the job needs
+inputs:
+  submodules:
+    description: Submodule paths to check out, with their own submodules
+    default: ''
+  brew:
+    description: Homebrew packages to install
+    default: ''
+  rust:
+    description: Whether to install Rust with the iOS targets
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        if [[ ! -d "${DEVELOPER_DIR}" ]]; then
+          echo "::error::${DEVELOPER_DIR} is not on this image. Set XCODE_VERSION in ios.yml to one of:"
+          ls -d /Applications/Xcode*.app
+          exit 1
+        fi
+        xcodebuild -version
+        swift --version
+        # Caches that depend on the exact compiler carry this.
+        echo "XCODE_CACHE_KEY=$(xcodebuild -version | shasum -a 256 | awk '{print $1}')" >> "$GITHUB_ENV"
+    - if: inputs.submodules != ''
+      shell: bash
+      env:
+        SUBMODULES: ${{ inputs.submodules }}
+      run: git submodule update --init --recursive --depth 1 --jobs 8 -- ${SUBMODULES}
+    - if: inputs.brew != ''
+      shell: bash
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: '1'
+        HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        PACKAGES: ${{ inputs.brew }}
+      run: brew install ${PACKAGES}
+    - if: inputs.rust == 'true'
+      shell: bash
+      run: |
+        rustup toolchain install stable --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim
+        rustup default stable
+        rustc --version

@@ -181,9 +181,17 @@ module LibArchive [system] {
 EOF
 }
 
-build_arch ios-arm64 iphoneos arm64
-build_arch ios-arm64_x86_64-simulator iphonesimulator arm64
-build_arch ios-arm64_x86_64-simulator iphonesimulator x86_64
+# Almost all of this is CMake's feature checks, one at a time, so the three
+# builds run side by side.
+build_arch ios-arm64 iphoneos arm64 &
+device_build=$!
+build_arch ios-arm64_x86_64-simulator iphonesimulator arm64 &
+simulator_arm64_build=$!
+build_arch ios-arm64_x86_64-simulator iphonesimulator x86_64 &
+simulator_x86_64_build=$!
+wait "${device_build}"
+wait "${simulator_arm64_build}"
+wait "${simulator_x86_64_build}"
 
 DEVICE_LIBRARY="${BUILD_ROOT}/ios-arm64/arm64/libarchive-merged.a"
 SIMULATOR_LIBRARY="${BUILD_ROOT}/ios-arm64_x86_64-simulator/libarchive-merged.a"
