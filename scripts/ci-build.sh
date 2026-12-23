@@ -12,14 +12,6 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p build
 
-# Artemis and BSXX build in target folders of their own, whose cache may be
-# older than the engines' one.
-in_shared_framework() {
-    case "$1" in
-        Engine/ArtemisRuntime/*|Engine/BSXXRuntime/*) return 1 ;;
-    esac
-}
-
 # Cargo takes a source file for changed when it is newer than the last build,
 # and a fresh checkout makes every file new. When the Cargo cache was made
 # with the same commit of an engine, date that engine's files back, so that
@@ -29,7 +21,6 @@ date_back_unchanged_engines() {
     local path revision
     if [[ -f "${revisions}" ]]; then
         while read -r revision path; do
-            in_shared_framework "${path}" || continue
             if [[ "$(git rev-parse "HEAD:${path}" 2>/dev/null)" == "${revision}" ]]; then
                 echo "${path} is unchanged since the cached build."
                 find "${path}" -type f -exec touch -t 202001010000 {} +
@@ -38,7 +29,6 @@ date_back_unchanged_engines() {
     fi
     mkdir -p "$(dirname "${revisions}")"
     for path in Engine/*Runtime/Source; do
-        in_shared_framework "${path}" || continue
         echo "$(git rev-parse "HEAD:${path}") ${path}"
     done > "${revisions}"
 }
