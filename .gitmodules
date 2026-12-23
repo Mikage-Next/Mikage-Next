@@ -1,6 +1,6 @@
 [submodule "Engine/KRKRRuntime/Source"]
 	path = Engine/KRKRRuntime/Source
-	url = https://github.com/itsCheney/krkrsdl3_build.git
+	url = https://github.com/Mikage-Next/krkrsdl3_build.git
 	branch = mikage
 [submodule "Engine/SDL3/Source"]
 	path = Engine/SDL3/Source

@@ -25,12 +25,12 @@
         {
           "id": "krkrsdl3",
           "name": "KRKRSDL3",
-          "version": "26250d4",
+          "version": "2784c03",
           "spdx": "LicenseRef-KRKRSDL3 AND GPL-3.0-or-later",
           "usedFor": "KiriKiri (KAG/TJS) games",
           "engine": "KiriKiri",
           "runtime": "KRKRSDL3",
-          "source": "KRKRSDL3 license in Mikage-Next/krkrsdl3_build @ 26250d4; SPDX canonical text (GPL-3.0-or-later) - Upstream code keeps the KiriKiri/KRKRSDL3 licence (with its source-availability clause); code written for Mikage is GPL-3.0-or-later (MIKAGE-NOTICE.md in the runtime).",
+          "source": "KRKRSDL3 license in Mikage-Next/krkrsdl3_build @ 2784c03; SPDX canonical text (GPL-3.0-or-later) - Upstream code keeps the KiriKiri/KRKRSDL3 licence (with its source-availability clause); code written for Mikage is GPL-3.0-or-later (MIKAGE-NOTICE.md in the runtime).",
           "homepage": "https://github.com/krkrsdl3/krkrsdl3",
           "texts": [
             "texts/c49fdc26292feabb.txt",
