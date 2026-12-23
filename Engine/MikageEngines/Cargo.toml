@@ -1,0 +1,45 @@
+# The Rust engines that draw with wgpu, linked into one library so the app
+# carries a single copy of wgpu, naga, the standard library and the other
+# crates they share. Each engine keeps its own C interface.
+# scripts/build-engines-ios.sh builds it; see README.md.
+[package]
+name = "mikage-engines"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[lib]
+name = "mikage_engines"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+log = { version = "0.4", features = ["std"] }
+siglus_scene_vm = { path = "../SiglusRuntime/Source/crates/siglus_scene_vm" }
+yuris-mobile = { path = "../YurisRuntime/Source/crates/yu-platform/mobile" }
+sena-mobile = { path = "../SoftPALRuntime/Source/crates/sena-mobile" }
+cmvs-mobile = { path = "../CMVSRuntime/Source/crates/cmvs-mobile" }
+ethornell-mobile = { path = "../EthornellRuntime/Source/crates/ethornell-mobile" }
+# FFmpeg plays the ASF movies some games have.
+mikage-silky = { path = "../SilkyRuntime/Source/crates/mikage-silky", features = ["ffmpeg"] }
+
+# rfvp's defaults without `mimalloc`: a library has one allocator, and that
+# feature would replace it for every engine here.
+[dependencies.rfvp]
+path = "../RFVPRuntime/Source/crates/rfvp"
+default-features = false
+features = [
+    "runtime-core-deps", "gpu-render", "audio", "mp4", "native-video", "random", "uuid-support",
+    "image-formats", "bevy-utils", "fontdue-compat", "cursor-ani", "zlib-flate2", "logging",
+]
+
+# A [patch] only counts in the top-level manifest, so YU-RIS's is repeated.
+[patch.crates-io]
+swash = { path = "../YurisRuntime/Source/third_party/swash" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

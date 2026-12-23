@@ -1,7 +1,7 @@
 import Accelerate
 import AVFoundation
 import Foundation
-import SiglusRuntime
+import MikageEngines
 
 /// Decodes the movies siglus_rs can't, with AVFoundation. Translation repacks
 /// sometimes replace a game's MPEG movie with an MP4 (H.264 and AAC) and keep

@@ -1,12 +1,12 @@
-# RFVPRuntime host framework
+# RFVPRuntime
 
-Mikage Next runs FVP games with [rfvp](https://github.com/xmoezzz/rfvp), a Rust reimplementation of the FVP engine, built as an embeddable iOS dynamic framework.
+Mikage Next runs FVP games with [rfvp](https://github.com/xmoezzz/rfvp), a Rust reimplementation of the FVP engine, built into the shared `MikageEngines.framework`.
 
 Pinned input:
 
 - `Source/` submodule: `Mikage-Next/MikageFVP`, branch `mikage`, based on upstream `main` (062fec8). The branch drops the Microsoft fonts upstream embeds (MS Gothic, MS Mincho, MS PGothic, MS PMincho; they may not be redistributed) and the host registers system fonts instead. It also adds the `rfvp_mikage_*` calls in `crates/rfvp/src/mikage_host.rs`; `MIKAGE.md` in the submodule lists the changes.
 
-rfvp isn't an SDL program. It renders with wgpu into a `CAMetalLayer`, plays audio through kira (CoreAudio), decodes MP4 movies with VideoToolbox and WMV and MPEG-2 movies in Rust. `scripts/build-rfvp-ios.sh` builds the `rfvp` crate as a dynamic library for the device and Apple Silicon simulator, wraps each in `RFVPRuntime.framework` with the C header (`rfvp.h`) and a module map, checks the exports, then creates `build/RFVPRuntime.xcframework`. It needs Rust with the `aarch64-apple-ios` and `aarch64-apple-ios-sim` targets, nothing else from the other engines. It stays a framework of its own rather than sharing one with siglus_rs: the two pin different wgpu and kira versions.
+rfvp isn't an SDL program. It renders with wgpu into a `CAMetalLayer`, plays audio through kira (CoreAudio), decodes MP4 movies with VideoToolbox and WMV and MPEG-2 movies in Rust. The `rfvp` crate, with its C interface, is linked into `MikageEngines.xcframework` with the other Rust engines that draw with wgpu, so the app holds one copy of what they share; see [MikageEngines](../MikageEngines/README.md).
 
 `App/Engine/FVPSession.swift` gives the engine its own landscape window with a `CAMetalLayer` view, steps it from a display link and reuses the SDL engines' orientation, lifecycle and menu overlay code, as the Siglus session does. PingFang stands in for the four MS faces, with Hiragino Sans and Apple SD Gothic Neo behind it for missing characters (`App/Engine/SystemFontExport.swift`, shared with Siglus). A touch is a left click; a long press is a right click, and so is the game menu's Back tile, which FVP games use for their menu and to step back. Two fingers dragged up and down turn the mouse wheel, which opens and scrolls the backlog; the Backlog command is one wheel step up. Holding Skip holds Ctrl. A three-finger touch opens the Mikage menu when that setting is on. Saves go to the game folder's `savedata`, in rfvp's format. Going to the background pauses sounds and writes the global save; leaving the game writes it too.
 

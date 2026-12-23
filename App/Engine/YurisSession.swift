@@ -4,7 +4,7 @@ import Foundation
 import QuartzCore
 import UIKit
 import VNCore
-import YurisRuntime
+import MikageEngines
 
 enum YurisSessionError: LocalizedError {
     case runtime(String)

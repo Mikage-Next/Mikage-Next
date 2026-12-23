@@ -5,13 +5,7 @@ import KRKRRuntime
 import ONSRuntime
 import ArtemisRuntime
 import RenPyRuntime
-import SiglusRuntime
-import RFVPRuntime
-import EthornellRuntime
-import YurisRuntime
-import CMVSRuntime
-import SoftPALRuntime
-import SilkyRuntime
+import MikageEngines
 import BSXXRuntime
 import VNCore
 
@@ -45,12 +39,11 @@ final class AppDiagnostics: @unchecked Sendable {
         MikageONSSetLogCallback(nil)
         artemis_set_log_callback(nil, nil, 0)
         MikageRenPySetLogCallback(nil)
-        siglus_mikage_set_log_callback(nil, nil, 0)
-        rfvp_mikage_set_log_callback(nil, nil, 0)
+        // The logger of MikageEngines, before any of its engines' own calls:
+        // the first one set stays for the rest of the run.
+        mikage_engines_set_log_callback(nil)
         ethornell_mikage_set_log_callback(nil, nil)
-        yuris_set_log_callback(nil, nil, 0)
         cmvs_set_log_callback(nil, nil, 0)
-        sena_mobile_set_log_callback(nil, nil, 0)
         silky_set_log_callback(nil, nil, 0)
         bsxx_set_log_callback(nil, nil, 0)
         try log.setEnabled(enabled)
@@ -62,23 +55,17 @@ final class AppDiagnostics: @unchecked Sendable {
             // the runtime couldn't load or doesn't carry out.
             artemis_set_log_callback(mikageArtemisDiagnosticLogCallback, nil, 3)
             MikageRenPySetLogCallback(mikageRenPyDiagnosticLogCallback)
-            // Warnings and errors: siglus_rs logs what it couldn't load or
-            // draw there; info and below are per-frame chatter.
-            siglus_mikage_set_log_callback(mikageSiglusDiagnosticLogCallback, nil, 2)
-            // The same for rfvp. Set before any FVP game starts, or rfvp
-            // keeps its own stdout logger for the rest of the run.
-            rfvp_mikage_set_log_callback(mikageRFVPDiagnosticLogCallback, nil, 2)
-            // And for ethornell-rs (BGI): its warnings, errors and panics.
+            // Siglus, FVP, YU-RIS and SoftPAL share one logger. From Siglus
+            // and FVP it passes on warnings and errors (info is per-frame
+            // chatter there); from YU-RIS and SoftPAL also info: the start-up
+            // layout, system-variable mapping, the opened game, encoding and
+            // language, and the calls the runtime stubs.
+            mikage_engines_set_log_callback(mikageEnginesDiagnosticLogCallback)
+            // ethornell-rs (BGI): its warnings, errors and panics.
             ethornell_mikage_set_log_callback(mikageBGIDiagnosticLogCallback, nil)
-            // INFO includes startup layout evidence and system-variable mapping
-            // decisions; install before opening the player so failures retain them.
-            yuris_set_log_callback(mikageYurisDiagnosticLogCallback, nil, 3)
             // CMVS INFO names the chosen engine profile and every command run
             // on presumed semantics, which compatibility reports need.
             cmvs_set_log_callback(mikageCMVSDiagnosticLogCallback, nil, 3)
-            // SoftPAL INFO has the opened game, encoding and language; WARN
-            // the script commands and system calls the runtime stubs.
-            sena_mobile_set_log_callback(mikageSoftPALDiagnosticLogCallback, nil, 3)
             // Silky INFO has the game and language opened; WARN each engine
             // call the runtime doesn't carry out yet, which compatibility
             // reports need.
@@ -250,20 +237,12 @@ private func mikageRenPyDiagnosticLogCallback(
     AppDiagnostics.shared.runtime(source: "RenPy." + String(cString: source), level: level, message: String(cString: message))
 }
 
-private func mikageSiglusDiagnosticLogCallback(
-    _ level: Int32, _ target: UnsafePointer<CChar>?, _ message: UnsafePointer<CChar>?, _ context: UnsafeMutableRawPointer?
+private func mikageEnginesDiagnosticLogCallback(
+    _ engine: UnsafePointer<CChar>?, _ level: Int32, _ target: UnsafePointer<CChar>?, _ message: UnsafePointer<CChar>?
 ) {
-    guard let message else { return }
+    guard let engine, let message else { return }
     let target = target.map { String(cString: $0) } ?? ""
-    AppDiagnostics.shared.runtime(source: "Siglus." + target, level: level, message: String(cString: message))
-}
-
-private func mikageRFVPDiagnosticLogCallback(
-    _ level: Int32, _ target: UnsafePointer<CChar>?, _ message: UnsafePointer<CChar>?, _ context: UnsafeMutableRawPointer?
-) {
-    guard let message else { return }
-    let target = target.map { String(cString: $0) } ?? ""
-    AppDiagnostics.shared.runtime(source: "FVP." + target, level: level, message: String(cString: message))
+    AppDiagnostics.shared.runtime(source: String(cString: engine) + "." + target, level: level, message: String(cString: message))
 }
 
 private func mikageBGIDiagnosticLogCallback(
@@ -274,28 +253,12 @@ private func mikageBGIDiagnosticLogCallback(
     AppDiagnostics.shared.runtime(source: "BGI." + target, level: level, message: String(cString: message))
 }
 
-private func mikageYurisDiagnosticLogCallback(
-    _ level: Int32, _ target: UnsafePointer<CChar>?, _ message: UnsafePointer<CChar>?, _ context: UnsafeMutableRawPointer?
-) {
-    guard let message else { return }
-    let target = target.map { String(cString: $0) } ?? ""
-    AppDiagnostics.shared.runtime(source: "YURIS." + target, level: level, message: String(cString: message))
-}
-
 private func mikageCMVSDiagnosticLogCallback(
     _ level: Int32, _ target: UnsafePointer<CChar>?, _ message: UnsafePointer<CChar>?, _ context: UnsafeMutableRawPointer?
 ) {
     guard let message else { return }
     let target = target.map { String(cString: $0) } ?? ""
     AppDiagnostics.shared.runtime(source: "CMVS." + target, level: level, message: String(cString: message))
-}
-
-private func mikageSoftPALDiagnosticLogCallback(
-    _ level: Int32, _ target: UnsafePointer<CChar>?, _ message: UnsafePointer<CChar>?, _ context: UnsafeMutableRawPointer?
-) {
-    guard let message else { return }
-    let target = target.map { String(cString: $0) } ?? ""
-    AppDiagnostics.shared.runtime(source: "SOFTPAL." + target, level: level, message: String(cString: message))
 }
 
 private func mikageSilkyDiagnosticLogCallback(

@@ -86,7 +86,7 @@ brew install cmake xcodegen
 bash scripts/fetch-metalangle-ios.sh
 bash scripts/build-sdl3-ios.sh
 bash scripts/build-ffmpeg-ios.sh
-for e in krkr ons artemis renpy siglus rfvp ethornell yuris cmvs softpal silky bsxx; do
+for e in libarchive krkr ons artemis renpy engines bsxx; do
   bash scripts/build-$e-ios.sh
 done
 xcodegen generate

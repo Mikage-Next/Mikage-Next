@@ -40,19 +40,9 @@ targets:
         embed: true
       - framework: build/RenPyRuntime.xcframework
         embed: true
-      - framework: build/SiglusRuntime.xcframework
-        embed: true
-      - framework: build/RFVPRuntime.xcframework
-        embed: true
-      - framework: build/EthornellRuntime.xcframework
-        embed: true
-      - framework: build/YurisRuntime.xcframework
-        embed: true
-      - framework: build/CMVSRuntime.xcframework
-        embed: true
-      - framework: build/SoftPALRuntime.xcframework
-        embed: true
-      - framework: build/SilkyRuntime.xcframework
+      # The Rust engines that draw with wgpu, in one library
+      # (scripts/build-engines-ios.sh).
+      - framework: build/MikageEngines.xcframework
         embed: true
       - framework: build/BSXXRuntime.xcframework
         embed: true

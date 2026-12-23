@@ -45,7 +45,9 @@ What it does:
     in the engine's workspace and keeps every crate that is linked into the
     iOS library: normal dependencies only (no build/dev dependencies, no
     proc-macro crates, nothing that only other targets or other features
-    pull in), minus the engine's own workspace crates. Duplicates are merged by
+    pull in), minus the engine's own workspace crates. Engines marked
+    "shared" are linked together, so their versions come from the lock file
+    of Engine/MikageEngines, not from their own. Duplicates are merged by
     name and version. A crate's texts are the LICENSE/COPYING/NOTICE files at
     its root (for git crates, up to the repository root); an SPDX id of its
     licence expression that no file covers is added from the canonical texts.
@@ -65,6 +67,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import textwrap
 import urllib.request
 
@@ -74,6 +77,7 @@ TEXTS_DIR = os.path.join(SCRIPT_DIR, "license-texts")
 MANUAL_PATH = os.path.join(SCRIPT_DIR, "licenses-manual.json")
 OUT_DIR = os.path.join(REPO_ROOT, "App", "Licenses")
 CARGO_TARGET = "aarch64-apple-ios"
+SHARED_CRATE = "Engine/MikageEngines"
 SECTIONS = ["app", "engines", "libraries", "crates", "content"]
 
 
@@ -550,12 +554,43 @@ def reachable(root, adjacency, proc_macros):
     return seen
 
 
+def cargo_graph(workspace, package, features, env):
+    """What a package links on iOS: (its key, adjacency, proc macros, {key: metadata})."""
+    metadata = run(["cargo", "metadata", "--format-version", "1", "--locked", "--filter-platform", CARGO_TARGET,
+                    "--manifest-path", os.path.join(workspace, "Cargo.toml")], cwd=workspace, env=env)
+    tree_cmd = ["cargo", "tree", "--locked", "--target", CARGO_TARGET, "-p", package, "-e", "normal",
+                "--prefix", "depth", "-f", "|{p}"]
+    if features:
+        tree_cmd += ["--features", ",".join(features)]
+    root, adjacency, proc_macros = parse_tree(run(tree_cmd, cwd=workspace, env=env).stdout)
+    by_key = {}
+    for entry in json.loads(metadata.stdout)["packages"]:
+        # Past the links shared_workspace makes, which are gone later.
+        entry["manifest_path"] = os.path.realpath(entry["manifest_path"])
+        by_key.setdefault((entry["name"], entry["version"]), entry)
+    return root, adjacency, proc_macros, by_key
+
+
+def shared_workspace(manual, checkouts, directory):
+    """Lays out Engine/MikageEngines with the checkouts beside it, where its
+    manifest looks for them; returns the crate's folder."""
+    for name, definition in manual["checkouts"].items():
+        if os.path.isdir(os.path.join(checkouts.sources, name)) and "submodule" in definition:
+            link = os.path.join(directory, definition["submodule"])
+            os.makedirs(os.path.dirname(link))
+            os.symlink(os.path.realpath(checkouts.root(name)), link)
+    crate = os.path.join(directory, SHARED_CRATE)
+    shutil.copytree(os.path.join(REPO_ROOT, SHARED_CRATE), crate, ignore=shutil.ignore_patterns("target"))
+    return crate
+
+
 def collect_crates(manual, checkouts, cargo_home):
     """Returns {(name, version): record} for every crate any Rust engine links on iOS."""
     env = dict(os.environ)
     env["CARGO_HOME"] = cargo_home
     records = {}
     labels_order = []
+    shared = None  # the graph of the engines that are linked together
     for engine in manual["engines"]:
         cargo = engine.get("cargo")
         if not cargo:
@@ -567,26 +602,23 @@ def collect_crates(manual, checkouts, cargo_home):
             note(engine["id"], "crates skipped: %s" % error)
             continue
         print("cargo: %s (%s)" % (engine["name"], cargo["package"]))
-        metadata = run(["cargo", "metadata", "--format-version", "1", "--locked", "--filter-platform", CARGO_TARGET,
-                        "--manifest-path", os.path.join(workspace, "Cargo.toml")], cwd=workspace, env=env)
-        meta = json.loads(metadata.stdout)
-        tree_cmd = ["cargo", "tree", "--locked", "--target", CARGO_TARGET, "-p", cargo["package"], "-e", "normal",
-                    "--prefix", "depth", "-f", "|{p}"]
-        if cargo.get("features"):
-            tree_cmd += ["--features", ",".join(cargo["features"])]
-        tree = run(tree_cmd, cwd=workspace, env=env)
-        root, adjacency, proc_macros = parse_tree(tree.stdout)
-        keep = reachable(root, adjacency, proc_macros)
-        members = {p["id"] for p in meta["packages"] if p["id"] in set(meta["workspace_members"])}
-        by_key = {}
-        for package in meta["packages"]:
-            by_key.setdefault((package["name"], package["version"]), package)
-        for key in sorted(keep):
+        if cargo.get("shared"):
+            if shared is None:
+                with tempfile.TemporaryDirectory(prefix="mikage-licenses-") as directory:
+                    shared = cargo_graph(shared_workspace(manual, checkouts, directory), "mikage-engines", None, env)
+            root, adjacency, proc_macros, by_key = shared
+            root = next(key for key in adjacency[root] if key[0] == cargo["package"])
+        else:
+            root, adjacency, proc_macros, by_key = cargo_graph(workspace, cargo["package"], cargo.get("features"), env)
+        members = run(["cargo", "metadata", "--format-version", "1", "--no-deps",
+                       "--manifest-path", os.path.join(workspace, "Cargo.toml")], cwd=workspace, env=env)
+        members = {(entry["name"], entry["version"]) for entry in json.loads(members.stdout)["packages"]}
+        for key in sorted(reachable(root, adjacency, proc_macros)):
             package = by_key.get(key)
             if package is None:
                 note("crate:%s" % key[0], "%s %s is in cargo tree but not in cargo metadata" % key)
                 continue
-            if package["id"] in members and key[0] not in manual["crates"]["path_crate_includes"]:
+            if package["source"] is None and key in members and key[0] not in manual["crates"]["path_crate_includes"]:
                 continue  # the engine's own workspace crate: covered by the engine item
             record = records.setdefault(key, {"package": package, "labels": set(), "cargo_home": cargo_home})
             record["labels"].add(cargo["label"])

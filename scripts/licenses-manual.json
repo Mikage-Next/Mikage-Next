@@ -194,6 +194,7 @@
       "runtime": "siglus_rs",
       "cargo": {
         "checkout": "siglus",
+        "shared": true,
         "package": "siglus_scene_vm",
         "label": "Siglus"
       }
@@ -215,6 +216,7 @@
       "runtime": "rfvp",
       "cargo": {
         "checkout": "fvp",
+        "shared": true,
         "package": "rfvp",
         "label": "FVP"
       }
@@ -236,6 +238,7 @@
       "runtime": "ethornell-rs",
       "cargo": {
         "checkout": "bgi",
+        "shared": true,
         "package": "ethornell-mobile",
         "label": "BGI"
       }
@@ -264,6 +267,7 @@
       "runtime": "yuris-kernel",
       "cargo": {
         "checkout": "yuris",
+        "shared": true,
         "package": "yuris-mobile",
         "label": "YU-RIS"
       },
@@ -295,6 +299,7 @@
       "runtime": "cmvs-rs",
       "cargo": {
         "checkout": "cmvs",
+        "shared": true,
         "package": "cmvs-mobile",
         "label": "CMVS"
       }
@@ -316,6 +321,7 @@
       "runtime": "sena",
       "cargo": {
         "checkout": "softpal",
+        "shared": true,
         "package": "sena-mobile",
         "label": "SoftPAL"
       }
@@ -337,6 +343,7 @@
       "runtime": "silky-rs",
       "cargo": {
         "checkout": "silky",
+        "shared": true,
         "package": "mikage-silky",
         "features": [
           "ffmpeg"

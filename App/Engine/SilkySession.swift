@@ -4,7 +4,7 @@ import Foundation
 import QuartzCore
 import UIKit
 import VNCore
-import SilkyRuntime
+import MikageEngines
 
 enum SilkySessionError: LocalizedError {
     case runtime(String)
