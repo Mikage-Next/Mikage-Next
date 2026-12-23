@@ -45,12 +45,12 @@ final class LibraryLayoutTests: XCTestCase {
         XCTAssertEqual(MasonryLayout.columnCount(width: 800, minimum: 180, spacing: 12), 4)
     }
 
-    func testCoverLayoutDefaultsToOriginalAndSurvivesUnknownValues() throws {
-        XCTAssertEqual(PlayerSettings().coverLayout, .original)
+    func testCoverLayoutDefaultsToMasonryAndSurvivesUnknownValues() throws {
+        XCTAssertEqual(PlayerSettings().coverLayout, .masonry)
         let decoded = try JSONDecoder().decode(PlayerSettings.self, from: Data(#"{"coverLayout":"shelf"}"#.utf8))
-        XCTAssertEqual(decoded.coverLayout, .original)
-        let masonry = try JSONDecoder().decode(PlayerSettings.self, from: Data(#"{"coverLayout":"masonry"}"#.utf8))
-        XCTAssertEqual(masonry.coverLayout, .masonry)
+        XCTAssertEqual(decoded.coverLayout, .masonry)
+        let original = try JSONDecoder().decode(PlayerSettings.self, from: Data(#"{"coverLayout":"original"}"#.utf8))
+        XCTAssertEqual(original.coverLayout, .original, "a stored choice is kept")
     }
 }
 

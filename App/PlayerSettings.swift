@@ -242,7 +242,7 @@ enum CoverLayout: String, StoredSetting {
     case masonry
 
     static let legacyValues: [String: Self] = [:]
-    static let storageDefault: Self = .original
+    static let storageDefault: Self = .masonry
 
     init(from decoder: Decoder) throws { self = try Self.decodeLenient(from: decoder) }
 
