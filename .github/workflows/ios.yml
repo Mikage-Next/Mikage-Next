@@ -2,8 +2,8 @@ name: iOS build
 
 # The app embeds ten frameworks that rarely change: engines and the libraries
 # they share. "plan" works out which of them the cache doesn't hold, the build
-# jobs make those side by side, and "app" and "app-tests" put them together.
-# A push that changes only the app goes straight to those two.
+# jobs make those side by side, and "app" puts them together and runs every
+# test. A push that changes only the app goes straight to that job.
 on:
   workflow_dispatch:
     inputs:
@@ -27,8 +27,9 @@ env:
   # Part of every cache key, so changing it rebuilds all frameworks.
   XCODE_VERSION: '26.6'
   DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-  # The app tests only start the app on a simulator, so the engines' simulator
-  # halves are stubs here (scripts/ios-slices.sh).
+  # The app tests start the app on a simulator but open no game, so the engines'
+  # simulator halves are stubs here (scripts/ios-slices.sh). KiriKiri's is
+  # real, because the tests call it.
   MIKAGE_SIMULATOR_STUBS: '1'
   CACHE_PREFIX: ${{ inputs.clean && format('clean-{0}-', github.run_id) || '' }}
 jobs:
@@ -94,7 +95,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 90
     needs: [plan, base]
-    if: ${{ !cancelled() && !failure() && (contains(needs.plan.outputs.missing, ' krkr ') || contains(needs.plan.outputs.missing, ' ons ')) }}
+    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && (contains(needs.plan.outputs.missing, ' krkr ') || contains(needs.plan.outputs.missing, ' ons ')) }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
@@ -165,7 +166,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 90
     needs: [plan, base]
-    if: ${{ !cancelled() && !failure() && contains(needs.plan.outputs.missing, ' renpy ') }}
+    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && contains(needs.plan.outputs.missing, ' renpy ') }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
@@ -242,7 +243,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 90
     needs: [plan, base]
-    if: ${{ !cancelled() && !failure() && contains(needs.plan.outputs.missing, ' engines ') }}
+    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && contains(needs.plan.outputs.missing, ' engines ') }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
@@ -303,7 +304,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 90
     needs: [plan, base]
-    if: ${{ !cancelled() && !failure() && (contains(needs.plan.outputs.missing, ' artemis ') || contains(needs.plan.outputs.missing, ' bsxx ')) }}
+    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && (contains(needs.plan.outputs.missing, ' artemis ') || contains(needs.plan.outputs.missing, ' bsxx ')) }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
@@ -351,15 +352,91 @@ jobs:
             build/**/Testing/Temporary/LastTestsFailed.log
           if-no-files-found: ignore
 
-  tests:
-    name: Library and native runtime tests
+  # One job, because GitHub is often short of Macs and each job waits for its
+  # own. The app comes first: its IPA is uploaded even when a test fails.
+  # The Ren'Py submodule holds the built-in test game the app carries.
+  app:
+    name: App and tests
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 100
+    needs: [plan, base, krkr-ons, renpy, engines, artemis-bsxx]
+    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
         with:
-          brew: sdl3
+          submodules: Engine/RenPyRuntime/Source
+          brew: xcodegen
+      - uses: ./.github/actions/frameworks
+        with:
+          names: metalangle sdl3 ffmpeg libarchive krkr ons renpy artemis bsxx engines
+          keys: ${{ needs.plan.outputs.keys }}
+          mode: require
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build unsigned iPhone app
+        env:
+          # Mikage's Bangumi app (bgm.tv/dev/app), from repository secrets.
+          # Without them the app falls back to pasted access tokens.
+          BANGUMI_APP_ID: ${{ secrets.BANGUMI_APP_ID }}
+          BANGUMI_APP_SECRET: ${{ secrets.BANGUMI_APP_SECRET }}
+        run: bash scripts/build-ios.sh
+      - name: Verify app revision metadata
+        run: |
+          python3 scripts/check-app-build-info.py \
+            --plist build/DerivedData/Build/Products/Release-iphoneos/Mikage.app/Info.plist \
+            --expected-revision "$(git rev-parse --short=12 HEAD)"
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/package/Payload
+          ditto build/DerivedData/Build/Products/Release-iphoneos/Mikage.app build/package/Payload/Mikage.app
+          cd build/package
+          ditto -c -k --keepParent Payload "../Mikage-unsigned-${GITHUB_RUN_NUMBER}.ipa"
+      # Upload the IPA as-is so the download is the .ipa itself rather than
+      # a zip around it. Unarchived artifacts take their name from the file.
+      - name: Upload device build
+        uses: actions/upload-artifact@v7
+        with:
+          path: build/Mikage-unsigned-${{ github.run_number }}.ipa
+          archive: false
+          if-no-files-found: error
+      - name: Test app model on a simulator
+        run: |
+          set -o pipefail
+          MIKAGE_SOURCE_REVISION="$(git rev-parse --short=12 HEAD)"
+          # Resolve a real simulator rather than hardcoding a device name that
+          # changes with the Xcode version on the runner image.
+          SIMULATOR="$(xcrun simctl list devices available \
+            | grep 'iPhone' \
+            | grep -Eo '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' \
+            | head -n 1)"
+          if [ -z "${SIMULATOR}" ]; then
+            echo "No available iOS simulator on this runner." >&2
+            xcrun simctl list devices available >&2
+            exit 1
+          fi
+          echo "Using simulator ${SIMULATOR}"
+          xcodebuild test \
+            -project Mikage.xcodeproj \
+            -scheme Mikage \
+            -destination "platform=iOS Simulator,id=${SIMULATOR}" \
+            -derivedDataPath build/TestDerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            MIKAGE_SOURCE_REVISION="${MIKAGE_SOURCE_REVISION}" \
+            2>&1 | tee build/app-tests.log
+      - name: Collect simulator crash reports
+        if: failure()
+        run: |
+          mkdir -p build
+          for report in "${HOME}"/Library/Logs/DiagnosticReports/Mikage*; do
+            [ -f "${report}" ] || continue
+            cp "${report}" "build/crash-$(basename "${report}").log"
+          done
+      - name: Install SDL3 for the native tests
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_CLEANUP: '1'
+        run: brew install sdl3
       - name: Fetch the KiriKiri host
         run: git submodule update --init --depth 1 -- Engine/KRKRRuntime/Source
       - name: Test library import and persistence
@@ -530,125 +607,6 @@ jobs:
         with:
           path: build/native-tests-passed
           key: native-tests-passed-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.native-fingerprint.outputs.hash }}
-      - name: Upload build logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Mikage-validation-tests-${{ github.run_number }}
-          path: |
-            build/*.log
-            build/**/Testing/Temporary/LastTest.log
-            build/**/Testing/Temporary/LastTestsFailed.log
-          if-no-files-found: ignore
-
-  # The Ren'Py submodule holds the built-in test game the app carries.
-  app-tests:
-    name: App tests
-    runs-on: macos-26
-    timeout-minutes: 45
-    needs: [plan, base, krkr-ons, renpy, engines, artemis-bsxx]
-    if: ${{ !cancelled() && !failure() }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/mac-setup
-        with:
-          submodules: Engine/RenPyRuntime/Source
-          brew: xcodegen
-      - uses: ./.github/actions/frameworks
-        with:
-          names: metalangle sdl3 ffmpeg libarchive krkr ons renpy artemis bsxx engines
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: require
-      - name: Generate Xcode project
-        run: xcodegen generate
-      - name: Test app model on a simulator
-        run: |
-          set -o pipefail
-          MIKAGE_SOURCE_REVISION="$(git rev-parse --short=12 HEAD)"
-          # Resolve a real simulator rather than hardcoding a device name that
-          # changes with the Xcode version on the runner image.
-          SIMULATOR="$(xcrun simctl list devices available \
-            | grep 'iPhone' \
-            | grep -Eo '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' \
-            | head -n 1)"
-          if [ -z "${SIMULATOR}" ]; then
-            echo "No available iOS simulator on this runner." >&2
-            xcrun simctl list devices available >&2
-            exit 1
-          fi
-          echo "Using simulator ${SIMULATOR}"
-          xcodebuild test \
-            -project Mikage.xcodeproj \
-            -scheme Mikage \
-            -destination "platform=iOS Simulator,id=${SIMULATOR}" \
-            -derivedDataPath build/TestDerivedData \
-            CODE_SIGNING_ALLOWED=NO \
-            MIKAGE_SOURCE_REVISION="${MIKAGE_SOURCE_REVISION}" \
-            2>&1 | tee build/app-tests.log
-      - name: Collect simulator crash reports
-        if: failure()
-        run: |
-          mkdir -p build
-          for report in "${HOME}"/Library/Logs/DiagnosticReports/Mikage*; do
-            [ -f "${report}" ] || continue
-            cp "${report}" "build/crash-$(basename "${report}").log"
-          done
-      - name: Upload build logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Mikage-validation-app-tests-${{ github.run_number }}
-          path: |
-            build/*.log
-            build/**/Testing/Temporary/LastTest.log
-            build/**/Testing/Temporary/LastTestsFailed.log
-          if-no-files-found: ignore
-
-  app:
-    name: App
-    runs-on: macos-26
-    timeout-minutes: 45
-    needs: [plan, base, krkr-ons, renpy, engines, artemis-bsxx]
-    if: ${{ !cancelled() && !failure() }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/mac-setup
-        with:
-          submodules: Engine/RenPyRuntime/Source
-          brew: xcodegen
-      - uses: ./.github/actions/frameworks
-        with:
-          names: metalangle sdl3 ffmpeg libarchive krkr ons renpy artemis bsxx engines
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: require
-      - name: Generate Xcode project
-        run: xcodegen generate
-      - name: Build unsigned iPhone app
-        env:
-          # Mikage's Bangumi app (bgm.tv/dev/app), from repository secrets.
-          # Without them the app falls back to pasted access tokens.
-          BANGUMI_APP_ID: ${{ secrets.BANGUMI_APP_ID }}
-          BANGUMI_APP_SECRET: ${{ secrets.BANGUMI_APP_SECRET }}
-        run: bash scripts/build-ios.sh
-      - name: Verify app revision metadata
-        run: |
-          python3 scripts/check-app-build-info.py \
-            --plist build/DerivedData/Build/Products/Release-iphoneos/Mikage.app/Info.plist \
-            --expected-revision "$(git rev-parse --short=12 HEAD)"
-      - name: Package unsigned IPA
-        run: |
-          mkdir -p build/package/Payload
-          ditto build/DerivedData/Build/Products/Release-iphoneos/Mikage.app build/package/Payload/Mikage.app
-          cd build/package
-          ditto -c -k --keepParent Payload "../Mikage-unsigned-${GITHUB_RUN_NUMBER}.ipa"
-      # Upload the IPA as-is so the download is the .ipa itself rather than
-      # a zip around it. Unarchived artifacts take their name from the file.
-      - name: Upload device build
-        uses: actions/upload-artifact@v7
-        with:
-          path: build/Mikage-unsigned-${{ github.run_number }}.ipa
-          archive: false
-          if-no-files-found: error
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v4
