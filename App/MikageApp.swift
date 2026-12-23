@@ -330,15 +330,14 @@ final class AppModel: ObservableObject {
 
     /// Plays the game, from one of its saves when `slot` is given (only
     /// ONScripter games start from a save).
-    /// Starts a game. `source` is where its cover is on screen (a library
-    /// card or the Continue Playing hero) for the cover to grow from.
+    /// `sourceKey` names where its cover is on screen (a library card or the
+    /// Continue Playing hero, see `LaunchSourceFrames`) to lift it from.
     func launch(
         _ game: GameRecord,
         fromSaveSlot slot: Int? = nil,
-        source: CGRect? = nil,
-        sourceRadius: CGFloat = 20
+        from sourceKey: String? = nil
     ) {
-        // A second tap while the cover is still growing, or a game already up.
+        // A second tap while the cover is still lifting, or a game already up.
         guard player == nil, launchTransition?.direction != .entering else { return }
         AppDiagnostics.shared.event("library", "launch.requested", ["engine": game.engine.rawValue, "folder": game.folderName, "slot": slot.map(String.init) ?? ""])
         do {
@@ -351,7 +350,7 @@ final class AppModel: ObservableObject {
                 "reason": prepared.chosenStartup == nil ? "automatic" : "userSelected"
             ])
             pendingLoadSlot = slot
-            presentPlayer(prepared, from: source, sourceRadius: sourceRadius)
+            presentPlayer(prepared, from: sourceKey)
         } catch {
             alert = error.localizedDescription
         }

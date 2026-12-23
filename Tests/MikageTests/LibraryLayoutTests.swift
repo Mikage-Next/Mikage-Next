@@ -53,3 +53,43 @@ final class LibraryLayoutTests: XCTestCase {
         XCTAssertEqual(masonry.coverLayout, .masonry)
     }
 }
+
+/// Where the launch stage puts the cover.
+final class LaunchPoseTests: XCTestCase {
+    private let portrait = CGSize(width: 390, height: 844)
+    private let landscape = CGSize(width: 844, height: 390)
+
+    func testTheCoverRestsWholeAndOnScreenBothWaysUp() {
+        for aspect in [5.0 / 7.0, 1, 4.0 / 3.0, 16.0 / 9.0, 3] as [CGFloat] {
+            for size in [portrait, landscape, CGSize(width: 1194, height: 834)] {
+                let pose = LaunchPose.resting(aspect: aspect, in: size)
+                XCTAssertEqual(pose.frame.width / pose.frame.height, aspect, accuracy: 0.001)
+                XCTAssertEqual(pose.cover.size, pose.frame.size)
+                XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: 8, dy: 8).contains(pose.frame))
+                XCTAssertEqual(pose.bottomOverhang, 0)
+            }
+        }
+    }
+
+    func testTheCoverLandsWithItsCardsCorners() {
+        let frame = CGRect(x: 16, y: 367, width: 171, height: 96)
+        let tile = LaunchPose.onCard(LaunchSpot(frame: frame, topRadius: 20, squareBottom: true), aspect: 5 / 7)
+        XCTAssertEqual(tile.frame, frame)
+        XCTAssertEqual(tile.radius, 20)
+        // The round clip ends below the card's edge, so the bottom is straight.
+        XCTAssertEqual(tile.bottomOverhang, 20)
+        // Filled around the center, as the card crops it.
+        XCTAssertEqual(tile.cover.width, 171, accuracy: 0.001)
+        XCTAssertEqual(tile.cover.midY, 48, accuracy: 0.001)
+
+        let row = LaunchPose.onCard(LaunchSpot(frame: frame, topRadius: 10), aspect: 16 / 9)
+        XCTAssertEqual(row.bottomOverhang, 0)
+    }
+
+    func testVisiblePart() {
+        let area = CGRect(x: 0, y: 50, width: 390, height: 700)
+        XCTAssertEqual(LaunchSourceFrames.visiblePart(of: CGRect(x: 0, y: 100, width: 100, height: 100), in: area), 1)
+        XCTAssertEqual(LaunchSourceFrames.visiblePart(of: CGRect(x: 0, y: 700, width: 100, height: 100), in: area), 0.5)
+        XCTAssertEqual(LaunchSourceFrames.visiblePart(of: CGRect(x: 0, y: 900, width: 100, height: 100), in: area), 0)
+    }
+}

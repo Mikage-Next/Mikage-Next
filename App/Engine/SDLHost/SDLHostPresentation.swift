@@ -29,6 +29,10 @@ final class SDLHostPresentation {
     /// rotation included. Most engines are ready well before this.
     private static let minimumLaunchStage: TimeInterval = 1.3
 
+    /// The same for a launch whose cover lifted off its card: the lift came
+    /// first, and the cover stays readable until the game opens from it.
+    private static let minimumLiftedStage: TimeInterval = 1.0
+
     /// Remembers the app's window and the orientation to come back to.
     func begin(hostWindow window: UIWindow, scene: UIWindowScene) {
         hostWindow = window
@@ -117,6 +121,18 @@ final class SDLHostPresentation {
         let generation = swapGeneration
         let host = hostWindow
         shownEngineWindow = engineWindow
+        if LaunchStageWindow.shared.isUp {
+            // The stage is above every window, so the game can already run
+            // underneath, and the cover opens into it.
+            engineWindow.alpha = 1
+            engineWindow.makeKeyAndVisible()
+            let delay = max(0.15, Self.minimumLiftedStage - Date().timeIntervalSince(beganAt))
+            LaunchStageWindow.shared.open(after: delay) { [weak self] in
+                guard let self, generation == self.swapGeneration, !engineWindow.isHidden else { return }
+                host?.isHidden = true
+            }
+            return
+        }
         engineWindow.alpha = 0
         engineWindow.makeKeyAndVisible()
         let delay = max(0.05, Self.minimumLaunchStage - Date().timeIntervalSince(beganAt))
@@ -141,7 +157,7 @@ final class SDLHostPresentation {
             window.isHidden ? nil : window.snapshotView(afterScreenUpdates: false)
         }
         shownEngineWindow = nil
-        if let scene = windowScene ?? hostWindow?.windowScene {
+        if let scene = windowScene ?? hostWindow?.windowScene, !closeIntoCover(lastFrame, scene: scene) {
             curtain?.isHidden = true
             let window = UIWindow(windowScene: scene)
             window.windowLevel = .normal + 1
@@ -154,6 +170,17 @@ final class SDLHostPresentation {
         hostWindow?.isHidden = false
         hostWindow?.makeKeyAndVisible()
         if let host = hostWindow { Self.fitPresentedViews(in: host) }
+    }
+
+    /// Closes the game into its cover on the launch stage, which then stays up
+    /// through the turn until `AppModel.closePlayer` lands it in the library.
+    /// With Reduce Motion, or without a cover, the curtain is used instead.
+    private func closeIntoCover(_ lastFrame: UIView?, scene: UIWindowScene) -> Bool {
+        guard !UIAccessibility.isReduceMotionEnabled else {
+            LaunchStageWindow.shared.remove()
+            return false
+        }
+        return LaunchStageWindow.shared.close(from: lastFrame, in: scene, host: hostWindow)
     }
 
     /// Fades the curtain out over the app, now laid out for its orientation.
@@ -169,6 +196,9 @@ final class SDLHostPresentation {
     }
 
     func restorePreviousOrientation() async {
+        // The game shrinks into its cover before the screen starts to turn.
+        await LaunchStageWindow.shared.waitUntilClosed()
+        defer { LaunchStageWindow.shared.expectLanding() }
         guard let scene = windowScene else {
             liftCurtain()
             return

@@ -13,12 +13,6 @@ struct RootView: View {
         tabs
             .acceptsGameDrops()
             .background(WindowDropInstaller(model: model).frame(width: 0, height: 0))
-            .overlay {
-                if let transition = model.launchTransition {
-                    LaunchTransitionOverlay(transition: transition)
-                        .id(transition.id)
-                }
-            }
             .fullScreenCover(item: $model.player) { game in
                 PlayerView(game: game).environmentObject(model)
             }
@@ -622,11 +616,15 @@ private struct ContinueBanner: View {
                 .init(color: .black, location: 0.88),
                 .init(color: .clear, location: 1)
             ]
+        // The cover is on the launch stage.
+        let lifted = model.launchTransition?.liftedKey == LaunchSourceFrames.heroKey
         return Image(uiImage: artwork.cover)
             .resizable()
             .scaledToFit()
             .frame(width: frame.width, height: frame.height)
-            // Where Resume grows the cover from.
+            .opacity(lifted ? 0 : 1)
+            .animation(.easeOut(duration: 0.16), value: lifted)
+            // Where Resume lifts the cover from.
             .background(LaunchSourceReader(key: LaunchSourceFrames.heroKey))
             // Fade the top into the color band and the bottom into the
             // darkened info area, so no edge of the cover shows.
@@ -688,8 +686,7 @@ private struct ContinueBanner: View {
             Button {
                 model.launch(
                     game,
-                    source: LaunchSourceFrames.shared.frame(for: LaunchSourceFrames.heroKey),
-                    sourceRadius: 0
+                    from: LaunchSourceFrames.heroKey
                 )
             } label: {
                 Label("Resume", systemImage: "play.fill")
@@ -938,8 +935,7 @@ struct GameGrid: View {
         Button {
             model.launch(
                 game,
-                source: LaunchSourceFrames.shared.frame(for: LaunchSourceFrames.cardKey(game.id)),
-                sourceRadius: model.settings.listLayout ? 10 : 20
+                from: LaunchSourceFrames.cardKey(game.id)
             )
         } label: {
             GameCard(game: game, list: model.settings.listLayout, coverAspect: coverAspect)
@@ -1126,11 +1122,19 @@ struct GameCard: View {
         }
     }
 
+    /// The cover is on the launch stage, so the card is empty meanwhile.
+    private var lifted: Bool {
+        model.launchTransition?.liftedKey == LaunchSourceFrames.cardKey(game.id)
+    }
+
     private var cover: some View {
         GameCover(game: game, adaptive: model.settings.coverLayout == .adaptive)
             .grayscale(comingSoon ? 0.9 : 0)
             .opacity(comingSoon ? 0.55 : 1)
-            // Where a launch grows this cover from.
+            .opacity(lifted ? 0 : 1)
+            .background(Color(uiColor: .tertiarySystemFill).opacity(lifted ? 1 : 0))
+            .animation(.easeOut(duration: 0.12), value: lifted)
+            // Where a launch lifts this cover from, and an exit lands it.
             .background(LaunchSourceReader(key: LaunchSourceFrames.cardKey(game.id)))
     }
 
