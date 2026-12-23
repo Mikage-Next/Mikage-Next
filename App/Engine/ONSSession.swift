@@ -39,6 +39,8 @@ final class NativeONSSession: NSObject, KRKRSession {
     private weak var engineWindow: UIWindow?
     private var metricsTimer: Timer?
     private var overlayCoordinator: KRKROverlayCoordinator?
+    private var superResolution: GameSuperResolution?
+    private var superResolutionView: ONSSuperResolutionView?
     private var panelCoordinator: ONSPanelCoordinator?
     private var isForeground = true
     private var requestedForeground = true
@@ -150,6 +152,16 @@ final class NativeONSSession: NSObject, KRKRSession {
         stretchesToScreen = configuration.stretchToScreen
         gameSize = nil
         elapsedSeconds = 0
+        // Over the game and under everything the overlay adds next.
+        let enlarged = ONSSuperResolutionView(frame: engineWindow.bounds)
+        if let root = engineWindow.rootViewController?.view {
+            enlarged.frame = root.bounds
+            root.addSubview(enlarged)
+        }
+        superResolutionView = enlarged
+        let superResolution = GameSuperResolution(
+            method: configuration.superResolution, engine: enlarged.engine, onChange: configuration.onSuperResolutionChange)
+        self.superResolution = superResolution
         let overlay = KRKROverlayCoordinator(
             gameTitle: configuration.gameTitle,
             screenshots: configuration.screenshotTarget,
@@ -161,6 +173,7 @@ final class NativeONSSession: NSObject, KRKRSession {
         overlay.install(
             in: engineWindow,
             options: GameOverlayOptions(configuration: configuration),
+            superResolution: superResolution,
             controls: GameControls(
                 run: { command in
                     switch command {
@@ -368,6 +381,10 @@ final class NativeONSSession: NSObject, KRKRSession {
         frameDriver.stop()
         metricsTimer?.invalidate()
         metricsTimer = nil
+        superResolution?.stop()
+        superResolution = nil
+        superResolutionView?.removeFromSuperview()
+        superResolutionView = nil
         overlayCoordinator?.remove()
         overlayCoordinator = nil
         panelCoordinator?.remove()

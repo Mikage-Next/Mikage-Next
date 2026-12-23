@@ -67,6 +67,18 @@ struct SettingsView: View {
                         SettingLabel("Stretch 4:3 Games to 16:9", systemImage: "arrow.left.and.right")
                     }
 
+                    NavigationLink {
+                        SuperResolutionSettingsView(method: $model.settings.superResolution)
+                    } label: {
+                        HStack {
+                            SettingLabel("Super Resolution", systemImage: "sparkle.magnifyingglass")
+                            Spacer()
+                            Text(model.settings.superResolution.displayName)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .accessibilityIdentifier("super-resolution-settings-link")
+
                     Toggle(isOn: $model.settings.skipPatchVideos) {
                         SettingLabel("Skip Translation Group Credit Videos", systemImage: "forward.end.fill")
                     }

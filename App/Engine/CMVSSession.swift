@@ -51,6 +51,7 @@ final class NativeCMVSSession: NSObject, KRKRSession {
     private var audio: CMVSAudioOutput?
     private var metricsTimer: Timer?
     private var overlayCoordinator: KRKROverlayCoordinator?
+    private var superResolution: GameSuperResolution?
     private var isForeground = true
     private var requestedForeground = true
     private var elapsedSeconds = 0
@@ -178,6 +179,11 @@ final class NativeCMVSSession: NSObject, KRKRSession {
 
         performanceEnabled = configuration.performance
         elapsedSeconds = 0
+        let superResolution = GameSuperResolution(
+            method: configuration.superResolution,
+            engine: .cmvs { [weak self] in self?.handle },
+            onChange: configuration.onSuperResolutionChange)
+        self.superResolution = superResolution
         let overlay = KRKROverlayCoordinator(
             gameTitle: configuration.gameTitle,
             screenshots: configuration.screenshotTarget,
@@ -189,6 +195,7 @@ final class NativeCMVSSession: NSObject, KRKRSession {
         overlay.install(
             in: engineWindow,
             options: GameOverlayOptions(configuration: configuration),
+            superResolution: superResolution,
             controls: GameControls(
                 run: { [weak self] in self?.controller?.runCommand($0) ?? false },
                 state: { [weak self] in GameControlState(rawValue: self?.controller?.controlState() ?? 0) },
@@ -290,6 +297,8 @@ final class NativeCMVSSession: NSObject, KRKRSession {
         metricsTimer = nil
         audio?.stop()
         audio = nil
+        superResolution?.stop()
+        superResolution = nil
         if let handle {
             controller?.detach()
             cmvs_close(handle)

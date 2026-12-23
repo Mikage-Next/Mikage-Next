@@ -18,6 +18,9 @@ struct PlayerSettings: Codable {
     /// Widens games narrower than 16:9 (such as 4:3) to 16:9. Off by
     /// default: a 4:3 game stays 4:3. Either way the game is letterboxed.
     var stretchToScreen = false
+    /// How low-resolution games are enlarged, where the engine allows it. The
+    /// menu in a game changes it too.
+    var superResolution = SuperResolutionMethod.storageDefault
     /// When enabled, game audio uses iOS ambient semantics and is silenced by
     /// the device Ring/Silent state. Enabled by default for native iOS behavior.
     var respectSilentMode = true
@@ -76,6 +79,7 @@ struct PlayerSettings: Codable {
             .map { $0 }
         tapStopsSkip = value(.tapStopsSkip, fallback.tapStopsSkip)
         stretchToScreen = value(.stretchToScreen, fallback.stretchToScreen)
+        superResolution = value(.superResolution, fallback.superResolution)
         respectSilentMode = value(.respectSilentMode, fallback.respectSilentMode)
         performance = value(.performance, fallback.performance)
         performanceDetail = value(.performanceDetail, fallback.performanceDetail)

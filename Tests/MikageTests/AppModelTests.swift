@@ -197,6 +197,7 @@ final class AppModelTests: XCTestCase {
         model.settings.renderer = .softwareMetal
         model.settings.respectSilentMode = false
         model.settings.sort = .title
+        model.settings.superResolution = .lanczos
 
         let data = try XCTUnwrap(defaults.data(forKey: "settings.v1"))
         let json = try XCTUnwrap(
@@ -205,11 +206,13 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(json["renderer"] as? String, "software-metal")
         XCTAssertEqual(json["respectSilentMode"] as? Bool, false)
         XCTAssertEqual(json["sort"] as? String, "title")
+        XCTAssertEqual(json["superResolution"] as? String, "lanczos")
 
         let reloaded = makeModel()
         XCTAssertEqual(reloaded.settings.renderer, .softwareMetal)
         XCTAssertFalse(reloaded.settings.respectSilentMode)
         XCTAssertEqual(reloaded.settings.sort, .title)
+        XCTAssertEqual(reloaded.settings.superResolution, .lanczos)
     }
 
     func testRemovedEmotePerformanceOptionsStillDecode() throws {
@@ -459,6 +462,7 @@ final class AppModelTests: XCTestCase {
         XCTAssertTrue(model.settings.hideSensitiveImages)
         XCTAssertEqual(model.settings.titleDisplay, .automatic)
         XCTAssertEqual(model.settings.bannerArt, .screenshot)
+        XCTAssertEqual(model.settings.superResolution, .off)
     }
 
     /// Runs a MainActor async call to completion from a synchronous test.

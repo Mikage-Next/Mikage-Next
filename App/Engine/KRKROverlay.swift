@@ -83,6 +83,8 @@ final class KRKROverlayModel: ObservableObject {
     /// The engine opens its backlog and saves only while the game waits on
     /// its text (ONScripter).
     var storyWaitsOnText = false
+    /// Nil when the engine doesn't hand its frames over.
+    var superResolution: GameSuperResolution?
     var perform: ((GameMenuAction) -> Void)?
     var onTuckHUD: ((Bool) -> Void)?
     var onFoldHUD: (() -> Void)?
@@ -162,6 +164,7 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
     func install(
         in window: UIWindow,
         options: GameOverlayOptions,
+        superResolution: GameSuperResolution? = nil,
         controls: GameControls,
         storyWaitsOnText: Bool = false,
         onExit: @escaping () -> Void,
@@ -184,6 +187,7 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
         model.floatingButtonEnabled = options.floatingButton
         model.quickActions = options.quickActions
         model.storyWaitsOnText = storyWaitsOnText
+        model.superResolution = superResolution
         model.lastQuickSave = QuickSaveTimes.date(for: model.gameTitle)
         model.perform = { [weak self] action in self?.perform(action) }
         let root = rootController.view!
@@ -313,6 +317,13 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
     func update(_ performance: KRKRPerformanceSnapshot) {
         let gameSizeChanged = performance.gameSize != model.performance.gameSize
         model.performance = performance
+        if let containerView, let screen = containerView.window?.screen {
+            let size = containerView.bounds.size
+            model.superResolution?.update(
+                gameSize: performance.gameSize,
+                screen: CGSize(width: size.width * screen.scale, height: size.height * screen.scale)
+            )
+        }
         if gameSizeChanged {
             floatingControls?.relayout(animated: false)
             if performance.gameSize != .zero { revealControls() }
@@ -689,7 +700,7 @@ final class KRKROverlayCoordinator: NSObject, UIGestureRecognizerDelegate {
 
 // MARK: Menu
 
-private enum MenuPalette {
+enum MenuPalette {
     static let accent = Color(red: 0x5E / 255, green: 0x5C / 255, blue: 0xE6 / 255)
     static let panel = Color(red: 26 / 255, green: 28 / 255, blue: 48 / 255)
     static let finished = Color(red: 0x5C / 255, green: 0xDB / 255, blue: 0x7C / 255)
@@ -697,7 +708,7 @@ private enum MenuPalette {
 }
 
 /// Translucent white tiles; accent when on.
-private struct MenuTileStyle: ButtonStyle {
+struct MenuTileStyle: ButtonStyle {
     var on = false
     var fill: Color?
     var radius: CGFloat = 22
@@ -715,6 +726,9 @@ private struct MenuTileStyle: ButtonStyle {
 
 private struct KRKROverlayView: View {
     @ObservedObject var model: KRKROverlayModel
+    /// The panel shows Super Resolution in place of the menu.
+    @State private var showsSuperResolution = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { geometry in
@@ -729,6 +743,7 @@ private struct KRKROverlayView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .onChange(of: model.menuVisible) { _ in showsSuperResolution = false }
         .sheet(
             isPresented: Binding(
                 get: { model.sharedImage != nil },
@@ -765,6 +780,23 @@ private struct KRKROverlayView: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 16)
         .frame(width: width)
+        .modifier(MenuPage(isShown: !showsSuperResolution, away: -width * 0.33, reduceMotion: reduceMotion))
+        // Pushed over the menu in the same panel, at the same size.
+        .overlay {
+            if let superResolution = model.superResolution {
+                SuperResolutionMenuPage(
+                    superResolution: superResolution,
+                    isShown: showsSuperResolution,
+                    stacked: stacked,
+                    onBack: { showsSuperResolution = false },
+                    onClose: { model.perform?(.close) }
+                )
+                .padding(.horizontal, 18)
+                .padding(.vertical, 16)
+                .modifier(MenuPage(isShown: showsSuperResolution, away: width, reduceMotion: reduceMotion))
+            }
+        }
+        .clipShape(shape)
         .background(MenuPalette.panel.opacity(0.5), in: shape)
         .nativeGlassPanel(32)
         .overlay(shape.strokeBorder(.white.opacity(0.26), lineWidth: 1))
@@ -810,13 +842,8 @@ private struct KRKROverlayView: View {
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("game-menu-hide-button")
             }
-            Button { model.perform?(.close) } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 16, weight: .semibold))
-                    .frame(width: 44, height: 44)
-            }
-            .buttonStyle(MenuTileStyle(radius: 22))
-            .accessibilityLabel(Text("Close Menu"))
+            SuperResolutionMenuButton(superResolution: model.superResolution) { showsSuperResolution = true }
+            MenuCircleButton(symbol: "xmark", label: Text("Close Menu")) { model.perform?(.close) }
         }
         .frame(minHeight: 44)
     }

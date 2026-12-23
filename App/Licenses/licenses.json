@@ -25,12 +25,12 @@
         {
           "id": "krkrsdl3",
           "name": "KRKRSDL3",
-          "version": "155b221",
+          "version": "26250d4",
           "spdx": "LicenseRef-KRKRSDL3 AND GPL-3.0-or-later",
           "usedFor": "KiriKiri (KAG/TJS) games",
           "engine": "KiriKiri",
           "runtime": "KRKRSDL3",
-          "source": "KRKRSDL3 license in Mikage-Next/krkrsdl3_build @ 155b221; SPDX canonical text (GPL-3.0-or-later) - Upstream code keeps the KiriKiri/KRKRSDL3 licence (with its source-availability clause); code written for Mikage is GPL-3.0-or-later (MIKAGE-NOTICE.md in the runtime).",
+          "source": "KRKRSDL3 license in Mikage-Next/krkrsdl3_build @ 26250d4; SPDX canonical text (GPL-3.0-or-later) - Upstream code keeps the KiriKiri/KRKRSDL3 licence (with its source-availability clause); code written for Mikage is GPL-3.0-or-later (MIKAGE-NOTICE.md in the runtime).",
           "homepage": "https://github.com/krkrsdl3/krkrsdl3",
           "texts": [
             "texts/c49fdc26292feabb.txt",
@@ -40,12 +40,12 @@
         {
           "id": "onscripter-yuri",
           "name": "ONScripter Yuri",
-          "version": "3d4da66",
+          "version": "807ab57",
           "spdx": "GPL-2.0-or-later",
           "usedFor": "ONScripter games",
           "engine": "ONScripter",
           "runtime": "ONScripter Yuri",
-          "source": "LICENSE in Mikage-Next/OnscripterYuri @ 3d4da66",
+          "source": "LICENSE in Mikage-Next/OnscripterYuri @ 807ab57",
           "homepage": "https://github.com/YuriSizuku/OnscripterYuri",
           "texts": [
             "texts/8177f97513213526.txt"
@@ -144,12 +144,12 @@
         {
           "id": "cmvs-rs",
           "name": "MikageCMVS",
-          "version": "5ac4353",
+          "version": "2b4f595",
           "spdx": "MIT OR Apache-2.0",
           "usedFor": "CMVS games",
           "engine": "CMVS",
           "runtime": "cmvs-rs",
-          "source": "LICENSE-MIT in Mikage-Next/MikageCMVS @ 5ac4353; LICENSE-APACHE in Mikage-Next/MikageCMVS @ 5ac4353; third-party notice (MIT, X'moe) in Mikage-Next/MikageCMVS @ 5ac4353",
+          "source": "LICENSE-MIT in Mikage-Next/MikageCMVS @ 2b4f595; LICENSE-APACHE in Mikage-Next/MikageCMVS @ 2b4f595; third-party notice (MIT, X'moe) in Mikage-Next/MikageCMVS @ 2b4f595",
           "homepage": "https://github.com/Shizuku-in/cmvs-rs",
           "texts": [
             "texts/f0cf21d70e25c1e1.txt",
@@ -214,6 +214,18 @@
           "homepage": "https://source.android.com",
           "texts": [
             "texts/32fcc45bf0cad6c0.txt"
+          ]
+        },
+        {
+          "id": "anime4k",
+          "name": "Anime4K",
+          "version": "3.2",
+          "spdx": "MIT",
+          "usedFor": "The Anime4K method of Super Resolution",
+          "source": "header of Anime4K_Upscale_CNN_x2_S.glsl from scripts/license-texts/upstream/anime4k-v3.2-LICENSE - The Upscale CNN x2 (S) shader, converted to Metal in App/SuperResolution/Anime4KShaders.swift.",
+          "homepage": "https://github.com/bloc97/Anime4K",
+          "texts": [
+            "texts/7cd29c5f918f4e24.txt"
           ]
         },
         {
@@ -552,7 +564,7 @@
           "version": "2002-04-13",
           "spdx": "Zlib",
           "usedFor": "MD5 hashing in KiriKiri",
-          "source": "header of core/utils/math/md5.c in Mikage-Next/krkrsdl3 @ b88daa1",
+          "source": "header of core/utils/math/md5.c in Mikage-Next/krkrsdl3 @ 79b75ef",
           "homepage": "https://sourceforge.net/projects/libmd5-rfc/",
           "texts": [
             "texts/8454c69a06fa7e2e.txt"
@@ -624,7 +636,7 @@
           "version": "2002-02-10",
           "spdx": "BSD-3-Clause",
           "usedFor": "Random numbers in KiriKiri (TJS Random)",
-          "source": "header of tjs2/tjsMT19937ar-cok.cpp in Mikage-Next/krkrsdl3 @ b88daa1",
+          "source": "header of tjs2/tjsMT19937ar-cok.cpp in Mikage-Next/krkrsdl3 @ 79b75ef",
           "homepage": "http://www.math.sci.hiroshima-u.ac.jp/m-mat/MT/emt.html",
           "texts": [
             "texts/8d155a3bec408ea7.txt"
@@ -888,7 +900,7 @@
           "version": "3.7.14.1",
           "spdx": "LicenseRef-Public-Domain",
           "usedFor": "Database plug-in in KiriKiri",
-          "source": "SQLite blessing (sqlite3.c header) in Mikage-Next/krkrsdl3 @ b88daa1 - Public-domain dedication quoted from the amalgamation’s header.",
+          "source": "SQLite blessing (sqlite3.c header) in Mikage-Next/krkrsdl3 @ 79b75ef - Public-domain dedication quoted from the amalgamation’s header.",
           "homepage": "https://www.sqlite.org",
           "texts": [
             "texts/06545a6ec25fbbff.txt"
@@ -7330,7 +7342,7 @@
           "name": "The Question",
           "version": "51cbf6f",
           "spdx": "MIT",
-          "usedFor": "Ren’Py’s sample game, built in as a test game",
+          "usedFor": "Ren’Py’s sample game, built in as a test game and as the sample picture of Super Resolution",
           "source": "Ren’Py MIT license in Mikage-Next/renpy @ 51cbf6f - Released under the same MIT terms as Ren’Py (license.rst: the demo’s artwork is by various copyright holders under the same terms).",
           "homepage": "https://www.renpy.org/the-question.html",
           "texts": [

@@ -375,6 +375,21 @@
   ],
   "libraries": [
     {
+      "id": "anime4k",
+      "name": "Anime4K",
+      "version": "3.2",
+      "spdx": "MIT",
+      "usedFor": "The Anime4K method of Super Resolution",
+      "homepage": "https://github.com/bloc97/Anime4K",
+      "texts": [
+        {
+          "file": "upstream/anime4k-v3.2-LICENSE",
+          "label": "header of Anime4K_Upscale_CNN_x2_S.glsl"
+        }
+      ],
+      "source_note": "The Upscale CNN x2 (S) shader, converted to Metal in App/SuperResolution/Anime4KShaders.swift."
+    },
+    {
       "id": "sdl3",
       "name": "SDL",
       "version": "3.4.12",
@@ -1295,7 +1310,7 @@
       "name": "The Question",
       "version": "@sha:renpy",
       "spdx": "MIT",
-      "usedFor": "Ren’Py’s sample game, built in as a test game",
+      "usedFor": "Ren’Py’s sample game, built in as a test game and as the sample picture of Super Resolution",
       "homepage": "https://www.renpy.org/the-question.html",
       "texts": [
         {

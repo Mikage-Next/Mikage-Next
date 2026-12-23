@@ -31,6 +31,9 @@ struct KRKRLaunchConfiguration {
     var quickActions: [QuickActionKind] = QuickActionKind.defaults
     var tapStopsSkip = true
     let stretchToScreen: Bool
+    var superResolution = SuperResolutionMethod.storageDefault
+    /// The player chose another method in the game menu.
+    var onSuperResolutionChange: (SuperResolutionMethod) -> Void = { _ in }
     let respectSilentMode: Bool
     let performance: Bool
     let performanceDetail: PerformanceDetail
@@ -98,6 +101,7 @@ final class NativeKRKRSession: NSObject, KRKRSession {
     private var lifecycleObserver: SDLHostLifecycleObserver?
     private var metricsTimer: Timer?
     private var overlayCoordinator: KRKROverlayCoordinator?
+    private var superResolution: GameSuperResolution?
     private var isForeground = true
     private var requestedForeground = true
     private var elapsedSeconds = 0
@@ -228,6 +232,9 @@ final class NativeKRKRSession: NSObject, KRKRSession {
         performanceEnabled = configuration.performance
         stretchesToScreen = configuration.stretchToScreen
         elapsedSeconds = 0
+        let superResolution = GameSuperResolution(
+            method: configuration.superResolution, engine: .kiriKiri, onChange: configuration.onSuperResolutionChange)
+        self.superResolution = superResolution
         let overlay = KRKROverlayCoordinator(
             gameTitle: configuration.gameTitle,
             screenshots: configuration.screenshotTarget,
@@ -239,6 +246,7 @@ final class NativeKRKRSession: NSObject, KRKRSession {
         overlay.install(
             in: engineWindow,
             options: GameOverlayOptions(configuration: configuration),
+            superResolution: superResolution,
             controls: GameControls(
                 run: { MikageKRKRRunCommand($0.rawValue) },
                 state: { GameControlState(rawValue: MikageKRKRGameControls()) },
@@ -388,6 +396,8 @@ final class NativeKRKRSession: NSObject, KRKRSession {
         frameDriver.stop()
         metricsTimer?.invalidate()
         metricsTimer = nil
+        superResolution?.stop()
+        superResolution = nil
         overlayCoordinator?.remove()
         overlayCoordinator = nil
         engineWindow = nil

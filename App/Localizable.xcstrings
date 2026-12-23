@@ -17,6 +17,22 @@
         }
       }
     },
+    "%@ %lld%%, %@ %lld%%" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld%%、%3$@ %4$lld%%"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$lld%%，%3$@ %4$lld%%"
+          }
+        }
+      }
+    },
     "%@ and %lld more · Keep the saves, free %@" : {
       "localizations" : {
         "ja" : {
@@ -1138,6 +1154,38 @@
         }
       }
     },
+    "Apple’s upscaler" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple の超解像"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple 超分技术"
+          }
+        }
+      }
+    },
+    "Apple’s upscaler, built into iOS" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS に内蔵された Apple の超解像"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS 自带的 Apple 超分技术"
+          }
+        }
+      }
+    },
     "Archives inside archives are fine too" : {
       "localizations" : {
         "ja" : {
@@ -1634,6 +1682,38 @@
         }
       }
     },
+    "Cleanest lines and text" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "線と文字が最もきれい"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "线条和文字最干净"
+          }
+        }
+      }
+    },
+    "Cleanest lines and text, made for drawn art" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "線と文字が最もきれい。イラスト向け"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "线条和文字最干净，专为动画画面设计"
+          }
+        }
+      }
+    },
     "CMVS failed to start." : {
       "localizations" : {
         "ja" : {
@@ -1698,6 +1778,22 @@
         }
       }
     },
+    "Comparison" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比較"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对比"
+          }
+        }
+      }
+    },
     "Copied from a PC or another device" : {
       "localizations" : {
         "ja" : {
@@ -1742,6 +1838,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷贝文件夹"
+          }
+        }
+      }
+    },
+    "Crisper edges" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輪郭がくっきり"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "边缘更清晰"
+          }
+        }
+      }
+    },
+    "Crisper edges for little extra work" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "わずかな負荷で輪郭がくっきり"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "边缘更清晰，几乎不增加负担"
           }
         }
       }
@@ -1938,6 +2066,22 @@
         }
       }
     },
+    "Method" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "方式"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "方式"
+          }
+        }
+      }
+    },
     "No hurry. Games go in Mikage › Documents in the Files app, as a folder or an archive." : {
       "localizations" : {
         "ja" : {
@@ -1950,6 +2094,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不着急。游戏以文件夹或压缩包的形式放在“文件”App 的 Mikage › Documents 中。"
+          }
+        }
+      }
+    },
+    "Not available for this game" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このゲームでは使えません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此游戏不可用"
+          }
+        }
+      }
+    },
+    "Not supported by this device" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このデバイスでは使えません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此设备不支持"
           }
         }
       }
@@ -1982,6 +2158,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "轻点一下即可快速存档、快进等。你可以在下一页选择。"
+          }
+        }
+      }
+    },
+    "Only stretched to fit" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拡大のみ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅拉伸"
           }
         }
       }
@@ -2110,6 +2302,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "先了解游戏放在哪里，以后再用"
+          }
+        }
+      }
+    },
+    "Sharpens low-resolution KiriKiri, CMVS and ONScripter games. Other games keep their own picture. While you play, change it from the floating button’s menu." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "低解像度の KiriKiri、CMVS、ONScripter ゲームをくっきり表示します。ほかのゲームの画面は変わりません。プレイ中はフローティングボタンのメニューで変更できます。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "让低分辨率的 KiriKiri、CMVS 和 ONScripter 游戏更清晰，其他游戏保持原样。游戏中可在悬浮球菜单里更改。"
           }
         }
       }
@@ -7339,6 +7547,22 @@
         }
       }
     },
+    "Super Resolution" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超解像"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超分辨率"
+          }
+        }
+      }
+    },
     "Switches between off, simple and full" : {
       "localizations" : {
         "ja" : {
@@ -7543,6 +7767,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "几秒钟没有触碰后，按钮会淡出到此透明度。可将它拖到任意位置，松手后会吸附到最近的边缘，或游戏旁的黑边中。"
+          }
+        }
+      }
+    },
+    "The picture is only stretched to fit" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面に合わせて拡大するだけ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只把画面拉伸到屏幕大小"
           }
         }
       }

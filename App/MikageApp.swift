@@ -373,6 +373,8 @@ final class AppModel: ObservableObject {
             quickActions: settings.quickActions,
             tapStopsSkip: settings.tapStopsSkip,
             stretchToScreen: settings.stretchToScreen,
+            superResolution: settings.superResolution,
+            onSuperResolutionChange: { [weak self] in self?.settings.superResolution = $0 },
             respectSilentMode: settings.respectSilentMode,
             performance: settings.performance,
             performanceDetail: settings.performanceDetail,
