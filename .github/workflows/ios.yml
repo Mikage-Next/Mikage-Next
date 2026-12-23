@@ -1,9 +1,9 @@
 name: iOS build
 
 # The app embeds ten frameworks that rarely change: engines and the libraries
-# they share. "plan" works out which of them the cache doesn't hold, the build
-# jobs make those side by side, and "app" puts them together and runs every
-# test. A push that changes only the app goes straight to that job.
+# they share. "plan" works out which of them the cache doesn't hold, two jobs
+# make those side by side, and "app" puts them together and runs every test. A
+# push that changes only the app goes straight to that job.
 on:
   workflow_dispatch:
     inputs:
@@ -53,149 +53,83 @@ jobs:
           keys: ${{ steps.keys.outputs.keys }}
           mode: look-up
 
-  # MetalANGLE (a pinned download), the SDL3 and FFmpeg every engine shares,
-  # and LibArchive.
-  base:
-    name: Shared libraries
+  # Three Macs at most: GitHub is often short of them, and every job waits for
+  # its own. This one makes the libraries the engines share (MetalANGLE, SDL3,
+  # FFmpeg, LibArchive) and then the engines that aren't Rust.
+  runtimes:
+    name: Shared libraries, KiriKiri, ONScripter, Ren'Py
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 150
     needs: [plan]
-    if: ${{ contains(needs.plan.outputs.missing, ' metalangle ') || contains(needs.plan.outputs.missing, ' sdl3 ') || contains(needs.plan.outputs.missing, ' ffmpeg ') || contains(needs.plan.outputs.missing, ' libarchive ') }}
+    if: >-
+      ${{ contains(needs.plan.outputs.missing, ' metalangle ')
+      || contains(needs.plan.outputs.missing, ' sdl3 ')
+      || contains(needs.plan.outputs.missing, ' ffmpeg ')
+      || contains(needs.plan.outputs.missing, ' libarchive ')
+      || contains(needs.plan.outputs.missing, ' krkr ')
+      || contains(needs.plan.outputs.missing, ' ons ')
+      || contains(needs.plan.outputs.missing, ' renpy ') }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
         with:
-          submodules: Engine/SDL3/Source
-      - uses: ./.github/actions/frameworks
-        with:
-          names: metalangle sdl3 ffmpeg libarchive
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: restore
-      - name: Build the missing libraries
-        run: bash scripts/ci-build.sh metalangle sdl3 ffmpeg libarchive
-      - name: Save what was built
-        uses: ./.github/actions/frameworks
-        with:
-          names: metalangle sdl3 ffmpeg libarchive
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: save
-      - name: Upload build logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Mikage-validation-base-${{ github.run_number }}
-          path: |
-            build/*.log
-            build/**/Testing/Temporary/LastTest.log
-            build/**/Testing/Temporary/LastTestsFailed.log
-          if-no-files-found: ignore
-
-  krkr-ons:
-    name: KiriKiri and ONScripter
-    runs-on: macos-26
-    timeout-minutes: 90
-    needs: [plan, base]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.base.result) && (contains(needs.plan.outputs.missing, ' krkr ') || contains(needs.plan.outputs.missing, ' ons ')) }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/mac-setup
-        with:
-          submodules: Engine/KRKRRuntime/Source Engine/ONSRuntime/Source
+          submodules: >-
+            ${{ contains(needs.plan.outputs.missing, ' sdl3 ') && 'Engine/SDL3/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' krkr ') && 'Engine/KRKRRuntime/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' ons ') && 'Engine/ONSRuntime/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' renpy ') && 'Engine/RenPyRuntime/Source' || '' }}
           brew: ccache
       - uses: ./.github/actions/frameworks
         with:
-          names: sdl3 ffmpeg
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: require
-      - id: runtimes
-        uses: ./.github/actions/frameworks
-        with:
-          names: krkr ons
+          names: metalangle sdl3 ffmpeg libarchive krkr ons renpy
           keys: ${{ needs.plan.outputs.keys }}
           mode: restore
-      # The build script bootstraps this vcpkg when the runner has none.
+      - name: Build the missing shared libraries
+        run: bash scripts/ci-build.sh metalangle sdl3 ffmpeg libarchive
+      # The build scripts bootstrap this vcpkg when the runner has none.
       - name: Cache the vcpkg tool
+        if: contains(needs.plan.outputs.missing, ' krkr ') || contains(needs.plan.outputs.missing, ' renpy ')
         uses: actions/cache@v4
         with:
           path: build/vcpkg-8e8dfb4ba483886936ded5ca201b500b8d8b0096
           key: ${{ env.CACHE_PREFIX }}krkr-vcpkg-tool-v1-${{ runner.os }}-${{ runner.arch }}-8e8dfb4ba483886936ded5ca201b500b8d8b0096
       # vcpkg checks each package's ABI before it uses an archive, so an older
       # cache is safe. Installed trees aren't checked: exact key only.
-      - name: Cache vcpkg binary packages
+      - name: Cache KiriKiri's vcpkg binary packages
+        if: contains(needs.plan.outputs.missing, ' krkr ')
         uses: actions/cache@v4
         with:
           path: ~/.cache/vcpkg/archives
           key: ${{ env.CACHE_PREFIX }}krkr-vcpkg-archives-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/KRKRRuntime/Source/vcpkg.json', 'Engine/KRKRRuntime/Source/vcpkg-configuration.json', 'Engine/KRKRRuntime/Source/vcpkg/ports/**', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios.cmake', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios-simulator.cmake', 'Engine/KRKRRuntime/Source/CMakePresets.json') }}
           restore-keys: |
             ${{ env.CACHE_PREFIX }}krkr-vcpkg-archives-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Cache installed dependencies
+      - name: Cache KiriKiri's installed dependencies
+        if: contains(needs.plan.outputs.missing, ' krkr ')
         uses: actions/cache@v4
         with:
           path: build/krkr-vcpkg-installed
           key: ${{ env.CACHE_PREFIX }}krkr-vcpkg-installed-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/KRKRRuntime/Source/vcpkg.json', 'Engine/KRKRRuntime/Source/vcpkg-configuration.json', 'Engine/KRKRRuntime/Source/vcpkg/ports/**', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios.cmake', 'Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios-simulator.cmake', 'Engine/KRKRRuntime/Source/CMakePresets.json') }}
-      - name: Cache compilation results
+      - name: Cache KiriKiri's compilation results
+        if: contains(needs.plan.outputs.missing, ' krkr ')
         uses: actions/cache@v4
         with:
           path: build/krkr-ccache
           key: ${{ env.CACHE_PREFIX }}krkr-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/KRKRRuntime/Source/**', 'Engine/MikageSDLHost/**', 'scripts/build-krkr-ios.sh') }}
           restore-keys: |
             ${{ env.CACHE_PREFIX }}krkr-ccache-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build the missing runtimes
+      - name: Build KiriKiri and ONScripter
         run: bash scripts/ci-build.sh krkr ons
-      - name: Save what was built
-        uses: ./.github/actions/frameworks
-        with:
-          names: krkr ons
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: save
-      - name: Upload build logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Mikage-validation-krkr-ons-${{ github.run_number }}
-          path: |
-            build/*.log
-            build/**/Testing/Temporary/LastTest.log
-            build/**/Testing/Temporary/LastTestsFailed.log
-          if-no-files-found: ignore
-
-  # CPython 3.12 cross-built for iOS, Ren'Py's Cython modules and pyobjus in
-  # one framework. A host Python 3.12 generates the C and builds CPython.
-  renpy:
-    name: Ren'Py
-    runs-on: macos-26
-    timeout-minutes: 90
-    needs: [plan, base]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.base.result) && contains(needs.plan.outputs.missing, ' renpy ') }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/mac-setup
-        with:
-          submodules: Engine/RenPyRuntime/Source
-          brew: ccache
-      - uses: ./.github/actions/frameworks
-        with:
-          names: metalangle sdl3 ffmpeg
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: require
-      - uses: ./.github/actions/frameworks
-        with:
-          names: renpy
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: restore
+      # CPython 3.12 cross-built for iOS, Ren'Py's Cython modules and pyobjus
+      # in one framework. A host Python 3.12 generates the C and builds CPython.
       - name: Set up host Python
+        if: contains(needs.plan.outputs.missing, ' renpy ')
         id: host-python
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           update-environment: false
-      # The build script bootstraps this vcpkg when the runner has none.
-      - name: Cache the vcpkg tool
-        uses: actions/cache@v4
-        with:
-          path: build/vcpkg-8e8dfb4ba483886936ded5ca201b500b8d8b0096
-          key: ${{ env.CACHE_PREFIX }}krkr-vcpkg-tool-v1-${{ runner.os }}-${{ runner.arch }}-8e8dfb4ba483886936ded5ca201b500b8d8b0096
-      - name: Cache vcpkg binary packages
+      - name: Cache Ren'Py's vcpkg binary packages
+        if: contains(needs.plan.outputs.missing, ' renpy ')
         uses: actions/cache@v4
         with:
           path: ~/.cache/vcpkg/archives
@@ -205,11 +139,13 @@ jobs:
       # CPython only changes with its patches and libraries; raise the version
       # in the key when build_python in the script changes.
       - name: Cache CPython builds
+        if: contains(needs.plan.outputs.missing, ' renpy ')
         uses: actions/cache@v4
         with:
           path: build/renpy/python-install-iphoneos
           key: ${{ env.CACHE_PREFIX }}renpy-cpython-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/RenPyRuntime/Source/mikage/python/**', 'Engine/RenPyRuntime/Source/mikage/vcpkg.json') }}
-      - name: Cache compilation results
+      - name: Cache Ren'Py's compilation results
+        if: contains(needs.plan.outputs.missing, ' renpy ')
         uses: actions/cache@v4
         with:
           path: build/renpy-ccache
@@ -220,54 +156,60 @@ jobs:
         env:
           RENPY_HOST_PYTHON: ${{ steps.host-python.outputs.python-path }}
         run: bash scripts/ci-build.sh renpy
+      # Also after a failure, so that a retry keeps what did build.
       - name: Save what was built
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/frameworks
         with:
-          names: renpy
+          names: metalangle sdl3 ffmpeg libarchive krkr ons renpy
           keys: ${{ needs.plan.outputs.keys }}
           mode: save
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Mikage-validation-renpy-${{ github.run_number }}
+          name: Mikage-validation-runtimes-${{ github.run_number }}
           path: |
             build/*.log
             build/**/Testing/Temporary/LastTest.log
             build/**/Testing/Temporary/LastTestsFailed.log
           if-no-files-found: ignore
 
-  # The seven Rust engines that draw with wgpu, in one framework.
-  engines:
-    name: wgpu engines
+  # The Rust engines: the seven that draw with wgpu, in one framework, and the
+  # two that don't. When FFmpeg is missing this job makes its own copy to link
+  # against, which is quicker than waiting; the job above saves it.
+  rust:
+    name: Rust engines
     runs-on: macos-26
-    timeout-minutes: 90
-    needs: [plan, base]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.base.result) && contains(needs.plan.outputs.missing, ' engines ') }}
+    timeout-minutes: 120
+    needs: [plan]
+    if: ${{ contains(needs.plan.outputs.missing, ' engines ') || contains(needs.plan.outputs.missing, ' artemis ') || contains(needs.plan.outputs.missing, ' bsxx ') }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
         with:
           submodules: >-
-            Engine/SiglusRuntime/Source
-            Engine/RFVPRuntime/Source
-            Engine/EthornellRuntime/Source
-            Engine/YurisRuntime/Source
-            Engine/CMVSRuntime/Source
-            Engine/SoftPALRuntime/Source
-            Engine/SilkyRuntime/Source
+            ${{ contains(needs.plan.outputs.missing, ' engines ') && 'Engine/SiglusRuntime/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' engines ') && 'Engine/RFVPRuntime/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' engines ') && 'Engine/EthornellRuntime/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' engines ') && 'Engine/YurisRuntime/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' engines ') && 'Engine/CMVSRuntime/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' engines ') && 'Engine/SoftPALRuntime/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' engines ') && 'Engine/SilkyRuntime/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' artemis ') && 'Engine/ArtemisRuntime/Source' || '' }}
+            ${{ contains(needs.plan.outputs.missing, ' bsxx ') && 'Engine/BSXXRuntime/Source' || '' }}
           rust: 'true'
       - uses: ./.github/actions/frameworks
         with:
-          names: ffmpeg
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: require
-      - uses: ./.github/actions/frameworks
-        with:
-          names: engines
+          names: ffmpeg engines artemis bsxx
           keys: ${{ needs.plan.outputs.keys }}
           mode: restore
-      - name: Cache Rust builds
+      - name: Build FFmpeg if it is missing
+        run: |
+          bash scripts/ci-build.sh ffmpeg
+          rm -f build/.built-ffmpeg
+      - name: Cache the wgpu engines' Rust builds
+        if: contains(needs.plan.outputs.missing, ' engines ')
         uses: actions/cache@v4
         with:
           path: |
@@ -279,49 +221,8 @@ jobs:
           restore-keys: |
             ${{ env.CACHE_PREFIX }}engines-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/MikageEngines/Cargo.lock') }}-
             ${{ env.CACHE_PREFIX }}engines-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build the engines
-        run: bash scripts/ci-build.sh engines
-      - name: Save what was built
-        uses: ./.github/actions/frameworks
-        with:
-          names: engines
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: save
-      - name: Upload build logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: Mikage-validation-engines-${{ github.run_number }}
-          path: |
-            build/*.log
-            build/**/Testing/Temporary/LastTest.log
-            build/**/Testing/Temporary/LastTestsFailed.log
-          if-no-files-found: ignore
-
-  # The two Rust engines that don't use wgpu.
-  artemis-bsxx:
-    name: Artemis and BSXX
-    runs-on: macos-26
-    timeout-minutes: 90
-    needs: [plan, base]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.base.result) && (contains(needs.plan.outputs.missing, ' artemis ') || contains(needs.plan.outputs.missing, ' bsxx ')) }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/mac-setup
-        with:
-          submodules: Engine/ArtemisRuntime/Source Engine/BSXXRuntime/Source
-          rust: 'true'
-      - uses: ./.github/actions/frameworks
-        with:
-          names: ffmpeg
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: require
-      - uses: ./.github/actions/frameworks
-        with:
-          names: artemis bsxx
-          keys: ${{ needs.plan.outputs.keys }}
-          mode: restore
-      - name: Cache Rust builds
+      - name: Cache Artemis's and BSXX's Rust builds
+        if: contains(needs.plan.outputs.missing, ' artemis ') || contains(needs.plan.outputs.missing, ' bsxx ')
         uses: actions/cache@v4
         with:
           path: |
@@ -333,42 +234,44 @@ jobs:
           key: ${{ env.CACHE_PREFIX }}artemis-bsxx-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-${{ hashFiles('Engine/ArtemisRuntime/Source/Cargo.lock', 'Engine/BSXXRuntime/Source/Cargo.lock') }}
           restore-keys: |
             ${{ env.CACHE_PREFIX }}artemis-bsxx-cargo-v1-${{ runner.os }}-${{ runner.arch }}-${{ env.XCODE_CACHE_KEY }}-
-      - name: Build the missing runtimes
+      # One after the other: each link needs a lot of memory.
+      - name: Build the wgpu engines
+        run: bash scripts/ci-build.sh engines
+      - name: Build Artemis and BSXX
         run: bash scripts/ci-build.sh artemis bsxx
+      # Also after a failure, so that a retry keeps what did build.
       - name: Save what was built
+        if: ${{ !cancelled() }}
         uses: ./.github/actions/frameworks
         with:
-          names: artemis bsxx
+          names: engines artemis bsxx
           keys: ${{ needs.plan.outputs.keys }}
           mode: save
       - name: Upload build logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Mikage-validation-artemis-bsxx-${{ github.run_number }}
+          name: Mikage-validation-rust-${{ github.run_number }}
           path: |
             build/*.log
             build/**/Testing/Temporary/LastTest.log
             build/**/Testing/Temporary/LastTestsFailed.log
           if-no-files-found: ignore
 
-  # One job, because GitHub is often short of Macs and each job waits for its
-  # own. The app comes first: its IPA is uploaded even when a test fails.
+  # The app and every test in one job. The app comes first: its IPA is
+  # uploaded even when a test fails.
   # The Ren'Py submodule holds the built-in test game the app carries.
   app:
     name: App and tests
     runs-on: macos-26
     timeout-minutes: 100
-    needs: [plan, base, krkr-ons, renpy, engines, artemis-bsxx]
+    needs: [plan, runtimes, rust]
     # A job that found no Mac counts as neither failed nor cancelled here, so
     # name the results that are fine.
     if: >-
       ${{ !cancelled() && needs.plan.result == 'success'
-      && contains(fromJSON('["success", "skipped"]'), needs.base.result)
-      && contains(fromJSON('["success", "skipped"]'), needs.krkr-ons.result)
-      && contains(fromJSON('["success", "skipped"]'), needs.renpy.result)
-      && contains(fromJSON('["success", "skipped"]'), needs.engines.result)
-      && contains(fromJSON('["success", "skipped"]'), needs.artemis-bsxx.result) }}
+      && contains(fromJSON('["success", "skipped"]'), needs.runtimes.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.rust.result) }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup

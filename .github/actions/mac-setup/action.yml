@@ -29,7 +29,11 @@ runs:
       shell: bash
       env:
         SUBMODULES: ${{ inputs.submodules }}
-      run: git submodule update --init --recursive --depth 1 --jobs 8 -- ${SUBMODULES}
+      run: |
+        # With no path at all, git would fetch every submodule.
+        if [[ -n "${SUBMODULES//[[:space:]]/}" ]]; then
+          git submodule update --init --recursive --depth 1 --jobs 8 -- ${SUBMODULES}
+        fi
     - if: inputs.brew != ''
       shell: bash
       env:
