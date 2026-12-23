@@ -95,7 +95,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 90
     needs: [plan, base]
-    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && (contains(needs.plan.outputs.missing, ' krkr ') || contains(needs.plan.outputs.missing, ' ons ')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.base.result) && (contains(needs.plan.outputs.missing, ' krkr ') || contains(needs.plan.outputs.missing, ' ons ')) }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
@@ -166,7 +166,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 90
     needs: [plan, base]
-    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && contains(needs.plan.outputs.missing, ' renpy ') }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.base.result) && contains(needs.plan.outputs.missing, ' renpy ') }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
@@ -243,7 +243,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 90
     needs: [plan, base]
-    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && contains(needs.plan.outputs.missing, ' engines ') }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.base.result) && contains(needs.plan.outputs.missing, ' engines ') }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
@@ -304,7 +304,7 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 90
     needs: [plan, base]
-    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') && (contains(needs.plan.outputs.missing, ' artemis ') || contains(needs.plan.outputs.missing, ' bsxx ')) }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' && contains(fromJSON('["success", "skipped"]'), needs.base.result) && (contains(needs.plan.outputs.missing, ' artemis ') || contains(needs.plan.outputs.missing, ' bsxx ')) }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
@@ -360,7 +360,15 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 100
     needs: [plan, base, krkr-ons, renpy, engines, artemis-bsxx]
-    if: ${{ !cancelled() && !failure() && !contains(needs.*.result, 'cancelled') }}
+    # A job that found no Mac counts as neither failed nor cancelled here, so
+    # name the results that are fine.
+    if: >-
+      ${{ !cancelled() && needs.plan.result == 'success'
+      && contains(fromJSON('["success", "skipped"]'), needs.base.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.krkr-ons.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.renpy.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.engines.result)
+      && contains(fromJSON('["success", "skipped"]'), needs.artemis-bsxx.result) }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/mac-setup
