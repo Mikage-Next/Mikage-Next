@@ -58,7 +58,7 @@ jobs:
   # FFmpeg, LibArchive) and then the engines that aren't Rust.
   runtimes:
     name: Shared libraries, KiriKiri, ONScripter, Ren'Py
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 150
     needs: [plan]
     if: >-
@@ -180,7 +180,7 @@ jobs:
   # against, which is quicker than waiting; the job above saves it.
   rust:
     name: Rust engines
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 120
     needs: [plan]
     if: ${{ contains(needs.plan.outputs.missing, ' engines ') || contains(needs.plan.outputs.missing, ' artemis ') || contains(needs.plan.outputs.missing, ' bsxx ') }}
@@ -263,7 +263,7 @@ jobs:
   # The Ren'Py submodule holds the built-in test game the app carries.
   app:
     name: App and tests
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 100
     needs: [plan, runtimes, rust]
     # A job that found no Mac counts as neither failed nor cancelled here, so
