@@ -3,7 +3,6 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
-source "${SCRIPT_DIR}/ios-slices.sh"
 VCPKG_BASELINE="8e8dfb4ba483886936ded5ca201b500b8d8b0096"
 SOURCE_DIR="${PROJECT_DIR}/Engine/KRKRRuntime/Source"
 OUTPUT="${PROJECT_DIR}/build/KRKRRuntime.xcframework"
@@ -130,24 +129,23 @@ cmake --preset "iOS Device Config" \
     "${cmake_launcher_args[@]}"
 cmake --build "${SOURCE_DIR}/out/ios-device" --config Release --parallel
 
-if ! simulator_stubs; then
-    cmake --preset "iOS Simulator Config" \
-        -S "${SOURCE_DIR}" \
-        -DKRKR_HOST_LIBRARY=ON \
-        -DUSE_RENDER_METAL=ON \
-        -DKRKR_SDL3_FRAMEWORK="${SDL3_SIMULATOR_FRAMEWORK}" \
-        -DKRKR_FFMPEG_FRAMEWORK="${FFMPEG_SIMULATOR_FRAMEWORK}" \
-        -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON \
-        -DMIKAGE_SDL_HOST_DIR="${SDL_HOST_DIR}" \
-        -DVCPKG_INSTALLED_DIR="${VCPKG_SIMULATOR_INSTALLED_DIR}" \
-        "${cmake_launcher_args[@]}"
-    cmake --build "${SOURCE_DIR}/out/ios-simulator" --config Release --parallel
-fi
+# Always the real simulator half, never a stub (ios-slices.sh): the app tests
+# call this framework.
+cmake --preset "iOS Simulator Config" \
+    -S "${SOURCE_DIR}" \
+    -DKRKR_HOST_LIBRARY=ON \
+    -DUSE_RENDER_METAL=ON \
+    -DKRKR_SDL3_FRAMEWORK="${SDL3_SIMULATOR_FRAMEWORK}" \
+    -DKRKR_FFMPEG_FRAMEWORK="${FFMPEG_SIMULATOR_FRAMEWORK}" \
+    -DVCPKG_MANIFEST_NO_DEFAULT_FEATURES=ON \
+    -DMIKAGE_SDL_HOST_DIR="${SDL_HOST_DIR}" \
+    -DVCPKG_INSTALLED_DIR="${VCPKG_SIMULATOR_INSTALLED_DIR}" \
+    "${cmake_launcher_args[@]}"
+cmake --build "${SOURCE_DIR}/out/ios-simulator" --config Release --parallel
 
 DEVICE_FRAMEWORK="${SOURCE_DIR}/out/ios-device/Release-iphoneos/KRKRRuntime.framework"
 SIMULATOR_FRAMEWORK="${SOURCE_DIR}/out/ios-simulator/Release-iphonesimulator/KRKRRuntime.framework"
-BUILT_FRAMEWORKS=("${DEVICE_FRAMEWORK}")
-simulator_stubs || BUILT_FRAMEWORKS+=("${SIMULATOR_FRAMEWORK}")
+BUILT_FRAMEWORKS=("${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}")
 for framework in "${BUILT_FRAMEWORKS[@]}"; do
     if [[ ! -d "${framework}" ]]; then
         echo "KRKRRuntime.framework was not produced at ${framework}." >&2
@@ -193,9 +191,6 @@ done
 for framework in "${BUILT_FRAMEWORKS[@]}"; do
     strip -x "${framework}/$(basename "${framework}" .framework)"
 done
-if simulator_stubs; then
-    stub_simulator_framework "${DEVICE_FRAMEWORK}" "${SIMULATOR_FRAMEWORK}" "13.0"
-fi
 
 xcodebuild -create-xcframework \
     -framework "${DEVICE_FRAMEWORK}" \

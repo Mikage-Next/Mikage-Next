@@ -30,12 +30,12 @@ key() {
 }
 
 S=scripts
-# Every build script sources ios-slices.sh.
+# The scripts that can make simulator stubs source ios-slices.sh.
 metalangle="$(key metalangle v1 $S/fetch-metalangle-ios.sh)"
 sdl3="$(key sdl3 "${metalangle}" $S/build-sdl3-ios.sh $S/ios-slices.sh $S/cmake-check-seed.py Engine/SDL3)"
 ffmpeg="$(key ffmpeg v1 $S/build-ffmpeg-ios.sh $S/ios-slices.sh Engine/FFmpeg)"
 libarchive="$(key libarchive v1 $S/build-libarchive-ios.sh)"
-krkr="$(key krkr "${sdl3} ${ffmpeg}" $S/build-krkr-ios.sh $S/ios-slices.sh Engine/KRKRRuntime Engine/MikageSDLHost)"
+krkr="$(key krkr "${sdl3} ${ffmpeg}" $S/build-krkr-ios.sh Engine/KRKRRuntime Engine/MikageSDLHost)"
 ons="$(key ons "${sdl3} ${ffmpeg}" $S/build-ons-ios.sh $S/ios-slices.sh Engine/ONSRuntime)"
 renpy="$(key renpy "${sdl3} ${ffmpeg}" $S/build-renpy-ios.sh $S/ios-slices.sh Engine/RenPyRuntime)"
 artemis="$(key artemis "${ffmpeg}" $S/build-artemis-ios.sh $S/ios-slices.sh Engine/ArtemisRuntime)"
