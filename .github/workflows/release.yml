@@ -1,0 +1,116 @@
+name: Draft a release
+
+# Makes a draft release of the newest green iOS build of main, with its IPA.
+# The version comes from the IPA (MARKETING_VERSION in project.yml) and the
+# changelog from docs/releases/<version>.md. Nothing is built here, so it
+# needs no Mac.
+#
+# For a new version: raise MARKETING_VERSION, write the changelog, wait for
+# the iOS build, run this from the Actions tab, then publish the draft.
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Number of the iOS build to release (empty for the newest green one)
+        type: string
+        default: ''
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    name: Draft a release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Find the build and download its IPA
+        id: build
+        env:
+          BUILD: ${{ inputs.build }}
+        run: |
+          # Pull requests can come from a branch called main too: pushes and
+          # runs started by hand only.
+          runs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/ios.yml/runs?branch=main&status=success&per_page=100")"
+          run="$(jq -c --arg build "${BUILD#\#}" '[.workflow_runs[]
+            | select(.event == "push" or .event == "workflow_dispatch")
+            | select($build == "" or (.run_number | tostring) == $build)][0] // empty' <<<"${runs}")"
+          if [[ -z "${run}" ]]; then
+            echo "::error::No green iOS build of main${BUILD:+ with number ${BUILD}} was found."
+            exit 1
+          fi
+          number="$(jq -r .run_number <<<"${run}")"
+          sha="$(jq -r .head_sha <<<"${run}")"
+          artifact="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/$(jq -r .id <<<"${run}")/artifacts?per_page=100" \
+            | jq -r --arg name "Mikage-unsigned-${number}.ipa" \
+              '[.artifacts[] | select(.name == $name and (.expired | not))][0].id // empty')"
+          if [[ -z "${artifact}" ]]; then
+            echo "::error::Build ${number} has no IPA any more. Run the iOS build again."
+            exit 1
+          fi
+          # The IPA was uploaded as it is, so this is the .ipa, not a zip of it.
+          gh api "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact}/zip" > build.ipa
+          unzip -p build.ipa Payload/Mikage.app/Info.plist > Info.plist
+          version="$(python3 -c 'import plistlib; print(plistlib.load(open("Info.plist", "rb"))["CFBundleShortVersionString"])')"
+          if ! [[ "${version}" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "::error::Build ${number} has no usable version: ${version}"
+            exit 1
+          fi
+          mv build.ipa "Mikage-${version}-unsigned.ipa"
+          echo "Build ${number} is Mikage ${version}, from ${sha}."
+          {
+            echo "number=${number}"
+            echo "sha=${sha}"
+            echo "version=${version}"
+            echo "url=$(jq -r .html_url <<<"${run}")"
+          } >> "$GITHUB_OUTPUT"
+      - name: Check that it can be released
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+          NUMBER: ${{ steps.build.outputs.number }}
+          SHA: ${{ steps.build.outputs.sha }}
+          URL: ${{ steps.build.outputs.url }}
+        run: |
+          if git rev-parse --verify --quiet "refs/tags/v${VERSION}" >/dev/null; then
+            echo "::error::v${VERSION} is already released. Raise MARKETING_VERSION in project.yml and wait for its build."
+            exit 1
+          fi
+          draft="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            | jq -r --arg tag "v${VERSION}" '[.[] | select(.draft and .tag_name == $tag)][0].html_url // empty')"
+          if [[ -n "${draft}" ]]; then
+            echo "::error::There is a draft of v${VERSION} already: ${draft} Publish it, or delete it and run this again."
+            exit 1
+          fi
+          if [[ ! -s "docs/releases/${VERSION}.md" ]]; then
+            echo "::error::Write the changelog in docs/releases/${VERSION}.md first."
+            exit 1
+          fi
+          # GitHub refuses a release from a workflow when its commit has other
+          # workflow files than main.
+          changed="$(git diff --name-only --diff-filter=d HEAD "${SHA}" -- .github/workflows)"
+          if [[ -n "${changed}" ]]; then
+            echo "::error::Workflow files changed on main since build ${NUMBER} (${changed//$'\n'/, }). Wait for a newer build and release that."
+            exit 1
+          fi
+          {
+            cat "docs/releases/${VERSION}.md"
+            printf '\nBuilt by [iOS build #%s](%s) from `%s`.\n' "${NUMBER}" "${URL}" "${SHA:0:7}"
+          } > notes.md
+      - name: Make the draft
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+          SHA: ${{ steps.build.outputs.sha }}
+        run: |
+          gh release create "v${VERSION}" "Mikage-${VERSION}-unsigned.ipa" \
+            --draft --target "${SHA}" --title "Mikage ${VERSION}" --notes-file notes.md \
+            | tee -a "$GITHUB_STEP_SUMMARY"
