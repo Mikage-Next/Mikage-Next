@@ -25,12 +25,12 @@
         {
           "id": "krkrsdl3",
           "name": "KRKRSDL3",
-          "version": "60c3cc3",
+          "version": "91cba7f",
           "spdx": "LicenseRef-KRKRSDL3 AND GPL-3.0-or-later",
           "usedFor": "KiriKiri (KAG/TJS) games",
           "engine": "KiriKiri",
           "runtime": "KRKRSDL3",
-          "source": "KRKRSDL3 license in Mikage-Next/krkrsdl3_build @ 60c3cc3; SPDX canonical text (GPL-3.0-or-later) - Upstream code keeps the KiriKiri/KRKRSDL3 licence (with its source-availability clause); code written for Mikage is GPL-3.0-or-later (MIKAGE-NOTICE.md in the runtime).",
+          "source": "KRKRSDL3 license in Mikage-Next/krkrsdl3_build @ 91cba7f; SPDX canonical text (GPL-3.0-or-later) - Upstream code keeps the KiriKiri/KRKRSDL3 licence (with its source-availability clause); code written for Mikage is GPL-3.0-or-later (MIKAGE-NOTICE.md in the runtime).",
           "homepage": "https://github.com/krkrsdl3/krkrsdl3",
           "texts": [
             "texts/c49fdc26292feabb.txt",
@@ -564,7 +564,7 @@
           "version": "2002-04-13",
           "spdx": "Zlib",
           "usedFor": "MD5 hashing in KiriKiri",
-          "source": "header of core/utils/math/md5.c in Mikage-Next/krkrsdl3 @ 332c3fd",
+          "source": "header of core/utils/math/md5.c in Mikage-Next/krkrsdl3 @ a6f60ab",
           "homepage": "https://sourceforge.net/projects/libmd5-rfc/",
           "texts": [
             "texts/8454c69a06fa7e2e.txt"
@@ -636,7 +636,7 @@
           "version": "2002-02-10",
           "spdx": "BSD-3-Clause",
           "usedFor": "Random numbers in KiriKiri (TJS Random)",
-          "source": "header of tjs2/tjsMT19937ar-cok.cpp in Mikage-Next/krkrsdl3 @ 332c3fd",
+          "source": "header of tjs2/tjsMT19937ar-cok.cpp in Mikage-Next/krkrsdl3 @ a6f60ab",
           "homepage": "http://www.math.sci.hiroshima-u.ac.jp/m-mat/MT/emt.html",
           "texts": [
             "texts/8d155a3bec408ea7.txt"
@@ -900,7 +900,7 @@
           "version": "3.7.14.1",
           "spdx": "LicenseRef-Public-Domain",
           "usedFor": "Database plug-in in KiriKiri",
-          "source": "SQLite blessing (sqlite3.c header) in Mikage-Next/krkrsdl3 @ 332c3fd - Public-domain dedication quoted from the amalgamation’s header.",
+          "source": "SQLite blessing (sqlite3.c header) in Mikage-Next/krkrsdl3 @ a6f60ab - Public-domain dedication quoted from the amalgamation’s header.",
           "homepage": "https://www.sqlite.org",
           "texts": [
             "texts/06545a6ec25fbbff.txt"
