@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-26",
-  "appCommit": "e24ac48",
+  "appCommit": "d19041d",
   "sections": [
     {
       "id": "app",
@@ -11,7 +11,7 @@
           "version": "",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "The app itself",
-          "source": "LICENSE in Mikage-Next @ e24ac48",
+          "source": "LICENSE in Mikage-Next @ d19041d",
           "homepage": "https://github.com/Mikage-Next/Mikage-Next",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -188,12 +188,12 @@
         {
           "id": "bsxx-rs",
           "name": "MikageBSXX",
-          "version": "1fd371c",
+          "version": "96935c2",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "BSXX games",
           "engine": "BSXX",
           "runtime": "bsxx-rs",
-          "source": "LICENSE in Mikage-Next/MikageBSXX @ 1fd371c",
+          "source": "LICENSE in Mikage-Next/MikageBSXX @ 96935c2",
           "homepage": "https://github.com/itsCheney/bsxx-rs",
           "texts": [
             "texts/fb981668c18a279e.txt"
@@ -576,7 +576,7 @@
           "version": "fec7881",
           "spdx": "BSD-3-Clause",
           "usedFor": "OpenGL ES on Metal for SDL3 and Ren’Py",
-          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ e24ac48 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
+          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ d19041d - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
           "homepage": "https://github.com/kakashidinho/metalangle",
           "texts": [
             "texts/bf4da21bd20bcfb5.txt"
