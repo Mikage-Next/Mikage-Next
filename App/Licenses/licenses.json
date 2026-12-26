@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-23",
-  "appCommit": "0a62d68",
+  "generated": "2026-12-26",
+  "appCommit": "e24ac48",
   "sections": [
     {
       "id": "app",
@@ -11,7 +11,7 @@
           "version": "",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "The app itself",
-          "source": "LICENSE in Mikage-Next @ 0a62d68",
+          "source": "LICENSE in Mikage-Next @ e24ac48",
           "homepage": "https://github.com/Mikage-Next/Mikage-Next",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -40,12 +40,12 @@
         {
           "id": "onscripter-yuri",
           "name": "ONScripter Yuri",
-          "version": "807ab57",
+          "version": "4cb156e",
           "spdx": "GPL-2.0-or-later",
           "usedFor": "ONScripter games",
           "engine": "ONScripter",
           "runtime": "ONScripter Yuri",
-          "source": "LICENSE in Mikage-Next/OnscripterYuri @ 807ab57",
+          "source": "LICENSE in Mikage-Next/OnscripterYuri @ 4cb156e",
           "homepage": "https://github.com/YuriSizuku/OnscripterYuri",
           "texts": [
             "texts/8177f97513213526.txt"
@@ -70,12 +70,12 @@
         {
           "id": "renpy",
           "name": "Ren’Py",
-          "version": "51cbf6f",
+          "version": "6689b41",
           "spdx": "MIT AND LGPL-2.1-or-later",
           "usedFor": "Ren’Py games",
           "engine": "Ren’Py",
           "runtime": "Ren’Py",
-          "source": "Ren’Py MIT license (renpy/__init__.py header) in Mikage-Next/renpy @ 51cbf6f; LGPL text (sphinx/source/license.rst) in Mikage-Next/renpy @ 51cbf6f; SPDX canonical text (GPL-3.0-or-later) - Most of Ren’Py is MIT; portions derived from LGPL code (pygame_sdl2). Mikage’s Python 2 compatibility files are GPL-3.0-or-later.",
+          "source": "Ren’Py MIT license (renpy/__init__.py header) in Mikage-Next/renpy @ 6689b41; LGPL text (sphinx/source/license.rst) in Mikage-Next/renpy @ 6689b41; SPDX canonical text (GPL-3.0-or-later) - Most of Ren’Py is MIT; portions derived from LGPL code (pygame_sdl2). Mikage’s Python 2 compatibility files are GPL-3.0-or-later.",
           "homepage": "https://www.renpy.org",
           "texts": [
             "texts/77bb8ece578ca5ca.txt",
@@ -86,12 +86,12 @@
         {
           "id": "siglus-rs",
           "name": "siglus_rs",
-          "version": "384a044",
+          "version": "cfa485d",
           "spdx": "MPL-2.0",
           "usedFor": "SiglusEngine games",
           "engine": "SiglusEngine",
           "runtime": "siglus_rs",
-          "source": "LICENSE-MPL-2.0 in Mikage-Next/MikageSiglus @ 384a044",
+          "source": "LICENSE-MPL-2.0 in Mikage-Next/MikageSiglus @ cfa485d",
           "homepage": "https://github.com/xmoezzz/siglus_rs",
           "texts": [
             "texts/1f256ecad1928805.txt"
@@ -114,12 +114,12 @@
         {
           "id": "ethornell-rs",
           "name": "ethornell-rs",
-          "version": "8778e0b",
+          "version": "7c5f760",
           "spdx": "MPL-2.0",
           "usedFor": "BGI (Ethornell) games",
           "engine": "BGI",
           "runtime": "ethornell-rs",
-          "source": "LICENSE in Mikage-Next/MikageBGI @ 8778e0b",
+          "source": "LICENSE in Mikage-Next/MikageBGI @ 7c5f760",
           "homepage": "https://github.com/xmoezzz/ethornell-rs",
           "texts": [
             "texts/3f3d9e0024b1921b.txt"
@@ -128,12 +128,12 @@
         {
           "id": "yuris-kernel",
           "name": "MikageYURIS",
-          "version": "a59bf78",
+          "version": "9e77741",
           "spdx": "GPL-3.0-or-later AND MPL-2.0",
           "usedFor": "YU-RIS games",
           "engine": "YU-RIS",
           "runtime": "yuris-kernel",
-          "source": "LICENSE in Mikage-Next/MikageYURIS @ a59bf78; NOTICE in Mikage-Next/MikageYURIS @ a59bf78; SPDX canonical text (MPL-2.0) - GPL-3.0-or-later except crates/yuris-format/src/evb.rs (MPL-2.0, from ethornell-rs; canonical MPL text).",
+          "source": "LICENSE in Mikage-Next/MikageYURIS @ 9e77741; NOTICE in Mikage-Next/MikageYURIS @ 9e77741; SPDX canonical text (MPL-2.0) - GPL-3.0-or-later except crates/yuris-format/src/evb.rs (MPL-2.0, from ethornell-rs; canonical MPL text).",
           "homepage": "https://github.com/Mikage-Next/MikageYURIS",
           "texts": [
             "texts/3972dc9744f6499f.txt",
@@ -174,12 +174,12 @@
         {
           "id": "silky-rs",
           "name": "MikageSilky",
-          "version": "06bf3fc",
+          "version": "4b8c900",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "Silky Engine games",
           "engine": "Silky",
           "runtime": "silky-rs",
-          "source": "LICENSE in Mikage-Next/MikageSilky @ 06bf3fc",
+          "source": "LICENSE in Mikage-Next/MikageSilky @ 4b8c900",
           "homepage": "https://github.com/itsCheney/silky-rs",
           "texts": [
             "texts/3972dc9744f6499f.txt"
@@ -188,12 +188,12 @@
         {
           "id": "bsxx-rs",
           "name": "MikageBSXX",
-          "version": "5a5d39f",
+          "version": "1fd371c",
           "spdx": "GPL-3.0-or-later",
           "usedFor": "BSXX games",
           "engine": "BSXX",
           "runtime": "bsxx-rs",
-          "source": "LICENSE in Mikage-Next/MikageBSXX @ 5a5d39f",
+          "source": "LICENSE in Mikage-Next/MikageBSXX @ 1fd371c",
           "homepage": "https://github.com/itsCheney/bsxx-rs",
           "texts": [
             "texts/fb981668c18a279e.txt"
@@ -258,7 +258,7 @@
           "version": "2026.11.20",
           "spdx": "MPL-2.0",
           "usedFor": "TLS certificate bundle for Ren’Py",
-          "source": "mikage/pylib/certifi/LICENSE in Mikage-Next/renpy @ 51cbf6f",
+          "source": "mikage/pylib/certifi/LICENSE in Mikage-Next/renpy @ 6689b41",
           "homepage": "https://github.com/certifi/python-certifi",
           "texts": [
             "texts/e93716da6b9c0d5a.txt"
@@ -370,7 +370,7 @@
           "version": "14.2.1",
           "spdx": "MIT-Modern-Variant",
           "usedFor": "Text shaping in Ren’Py",
-          "source": "section 'Harfbuzz License' of sphinx/source/license.rst in Mikage-Next/renpy @ 51cbf6f - Text taken from the dependency licenses section of Ren’Py’s license.rst (Harfbuzz License).",
+          "source": "section 'Harfbuzz License' of sphinx/source/license.rst in Mikage-Next/renpy @ 6689b41 - Text taken from the dependency licenses section of Ren’Py’s license.rst (Harfbuzz License).",
           "homepage": "https://harfbuzz.github.io",
           "texts": [
             "texts/ba8f810f2455c2f0.txt"
@@ -444,7 +444,7 @@
           "version": "",
           "spdx": "ISC",
           "usedFor": "Signatures and hashing in Ren’Py",
-          "source": "src/libhydrogen/LICENSE in Mikage-Next/renpy @ 51cbf6f",
+          "source": "src/libhydrogen/LICENSE in Mikage-Next/renpy @ 6689b41",
           "homepage": "https://github.com/jedisct1/libhydrogen",
           "texts": [
             "texts/a75e94f4bf9855e1.txt"
@@ -576,7 +576,7 @@
           "version": "fec7881",
           "spdx": "BSD-3-Clause",
           "usedFor": "OpenGL ES on Metal for SDL3 and Ren’Py",
-          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ 0a62d68 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
+          "source": "Engine/MetalANGLE/LICENSE in Mikage-Next @ e24ac48 - Binary taken from renpy-build at fec7881 (scripts/fetch-metalangle-ios.sh).",
           "homepage": "https://github.com/kakashidinho/metalangle",
           "texts": [
             "texts/bf4da21bd20bcfb5.txt"
@@ -624,7 +624,7 @@
           "version": "2.1.0",
           "spdx": "Apache-2.0 OR ISC OR MIT",
           "usedFor": "Post-quantum signatures in Ren’Py",
-          "source": "src/mldsa-native/LICENSE in Mikage-Next/renpy @ 51cbf6f",
+          "source": "src/mldsa-native/LICENSE in Mikage-Next/renpy @ 6689b41",
           "homepage": "https://github.com/pq-code-package/mldsa-native",
           "texts": [
             "texts/22f7173776d0a36d.txt"
@@ -801,10 +801,10 @@
         {
           "id": "sdl2-compat",
           "name": "sdl2-compat",
-          "version": "77c5916",
+          "version": "c14031e",
           "spdx": "Zlib",
           "usedFor": "SDL2 API on top of SDL3 for ONScripter",
-          "source": "LICENSE.txt in Mikage-Next/sdl2-compat @ 77c5916",
+          "source": "LICENSE.txt in Mikage-Next/sdl2-compat @ c14031e",
           "homepage": "https://github.com/libsdl-org/sdl2-compat",
           "texts": [
             "texts/888a051838996fa8.txt"
@@ -876,7 +876,7 @@
           "version": "",
           "spdx": "Zlib",
           "usedFor": "Image scaling in Ren’Py’s pygame layer",
-          "source": "header of src/pygame/SDL3_rotozoom.c in Mikage-Next/renpy @ 51cbf6f",
+          "source": "header of src/pygame/SDL3_rotozoom.c in Mikage-Next/renpy @ 6689b41",
           "homepage": "https://www.ferzkopp.net/",
           "texts": [
             "texts/699c0099c04431e8.txt"
@@ -1442,12 +1442,26 @@
           ]
         },
         {
-          "id": "crate:bstr",
+          "id": "crate:bstr@1.13.0",
           "name": "bstr",
           "version": "1.13.0",
           "spdx": "MIT OR Apache-2.0",
           "usedFor": "Artemis, BGI",
           "source": "COPYING in crate bstr 1.13.0; LICENSE-APACHE in crate bstr 1.13.0; LICENSE-MIT in crate bstr 1.13.0",
+          "homepage": "https://github.com/BurntSushi/bstr",
+          "texts": [
+            "texts/68653aaa727a2bfa.txt",
+            "texts/a60eea8175145316.txt",
+            "texts/6b7374c39a57e57f.txt"
+          ]
+        },
+        {
+          "id": "crate:bstr@1.14.0",
+          "name": "bstr",
+          "version": "1.14.0",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "BSXX",
+          "source": "COPYING in crate bstr 1.14.0; LICENSE-APACHE in crate bstr 1.14.0; LICENSE-MIT in crate bstr 1.14.0",
           "homepage": "https://github.com/BurntSushi/bstr",
           "texts": [
             "texts/68653aaa727a2bfa.txt",
@@ -1525,10 +1539,10 @@
         {
           "id": "crate:bytes",
           "name": "bytes",
-          "version": "1.12.2",
+          "version": "1.12.1",
           "spdx": "MIT",
           "usedFor": "FVP, BGI",
-          "source": "LICENSE in crate bytes 1.12.2",
+          "source": "LICENSE in crate bytes 1.12.1",
           "homepage": "https://github.com/tokio-rs/bytes",
           "texts": [
             "texts/45f522cacecb1023.txt"
@@ -2183,7 +2197,7 @@
           "name": "either",
           "version": "1.19.0",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI",
+          "usedFor": "Siglus, FVP, BGI, BSXX",
           "source": "LICENSE-APACHE in crate either 1.19.0; LICENSE-MIT in crate either 1.19.0",
           "homepage": "https://github.com/rayon-rs/either",
           "texts": [
@@ -2876,12 +2890,12 @@
           ]
         },
         {
-          "id": "crate:getrandom@0.4.4",
+          "id": "crate:getrandom@0.4.3",
           "name": "getrandom",
-          "version": "0.4.4",
+          "version": "0.4.3",
           "spdx": "MIT OR Apache-2.0",
           "usedFor": "Siglus, FVP",
-          "source": "LICENSE-APACHE in crate getrandom 0.4.4; LICENSE-MIT in crate getrandom 0.4.4",
+          "source": "LICENSE-APACHE in crate getrandom 0.4.3; LICENSE-MIT in crate getrandom 0.4.3",
           "homepage": "https://github.com/rust-random/getrandom",
           "texts": [
             "texts/aaff376532ea30a0.txt",
@@ -3516,6 +3530,20 @@
           ]
         },
         {
+          "id": "crate:jpeg-encoder",
+          "name": "jpeg-encoder",
+          "version": "0.6.1",
+          "spdx": "(MIT OR Apache-2.0) AND IJG",
+          "usedFor": "BSXX",
+          "source": "LICENSE-APACHE in crate jpeg-encoder 0.6.1; LICENSE-MIT in crate jpeg-encoder 0.6.1; SPDX canonical text (IJG; no licence file for it in the crate)",
+          "homepage": "https://github.com/vstroebel/jpeg-encoder",
+          "texts": [
+            "texts/965a63a81d9a2fbe.txt",
+            "texts/0ecd43cdff2dc2be.txt",
+            "texts/7658542977bfdced.txt"
+          ]
+        },
+        {
           "id": "crate:keyboard-types",
           "name": "keyboard-types",
           "version": "0.8.3",
@@ -3573,7 +3601,7 @@
           "version": "0.12.1",
           "spdx": "MIT OR Apache-2.0",
           "usedFor": "SoftPAL",
-          "source": "LICENSE-APACHE in path dependency ../../MikageSoftPAL/vendor/kira of the engine checkout; LICENSE-MIT in path dependency ../../MikageSoftPAL/vendor/kira of the engine checkout",
+          "source": "LICENSE-APACHE in path dependency ../../home/user/Mikage-Next/Engine/SoftPALRuntime/Source/vendor/kira of the engine checkout; LICENSE-MIT in path dependency ../../home/user/Mikage-Next/Engine/SoftPALRuntime/Source/vendor/kira of the engine checkout",
           "homepage": "https://github.com/tesselode/kira",
           "texts": [
             "texts/85bb5389360900e5.txt",
@@ -3648,7 +3676,7 @@
           "name": "libc",
           "version": "0.2.191",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky",
+          "usedFor": "Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-APACHE in crate libc 0.2.191; LICENSE-MIT in crate libc 0.2.191",
           "homepage": "https://github.com/rust-lang/libc",
           "texts": [
@@ -3736,7 +3764,7 @@
           "name": "lock_api",
           "version": "0.4.14",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-APACHE in crate lock_api 0.4.14; LICENSE-MIT in crate lock_api 0.4.14",
           "homepage": "https://github.com/Amanieu/parking_lot",
           "texts": [
@@ -3886,6 +3914,20 @@
           ]
         },
         {
+          "id": "crate:maybe-dangling",
+          "name": "maybe-dangling",
+          "version": "0.1.2",
+          "spdx": "Zlib OR MIT OR Apache-2.0",
+          "usedFor": "BSXX",
+          "source": "LICENSE-APACHE in crate maybe-dangling 0.1.2; LICENSE-MIT in crate maybe-dangling 0.1.2; LICENSE-ZLIB in crate maybe-dangling 0.1.2",
+          "homepage": "https://github.com/danielhenrymantilla/maybe-dangling.rs",
+          "texts": [
+            "texts/8927279141619056.txt",
+            "texts/f0bae5fa40b0f188.txt",
+            "texts/3c638385e6deedeb.txt"
+          ]
+        },
+        {
           "id": "crate:md-5",
           "name": "md-5",
           "version": "0.10.6",
@@ -3995,7 +4037,7 @@
           ]
         },
         {
-          "id": "crate:mlua",
+          "id": "crate:mlua@0.10.5",
           "name": "mlua",
           "version": "0.10.5",
           "spdx": "MIT",
@@ -4007,11 +4049,35 @@
           ]
         },
         {
-          "id": "crate:mlua-sys",
+          "id": "crate:mlua@0.12.3",
+          "name": "mlua",
+          "version": "0.12.3",
+          "spdx": "MIT",
+          "usedFor": "BSXX",
+          "source": "LICENSE in crate mlua 0.12.3",
+          "homepage": "https://github.com/mlua-rs/mlua",
+          "texts": [
+            "texts/63b61a30d3e3abcf.txt"
+          ]
+        },
+        {
+          "id": "crate:mlua-sys@0.6.8",
           "name": "mlua-sys",
           "version": "0.6.8",
           "spdx": "MIT",
           "usedFor": "Artemis",
+          "source": "SPDX canonical text (MIT; no licence file for it in the crate)",
+          "homepage": "https://github.com/mlua-rs/mlua",
+          "texts": [
+            "texts/25c4576db4a90dda.txt"
+          ]
+        },
+        {
+          "id": "crate:mlua-sys@0.14.0",
+          "name": "mlua-sys",
+          "version": "0.14.0",
+          "spdx": "MIT",
+          "usedFor": "BSXX",
           "source": "SPDX canonical text (MIT; no licence file for it in the crate)",
           "homepage": "https://github.com/mlua-rs/mlua",
           "texts": [
@@ -4578,7 +4644,7 @@
           "name": "parking_lot",
           "version": "0.12.5",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-APACHE in crate parking_lot 0.12.5; LICENSE-MIT in crate parking_lot 0.12.5",
           "homepage": "https://github.com/Amanieu/parking_lot",
           "texts": [
@@ -4591,7 +4657,7 @@
           "name": "parking_lot_core",
           "version": "0.9.12",
           "spdx": "MIT OR Apache-2.0",
-          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky",
+          "usedFor": "Artemis, Siglus, FVP, BGI, YU-RIS, CMVS, SoftPAL, Silky, BSXX",
           "source": "LICENSE-APACHE in crate parking_lot_core 0.9.12; LICENSE-MIT in crate parking_lot_core 0.9.12",
           "homepage": "https://github.com/Amanieu/parking_lot",
           "texts": [
@@ -5356,6 +5422,19 @@
           ]
         },
         {
+          "id": "crate:rustc-hash@2.1.4",
+          "name": "rustc-hash",
+          "version": "2.1.4",
+          "spdx": "Apache-2.0 OR MIT",
+          "usedFor": "BSXX",
+          "source": "LICENSE-APACHE in crate rustc-hash 2.1.4; LICENSE-MIT in crate rustc-hash 2.1.4",
+          "homepage": "https://github.com/rust-lang/rustc-hash",
+          "texts": [
+            "texts/62c7a1e35f564068.txt",
+            "texts/23f18e03dc49df91.txt"
+          ]
+        },
+        {
           "id": "crate:rustdct",
           "name": "rustdct",
           "version": "0.7.1",
@@ -5777,6 +5856,19 @@
           ]
         },
         {
+          "id": "crate:smallvec@1.16.6",
+          "name": "smallvec",
+          "version": "1.16.6",
+          "spdx": "MIT OR Apache-2.0",
+          "usedFor": "BSXX",
+          "source": "LICENSE-APACHE in crate smallvec 1.16.6; LICENSE-MIT in crate smallvec 1.16.6",
+          "homepage": "https://github.com/smallvec/smallvec",
+          "texts": [
+            "texts/a60eea8175145316.txt",
+            "texts/0b28172679e0009b.txt"
+          ]
+        },
+        {
           "id": "crate:smol_str@0.2.2",
           "name": "smol_str",
           "version": "0.2.2",
@@ -5945,7 +6037,7 @@
           "version": "0.2.10",
           "spdx": "Apache-2.0 OR MIT",
           "usedFor": "YU-RIS",
-          "source": "LICENSE-APACHE in path dependency ../../MikageYURIS/third_party/swash of the engine checkout; LICENSE-MIT in path dependency ../../MikageYURIS/third_party/swash of the engine checkout",
+          "source": "LICENSE-APACHE in path dependency ../../home/user/Mikage-Next/Engine/YurisRuntime/Source/third_party/swash of the engine checkout; LICENSE-MIT in path dependency ../../home/user/Mikage-Next/Engine/YurisRuntime/Source/third_party/swash of the engine checkout",
           "homepage": "https://github.com/dfrg/swash",
           "texts": [
             "texts/a60eea8175145316.txt",
@@ -6315,10 +6407,10 @@
         {
           "id": "crate:toml_edit",
           "name": "toml_edit",
-          "version": "0.25.21+spec-1.1.0",
+          "version": "0.25.19+spec-1.1.0",
           "spdx": "MIT OR Apache-2.0",
           "usedFor": "BGI",
-          "source": "LICENSE-APACHE in crate toml_edit 0.25.21+spec-1.1.0; LICENSE-MIT in crate toml_edit 0.25.21+spec-1.1.0",
+          "source": "LICENSE-APACHE in crate toml_edit 0.25.19+spec-1.1.0; LICENSE-MIT in crate toml_edit 0.25.19+spec-1.1.0",
           "homepage": "https://github.com/toml-rs/toml",
           "texts": [
             "texts/05c58f1374a0ba16.txt",
@@ -6328,10 +6420,10 @@
         {
           "id": "crate:toml_parser",
           "name": "toml_parser",
-          "version": "1.1.7+spec-1.1.0",
+          "version": "1.1.5+spec-1.1.0",
           "spdx": "MIT OR Apache-2.0",
           "usedFor": "BGI",
-          "source": "LICENSE-APACHE in crate toml_parser 1.1.7+spec-1.1.0; LICENSE-MIT in crate toml_parser 1.1.7+spec-1.1.0",
+          "source": "LICENSE-APACHE in crate toml_parser 1.1.5+spec-1.1.0; LICENSE-MIT in crate toml_parser 1.1.5+spec-1.1.0",
           "homepage": "https://github.com/toml-rs/toml",
           "texts": [
             "texts/05c58f1374a0ba16.txt",
@@ -7244,7 +7336,7 @@
           "version": "",
           "spdx": "LicenseRef-Bitstream-Vera AND LicenseRef-Arev AND LicenseRef-Public-Domain",
           "usedFor": "Default font of Ren’Py",
-          "source": "section 'DejaVu Fonts License' of sphinx/source/license.rst in Mikage-Next/renpy @ 51cbf6f - Bitstream Vera Fonts License, Arev Fonts License and public-domain DejaVu changes, as given in Ren’Py’s license.rst.",
+          "source": "section 'DejaVu Fonts License' of sphinx/source/license.rst in Mikage-Next/renpy @ 6689b41 - Bitstream Vera Fonts License, Arev Fonts License and public-domain DejaVu changes, as given in Ren’Py’s license.rst.",
           "homepage": "https://dejavu-fonts.github.io",
           "texts": [
             "texts/5fe93f9ee914fc7c.txt"
@@ -7340,10 +7432,10 @@
         {
           "id": "the-question",
           "name": "The Question",
-          "version": "51cbf6f",
+          "version": "6689b41",
           "spdx": "MIT",
           "usedFor": "Ren’Py’s sample game, built in as a test game and as the sample picture of Super Resolution",
-          "source": "Ren’Py MIT license in Mikage-Next/renpy @ 51cbf6f - Released under the same MIT terms as Ren’Py (license.rst: the demo’s artwork is by various copyright holders under the same terms).",
+          "source": "Ren’Py MIT license in Mikage-Next/renpy @ 6689b41 - Released under the same MIT terms as Ren’Py (license.rst: the demo’s artwork is by various copyright holders under the same terms).",
           "homepage": "https://www.renpy.org/the-question.html",
           "texts": [
             "texts/77bb8ece578ca5ca.txt"
@@ -7380,7 +7472,7 @@
           "version": "",
           "spdx": "Apache-2.0",
           "usedFor": "CJK font of Ren’Py",
-          "source": "SPDX canonical text (Apache-2.0); section 'UmeFont License' of sphinx/source/license.rst in Mikage-Next/renpy @ 51cbf6f - Dual-licensed Apache-2.0 or GPL-3.0 with font exception; Ren’Py uses it under Apache-2.0. Includes UmeFont material (UmeFont License from Ren’Py’s license.rst).",
+          "source": "SPDX canonical text (Apache-2.0); section 'UmeFont License' of sphinx/source/license.rst in Mikage-Next/renpy @ 6689b41 - Dual-licensed Apache-2.0 or GPL-3.0 with font exception; Ren’Py uses it under Apache-2.0. Includes UmeFont material (UmeFont License from Ren’Py’s license.rst).",
           "homepage": "http://wenq.org",
           "texts": [
             "texts/6d435d72eabfb76d.txt",
