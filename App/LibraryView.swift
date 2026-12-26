@@ -121,6 +121,7 @@ struct LibraryView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var showMissingGames = false
     @State private var showScreenshots = false
+    @State private var showFilter = false
 
     private var regular: Bool { sizeClass == .regular }
 
@@ -189,6 +190,15 @@ struct LibraryView: View {
                             Color.clear.frame(height: headerHeight)
                         }
 
+                        if !model.displayedGames.isEmpty {
+                            let options = model.libraryFilterOptions
+                            if LibraryFilterBar.isShown(options, filter: model.libraryFilter) {
+                                LibraryFilterBar(options: options)
+                                    .padding(.top, 12)
+                                    .padding(.bottom, -6)
+                            }
+                        }
+
                         VStack(alignment: .leading, spacing: 12) {
                             if model.importing || model.scanning || model.archiveReading != nil {
                                 HStack {
@@ -251,6 +261,9 @@ struct LibraryView: View {
         .sheet(isPresented: $showMissingGames) {
             MissingGamesView().environmentObject(model)
         }
+        .sheet(isPresented: $showFilter) {
+            LibraryFilterSheet().environmentObject(model)
+        }
         .sheet(isPresented: $showScreenshots) {
             NavigationStack {
                 ScreenshotLibraryView(gameID: nil, showsDone: true)
@@ -294,9 +307,18 @@ struct LibraryView: View {
                 Text("Library")
                     .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
-                Text("\(model.displayedGames.count) games")
-                    .font(.subheadline.weight(.semibold))
+                Group {
+                    if model.libraryFilter.isActive {
+                        Text("\(model.libraryFilteredGames.count) of \(model.displayedGames.count) games")
+                    } else {
+                        Text("\(model.displayedGames.count) games")
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
             }
+            // Four buttons and a long title are more than a small iPhone fits.
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
             Spacer(minLength: 0)
             headerButtons
         }
@@ -326,12 +348,29 @@ struct LibraryView: View {
                 .accessibilityLabel("Missing games: \(model.missingGames.count)")
                 .accessibilityIdentifier("missing-games-button")
             }
+            if !model.displayedGames.isEmpty { filterButton }
             viewMenu
             importMenu
         }
         .font(.title3.weight(.medium))
         .tint(Color.primary)
         .nativeGlassCapsule()
+    }
+
+    private var filterButton: some View {
+        let active = model.libraryFilter.isActive
+        return Button {
+            showFilter = true
+        } label: {
+            Image(systemName: "line.3.horizontal.decrease")
+                .frame(width: 34, height: 34)
+                .background(active ? Color.indigo : Color.clear, in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(active ? Text("Filter, \(model.libraryFilter.count) on") : Text("Filter"))
+        .accessibilityIdentifier("library-filter-button")
     }
 
     private var viewMenu: some View {
@@ -410,7 +449,9 @@ struct LibraryView: View {
 
     @ViewBuilder
     private var sections: some View {
-        let recent = recentlyAdded
+        // A filter covers the whole library, so its games go in one section.
+        let filtering = model.libraryFilter.isActive
+        let recent = filtering ? [] : recentlyAdded
         let recentIDs = Set(recent.map(\.id))
         let playable = playableGames.filter { !recentIDs.contains($0.id) }
         let comingSoon = comingSoonGames
@@ -445,17 +486,64 @@ struct LibraryView: View {
             }
         }
 
-        if !playable.isEmpty {
-            HStack(alignment: .firstTextBaseline) {
-                Text("All Games")
-                    .font(.title2.bold())
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                (Text("\(playable.count) games")
-                    + Text(verbatim: " · \(AppModel.librarySize(playable.reduce(0) { $0 + $1.byteCount }))"))
-                    .font(.footnote)
+        if filtering {
+            matchingGames
+        } else {
+            unfilteredSections(playable: playable, comingSoon: comingSoon)
+        }
+    }
+
+    @ViewBuilder
+    private var matchingGames: some View {
+        let games = model.libraryFilteredGames
+        if games.isEmpty {
+            // The sheet doesn't offer choices without games, but a game can
+            // leave the filter, as when it is finished or deleted.
+            VStack(spacing: 8) {
+                Image(systemName: "line.3.horizontal.decrease")
+                    .font(.largeTitle)
                     .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text("No Matching Games")
+                    .font(.title3.bold())
+                Text("None of your games match these filters anymore.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                Button("Clear Filters") {
+                    withAnimation(.easeOut(duration: 0.2)) { model.libraryFilter = LibraryFilter() }
+                }
+                .buttonStyle(.borderedProminent)
+                .padding(.top, 8)
             }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 36)
+        } else {
+            sectionHeader("Matching Games", games: games)
+        }
+        // Kept when empty: it presents the details sheet, where a new status
+        // can take the last game out of the filter.
+        GameGrid(games: games)
+    }
+
+    /// A section's title, with its number of games and their size.
+    private func sectionHeader(_ title: LocalizedStringKey, games: [GameRecord]) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
+            Spacer()
+            (Text("\(games.count) games")
+                + Text(verbatim: " · \(AppModel.librarySize(games.reduce(0) { $0 + $1.byteCount }))"))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder
+    private func unfilteredSections(playable: [GameRecord], comingSoon: [GameRecord]) -> some View {
+        if !playable.isEmpty {
+            sectionHeader("All Games", games: playable)
             GameGrid(games: playable)
         }
 

@@ -474,6 +474,40 @@
         }
       }
     },
+    "%lld games aren’t matched to Bangumi or VNDB, so they have no length or developer." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld game isn’t matched to Bangumi or VNDB, so it has no length or developer."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld games aren’t matched to Bangumi or VNDB, so they have no length or developer."
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 本のゲームは Bangumi や VNDB と紐付いていないため、長さとブランドの情報がありません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 部作品未匹配 Bangumi 或 VNDB，因此没有时长和开发信息。"
+          }
+        }
+      }
+    },
     "%lld games waiting to sync" : {
       "localizations" : {
         "en" : {
@@ -606,6 +640,22 @@
         }
       }
     },
+    "%lld of %lld games" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld 本中 %1$lld 本"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$lld 部作品中的 %1$lld 部"
+          }
+        }
+      }
+    },
     "%lld ratings" : {
       "localizations" : {
         "en" : {
@@ -718,6 +768,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld/2"
+          }
+        }
+      }
+    },
+    "10–30 hr" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10〜30 時間"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10–30 小时"
           }
         }
       }
@@ -1058,6 +1124,22 @@
         }
       }
     },
+    "All" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべて"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全部"
+          }
+        }
+      }
+    },
     "All %lld names read correctly" : {
       "localizations" : {
         "ja" : {
@@ -1134,6 +1216,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "另一个游戏"
+          }
+        }
+      }
+    },
+    "Any" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指定なし"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不限"
           }
         }
       }
@@ -1714,6 +1812,22 @@
         }
       }
     },
+    "Clear Filters" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルターを解除"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除筛选"
+          }
+        }
+      }
+    },
     "CMVS failed to start." : {
       "localizations" : {
         "ja" : {
@@ -1970,6 +2084,38 @@
         }
       }
     },
+    "Filter" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルター"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "筛选"
+          }
+        }
+      }
+    },
+    "Filter, %lld on" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルター、%lld 件適用中"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "筛选，已启用 %lld 项"
+          }
+        }
+      }
+    },
     "Fonts & Content" : {
       "localizations" : {
         "ja" : {
@@ -2034,6 +2180,22 @@
         }
       }
     },
+    "Length" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長さ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时长"
+          }
+        }
+      }
+    },
     "License" : {
       "localizations" : {
         "ja" : {
@@ -2062,6 +2224,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此版本中无法提供许可证列表。"
+          }
+        }
+      }
+    },
+    "Matching Games" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該当するゲーム"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "符合条件"
           }
         }
       }
@@ -2098,6 +2276,54 @@
         }
       }
     },
+    "No Matching Games" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該当するゲームはありません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有符合条件的作品"
+          }
+        }
+      }
+    },
+    "No Status" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "状態なし"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未标记"
+          }
+        }
+      }
+    },
+    "None of your games match these filters anymore." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このフィルターに該当するゲームはなくなりました。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已经没有作品符合这些筛选条件。"
+          }
+        }
+      }
+    },
     "Not available for this game" : {
       "localizations" : {
         "ja" : {
@@ -2110,6 +2336,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此游戏不可用"
+          }
+        }
+      }
+    },
+    "Not Played" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未プレイ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未玩过"
           }
         }
       }
@@ -2210,6 +2452,22 @@
         }
       }
     },
+    "Over 30 hr" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 時間超"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "超过 30 小时"
+          }
+        }
+      }
+    },
     "Page %lld of %lld" : {
       "localizations" : {
         "ja" : {
@@ -2242,6 +2500,22 @@
         }
       }
     },
+    "Played" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プレイ済み"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "玩过"
+          }
+        }
+      }
+    },
     "Put the ZIP, RAR or 7z file in Mikage › Documents, or tap + in the library. Mikage unpacks it for you." : {
       "localizations" : {
         "ja" : {
@@ -2258,6 +2532,22 @@
         }
       }
     },
+    "Remove Filter: %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルターを外す：%@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除筛选：%@"
+          }
+        }
+      }
+    },
     "Report an Issue" : {
       "localizations" : {
         "ja" : {
@@ -2270,6 +2560,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "报告问题"
+          }
+        }
+      }
+    },
+    "Reset" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リセット"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置"
           }
         }
       }
@@ -2318,6 +2624,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "让低分辨率的 KiriKiri、CMVS 和 ONScripter 游戏更清晰，其他游戏保持原样。游戏中可在悬浮球菜单里更改。"
+          }
+        }
+      }
+    },
+    "Show %lld Games" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show %lld Game"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show %lld Games"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 本のゲームを表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 %lld 部作品"
+          }
+        }
+      }
+    },
+    "Show All %lld Games" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show %lld Game"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show All %lld Games"
+                }
+              }
+            }
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 本すべてを表示"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示全部 %lld 部作品"
           }
         }
       }
@@ -7895,6 +8269,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "收起性能统计"
+          }
+        }
+      }
+    },
+    "Under 10 hr" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 時間未満"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 小时以内"
           }
         }
       }

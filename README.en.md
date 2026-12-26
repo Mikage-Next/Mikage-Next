@@ -59,6 +59,7 @@ Experimental means the engine runs the games we have tested, but many games have
 - Covers come from an image in the game folder, a picture you choose, or artwork from Bangumi or VNDB. A cover you set yourself is never replaced.
 - Metadata comes first from [鲲 Galgame 论坛 (NextMoe)](https://nextmoe.com), which provides ratings, play lengths and how entries on other sites pair up; Bangumi and VNDB fill in and sync. None of this needs an account, and you confirm each match.
 - Signed in to Bangumi and VNDB, you can sync play status, scores and short reviews. Tokens are kept in the device keychain.
+- Filter by status, played or not, engine, length and developer.
 - Sort by recently played, date added, name or size, and show titles as the Bangumi Chinese name, original name, romaji or folder name.
 
 **Playing**

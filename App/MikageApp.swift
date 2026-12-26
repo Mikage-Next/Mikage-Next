@@ -41,6 +41,9 @@ final class AppModel: ObservableObject {
     }
     @Published var tab = 0
     @Published var query = ""
+    /// What the library tab is narrowed to. Not stored: a filter left on
+    /// would make games look lost at the next launch.
+    @Published var libraryFilter = LibraryFilter()
     @Published var importing = false
     @Published var scanning = false
     @Published var alert: String? {
@@ -276,6 +279,15 @@ final class AppModel: ObservableObject {
                     return ($0.lastPlayedAt ?? .distantPast) > ($1.lastPlayedAt ?? .distantPast)
                 }
             }
+    }
+
+    /// The library tab's games under its filter, in the chosen sort order.
+    var libraryFilteredGames: [GameRecord] {
+        libraryFilter.isActive ? sortedGames.filter(libraryFilter.matches) : sortedGames
+    }
+
+    var libraryFilterOptions: LibraryFilterOptions {
+        LibraryFilterOptions(games: displayedGames, filter: libraryFilter)
     }
 
     var latest: GameRecord? {

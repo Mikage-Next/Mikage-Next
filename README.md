@@ -58,6 +58,7 @@ Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹
 - 封面可以来自游戏文件夹里的图片、你自己选的图片，或者 Bangumi / VNDB 的封面，你手动设置的封面不会被覆盖。
 - 元数据优先从 [鲲 Galgame 论坛（NextMoe）](https://nextmoe.com)刮削，它提供评分、游玩时长和各站条目的对应关系；Bangumi 和 VNDB 用于同步和补充。
 - 登录 Bangumi 和 VNDB 后，可以同步游玩状态、评分和短评。Token 保存在设备 Key Chain 中。
+- 可按游玩状态、是否玩过、引擎、时长和开发筛选。
 - 可按最近游玩、添加日期、名称或大小排序，标题可按 Bangumi 中文名、原名、罗马字或文件夹名显示。
 
 **游玩**
