@@ -162,9 +162,9 @@ dependencies = [
 
 [[package]]
 name = "android_system_properties"
-version = "0.1.7"
+version = "0.1.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "204ddd8b860c1ff4b89d3cef1d23180caa4d0c34d34c9c2b009bc441ffb94d0f"
+checksum = "ae221649c9976a6f6c56ae1facf410f3ddb33cc661c4b7b61020a912d4237fbc"
 dependencies = [
  "libc",
 ]
@@ -566,9 +566,9 @@ checksum = "8f1fe948ff07f4bd06c30984e69f5b4899c516a3ef74f34df92a2df2ab535495"
 
 [[package]]
 name = "bytes"
-version = "1.12.2"
+version = "1.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
+checksum = "fc652a48c352aef3ea3aed32080501cf3ef6ed5da78602a020c991775b0aff04"
 
 [[package]]
 name = "calloop"
@@ -870,9 +870,9 @@ dependencies = [
 
 [[package]]
 name = "combine"
-version = "4.6.10"
+version = "4.6.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4975c25ba6a0c525b83d1595ce81a38c8fdfe494c9d54a16d4b5509c57f8dc22"
+checksum = "4356eba6976435498d05a311ee9fc486da3bc81c200d3f0d7dd9703b41913f92"
 dependencies = [
  "bytes",
  "memchr",
@@ -1459,27 +1459,27 @@ dependencies = [
 ]
 
 [[package]]
-name = "ethornell-app"
+name = "ethornell-vm"
 version = "0.1.0"
 dependencies = [
  "ab_glyph",
+ "bytemuck",
+ "byteorder",
+ "core-foundation 0.10.1",
+ "cpal",
  "encoding_rs",
- "ethornell-archive",
- "ethornell-audio",
- "ethornell-core",
- "ethornell-image",
- "ethornell-render",
- "ethornell-script",
- "ethornell-vm",
  "getrandom 0.3.4",
  "image 0.25.10",
+ "jni 0.21.1",
+ "kira 0.8.7",
  "libc",
  "na_mpeg2_decoder 0.1.2",
- "objc2 0.6.5",
- "objc2-app-kit 0.3.2",
- "objc2-foundation 0.3.2",
+ "ndk-context",
+ "objc2-core-graphics",
+ "objc2-quartz-core 0.3.2",
  "pelite",
  "pollster 0.3.0",
+ "raw-window-handle 0.6.2",
  "rff-core",
  "rff-format",
  "rff-format-mp4",
@@ -1488,104 +1488,18 @@ dependencies = [
  "rust_h264",
  "rusty_av1d",
  "rusty_vp9",
- "serde_json",
- "toml_edit",
- "tracing",
- "vitasdk-sys",
- "wgpu",
-]
-
-[[package]]
-name = "ethornell-archive"
-version = "0.1.0"
-dependencies = [
- "byteorder",
- "encoding_rs",
- "ethornell-core",
  "ruzstd",
  "serde",
-]
-
-[[package]]
-name = "ethornell-audio"
-version = "0.1.0"
-dependencies = [
- "cpal",
- "ethornell-core",
- "kira 0.8.7",
- "serde",
+ "serde_json",
  "symphonia",
- "tracing",
-]
-
-[[package]]
-name = "ethornell-core"
-version = "0.1.0"
-dependencies = [
  "thiserror 1.0.69",
- "tracing-subscriber",
-]
-
-[[package]]
-name = "ethornell-image"
-version = "0.1.0"
-dependencies = [
- "byteorder",
- "ethornell-core",
- "image 0.25.10",
- "serde",
-]
-
-[[package]]
-name = "ethornell-mobile"
-version = "0.1.0"
-dependencies = [
- "ethornell-app",
- "jni 0.21.1",
- "ndk-context",
+ "toml_edit",
  "tracing",
  "tracing-subscriber",
-]
-
-[[package]]
-name = "ethornell-render"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "bytemuck",
- "core-foundation 0.10.1",
- "ethornell-core",
- "ethornell-image",
- "objc2-core-graphics",
- "objc2-quartz-core 0.3.2",
- "raw-window-handle 0.6.2",
- "tracing",
  "ttf-parser",
+ "vitasdk-sys",
  "web-sys",
  "wgpu",
-]
-
-[[package]]
-name = "ethornell-script"
-version = "0.1.0"
-dependencies = [
- "byteorder",
- "encoding_rs",
- "ethornell-core",
- "serde",
-]
-
-[[package]]
-name = "ethornell-vm"
-version = "0.1.0"
-dependencies = [
- "encoding_rs",
- "ethornell-archive",
- "ethornell-core",
- "ethornell-image",
- "ethornell-script",
- "thiserror 1.0.69",
- "tracing",
 ]
 
 [[package]]
@@ -2045,13 +1959,13 @@ dependencies = [
 
 [[package]]
 name = "getrandom"
-version = "0.4.4"
+version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f"
+checksum = "300e883d756b2e4ec94e02791f39b04b522276138852cfc41d9fb7e904106099"
 dependencies = [
  "cfg-if",
  "libc",
- "r-efi 7.2.0",
+ "r-efi 6.0.0",
 ]
 
 [[package]]
@@ -3015,7 +2929,7 @@ version = "0.1.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3"
 dependencies = [
- "getrandom 0.4.4",
+ "getrandom 0.4.3",
  "libc",
 ]
 
@@ -3416,7 +3330,7 @@ name = "mikage-engines"
 version = "0.1.0"
 dependencies = [
  "cmvs-mobile",
- "ethornell-mobile",
+ "ethornell-vm",
  "log 0.4.35",
  "mikage-silky",
  "rfvp",
@@ -3444,7 +3358,7 @@ dependencies = [
 
 [[package]]
 name = "mikage-silky"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "png 0.17.16",
  "pollster 0.4.0",
@@ -4461,22 +4375,22 @@ checksum = "6b1a50d821a2526af6d5756c23c68e453532a986e361a3e12c9cc7fe61d862ac"
 
 [[package]]
 name = "pin-project"
-version = "1.2.0"
+version = "1.1.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a6c2123f4708bbd422630a6dae7c03f678b1ce1f1c99e4c4b3beac69c8174cc9"
+checksum = "2466b2336ed02bcdca6b294417127b90ec92038d1d5c4fbeac971a922e0e0924"
 dependencies = [
  "pin-project-internal",
 ]
 
 [[package]]
 name = "pin-project-internal"
-version = "1.2.0"
+version = "1.1.13"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "358938fd6df944c1e44bb328b60fb275f13c804aac47ba26a1165d45a3f87756"
+checksum = "c96395f0a926bc13b1c17622aaddda1ecb55d49c8f1bf9777e4d877800a43f8b"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.10",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -4737,9 +4651,9 @@ checksum = "69cdb34c158ceb288df11e18b4bd39de994f6657d83847bdffdbd7f346754b0f"
 
 [[package]]
 name = "r-efi"
-version = "7.2.0"
+version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4"
+checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "rand"
@@ -5582,13 +5496,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "shion-xfile"
-version = "0.1.0"
-dependencies = [
- "flate2",
-]
-
-[[package]]
 name = "shlex"
 version = "1.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5645,6 +5552,7 @@ dependencies = [
  "egui-wgpu",
  "encoding_rs",
  "env_logger",
+ "flate2",
  "getrandom 0.2.17",
  "getrandom 0.3.4",
  "gilrs",
@@ -5660,7 +5568,6 @@ dependencies = [
  "raw-window-handle 0.6.2",
  "rustc-hash 2.1.3",
  "serde_json",
- "shion-xfile",
  "siglus_assets",
  "siglus_key_recovery",
  "siglus_omv_decoder",
@@ -5682,7 +5589,7 @@ dependencies = [
 
 [[package]]
 name = "silky-format"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "encoding_rs",
  "serde_json",
@@ -5691,7 +5598,7 @@ dependencies = [
 
 [[package]]
 name = "silky-runtime"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bytemuck",
  "cc",
@@ -5714,7 +5621,7 @@ dependencies = [
 
 [[package]]
 name = "silky-vm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "silky-format",
@@ -5729,10 +5636,11 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 
 [[package]]
 name = "simd_cesu8"
-version = "1.2.1"
+version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "51d61a816cde498a2e06c57cadc42c3f2f149eadcaf9e18ab388d4190d683873"
+checksum = "11031e251abf8611c80f460e19dbdeb54a66db918e49c65a7065b46ac7aec520"
 dependencies = [
+ "rustc_version",
  "simdutf8",
 ]
 
@@ -6435,9 +6343,9 @@ checksum = "c7c4ceeeca15c8384bbc3e011dbd8fccb7f068a440b752b7d9b32ceb0ca0e2e8"
 
 [[package]]
 name = "tokio"
-version = "1.54.2"
+version = "1.54.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f7702d3d4e86c25d85d951165f46c3ca888d603a63ed730268bec62f60d67312"
+checksum = "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3"
 dependencies = [
  "pin-project-lite",
 ]
@@ -6468,9 +6376,9 @@ dependencies = [
 
 [[package]]
 name = "toml_edit"
-version = "0.25.21+spec-1.1.0"
+version = "0.25.19+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "88497dab46de5bf343ec66b05c251e48c6213f3e9170c70a70a823f7abe886a4"
+checksum = "dd43688c4858d7264ae1cf9a9f874a67c3feb74a883b1cd7bebd6a4ea8307218"
 dependencies = [
  "indexmap",
  "toml_datetime",
@@ -6480,9 +6388,9 @@ dependencies = [
 
 [[package]]
 name = "toml_parser"
-version = "1.1.7+spec-1.1.0"
+version = "1.1.5+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a"
+checksum = "baa693a8032d7e1cada7d0041e96126df243179ff061456783ac7f12bda4744c"
 dependencies = [
  "winnow",
 ]
@@ -6780,7 +6688,7 @@ version = "1.29.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4a06f08a856b009bc7bbaf7d3e79808595d032dd19074c0c2ef26e49e03e6bdc"
 dependencies = [
- "getrandom 0.4.4",
+ "getrandom 0.4.3",
  "js-sys",
  "serde_core",
  "wasm-bindgen",

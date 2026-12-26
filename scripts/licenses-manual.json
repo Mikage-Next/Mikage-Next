@@ -15,7 +15,7 @@
       "repo": "Mikage-Next/OnscripterYuri"
     },
     "sdl2_compat": {
-      "pin": "77c5916ac03f2a548fb1b23a7f655a3b8abb9f65",
+      "pin": "c14031ee5839174d36bd23ed9c8c7d71b3a19f57",
       "repo": "Mikage-Next/sdl2-compat",
       "note": "pinned by FetchContent in ONSRuntime's src/onsyuri_mikage/CMakeLists.txt, not a submodule"
     },
@@ -239,7 +239,7 @@
       "cargo": {
         "checkout": "bgi",
         "shared": true,
-        "package": "ethornell-mobile",
+        "package": "ethornell-vm",
         "label": "BGI"
       }
     },

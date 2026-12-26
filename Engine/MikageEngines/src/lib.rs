@@ -5,7 +5,7 @@
 //! `log` logger, is here.
 
 extern crate cmvs_mobile;
-extern crate ethornell_mobile;
+extern crate ethornell_vm;
 extern crate mikage_silky;
 extern crate rfvp;
 extern crate sena_mobile;

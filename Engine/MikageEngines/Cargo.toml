@@ -21,7 +21,7 @@ siglus_scene_vm = { path = "../SiglusRuntime/Source/crates/siglus_scene_vm" }
 yuris-mobile = { path = "../YurisRuntime/Source/crates/yu-platform/mobile" }
 sena-mobile = { path = "../SoftPALRuntime/Source/crates/sena-mobile" }
 cmvs-mobile = { path = "../CMVSRuntime/Source/crates/cmvs-mobile" }
-ethornell-mobile = { path = "../EthornellRuntime/Source/crates/ethornell-mobile" }
+ethornell-vm = { path = "../EthornellRuntime/Source/crates/ethornell-vm", features = ["mobile"] }
 # FFmpeg plays the ASF movies some games have.
 mikage-silky = { path = "../SilkyRuntime/Source/crates/mikage-silky", features = ["ffmpeg"] }
 
