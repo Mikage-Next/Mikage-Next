@@ -347,7 +347,7 @@ jobs:
         run: |
           xcodegen generate
           # A build number above the last Mac build, so it installs over it.
-          GITHUB_RUN_NUMBER=591 bash scripts/build-ios.sh
+          GITHUB_RUN_NUMBER=592 bash scripts/build-ios.sh
       - name: Package unsigned IPA
         run: |
           mkdir -p build/package/Payload
