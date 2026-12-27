@@ -83,6 +83,21 @@ jobs:
             fi
           done
 
+      # Xcode 27.3 (the only one the action offers) builds for iOS 15 at the
+      # oldest; ios.yml's Xcode 26.3 still allows 13. The app itself needs 16.
+      - name: Raise the oldest iOS to 15 (this checkout only)
+        run: |
+          set -euo pipefail
+          sed -i -E 's/^(DEPLOYMENT_TARGET=)"1[34]\.0"/\1"15.0"/' scripts/build-*-ios.sh scripts/fetch-metalangle-ios.sh
+          for file in Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios*.cmake \
+              Engine/RenPyRuntime/Source/mikage/triplets/arm64-ios*.cmake; do
+            [ -f "${file}" ] && sed -i -E 's/(VCPKG_OSX_DEPLOYMENT_TARGET )13\.0/\115.0/' "${file}"
+          done
+          presets=Engine/KRKRRuntime/Source/CMakePresets.json
+          if [ -f "${presets}" ]; then
+            sed -i 's/"CMAKE_OSX_DEPLOYMENT_TARGET": "13.0"/"CMAKE_OSX_DEPLOYMENT_TARGET": "15.0"/' "${presets}"
+          fi
+
       - name: Lock the Xcode download to exact files
         id: toolchain
         env:
