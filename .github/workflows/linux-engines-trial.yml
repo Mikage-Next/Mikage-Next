@@ -49,14 +49,22 @@ jobs:
             manifests: ''
             compare: MetalANGLE SDL3 FFmpeg RenPyRuntime
             restore: metalangle sdl3 ffmpeg renpy
-          - leg: runtimes
-            title: Shared libraries, KiriKiri, ONScripter, Artemis, BSXX
+          # KiriKiri takes the longest, so it has a runner to itself. Each job
+          # makes its own copy of the shared libraries, as the Mac jobs do.
+          - leg: krkr
+            title: KiriKiri
+            submodules: Engine/SDL3/Source Engine/KRKRRuntime/Source
+            manifests: ''
+            compare: MetalANGLE SDL3 FFmpeg KRKRRuntime
+            restore: metalangle sdl3 ffmpeg krkr
+          - leg: others
+            title: ONScripter, Artemis, BSXX
             submodules: >-
-              Engine/SDL3/Source Engine/KRKRRuntime/Source Engine/ONSRuntime/Source
+              Engine/SDL3/Source Engine/ONSRuntime/Source
               Engine/ArtemisRuntime/Source Engine/BSXXRuntime/Source
             manifests: Engine/ArtemisRuntime/Source/Cargo.toml Engine/BSXXRuntime/Source/Cargo.toml
-            compare: MetalANGLE SDL3 FFmpeg KRKRRuntime ONSRuntime ArtemisRuntime BSXXRuntime
-            restore: metalangle sdl3 ffmpeg krkr ons artemis bsxx
+            compare: MetalANGLE SDL3 FFmpeg ONSRuntime ArtemisRuntime BSXXRuntime
+            restore: metalangle sdl3 ffmpeg ons artemis bsxx
     steps:
       - uses: actions/checkout@v4
 
@@ -211,11 +219,14 @@ jobs:
               export RENPY_HOST_PYTHON=/work/tools/bin/python3.12
               time bash scripts/ci-build.sh metalangle sdl3 ffmpeg
               time bash scripts/ci-build.sh renpy ;;
-            runtimes)
+            krkr)
+              time bash scripts/ci-build.sh metalangle sdl3 ffmpeg
+              time bash scripts/ci-build.sh krkr ;;
+            others)
               time bash scripts/ci-build.sh metalangle sdl3 ffmpeg libarchive
               # One failure shouldn't hide the next.
               failed=0
-              time bash scripts/ci-build.sh krkr ons || failed=1
+              time bash scripts/ci-build.sh ons || failed=1
               time bash scripts/ci-build.sh artemis bsxx || failed=1
               [ "${failed}" = 0 ] ;;
           esac
