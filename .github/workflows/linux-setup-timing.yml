@@ -1,0 +1,60 @@
+name: Linux setup timing
+
+# Temporary: times each part of what xcodebuild-linux-action-arm64 does before
+# a build can start, by running its scripts one at a time. Delete after use.
+on:
+  push:
+    branches: [claude/project-thread-bjvxvd]
+    paths: ['.github/workflows/linux-setup-timing.yml']
+permissions:
+  contents: read
+jobs:
+  time:
+    name: Time the setup
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WORK: /tmp/idroid-work
+      TOOLCHAIN_REPO: owngoal-dev/xcodebuild-linux-action-arm64
+      TOOLCHAIN_TAG: toolchain-xcode-27.3
+      TOOLCHAIN_SHA256: c04a30720cd197c880d288b67346fccc023b634e8106d0053c4f115c22db745d
+      TOOLCHAIN_EXTRAS_SHA256: d3fcf4389ee0edd6821f0884a521d584800cf27ec87fbd7c8c39c7f52e9a3576
+    steps:
+      - name: Time it
+        run: |
+          set -euo pipefail
+          git clone -q https://github.com/owngoal-dev/xcodebuild-linux-action-arm64 "${RUNNER_TEMP}/action"
+          cd "${RUNNER_TEMP}/action"
+          git checkout -q cdab9a9dba1b7651d394ddbd1918b5661d36f173
+          chmod +x scripts/*.sh scripts/*.py patches/*.py
+          report() { echo "::notice title=$1::$2"; }
+          timed() {
+            local name="$1" start="${SECONDS}"
+            shift
+            "$@" 2>&1 | while IFS= read -r line; do echo "$((SECONDS - start)) ${line}"; done > "${RUNNER_TEMP}/step.log" || {
+              tail -n 30 "${RUNNER_TEMP}/step.log"; return 1; }
+            # When each numbered part of the script began, in seconds.
+            report "${name}" "$((SECONDS - start)) s. $(grep -E '^[0-9]+ \[(setup-idroid|fetch-toolchain)\]' "${RUNNER_TEMP}/step.log" | cut -c1-90 | tr '\n' ';')"
+          }
+          timed "free disk" sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/.ghcup
+          sudo mkdir -p "${WORK}"
+          sudo chown "$(id -u):$(id -g)" "${WORK}"
+          timed "apt packages" bash -c 'sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends cmake ninja-build g++ zlib1g-dev zstd unzip curl python3 git'
+          timed "iDroid and macOS" scripts/setup-idroid-macos.sh "${WORK}"
+          timed "Xcode download and unpack" scripts/fetch-toolchain.sh "${WORK}/root" "${WORK}/build-ikernel/ikernel"
+          timed "guest network" scripts/setup-guest-network.sh "${WORK}"
+
+          # Xcode's download and unpacking apart.
+          cd "${RUNNER_TEMP}"
+          timed "Xcode download alone" gh release download "${TOOLCHAIN_TAG}" --repo "${TOOLCHAIN_REPO}" \
+            --pattern 'xcode-27.3-*.tar.zst' --dir xcode
+          timed "Xcode SHA-256 alone" bash -c 'sha256sum xcode/*'
+          timed "Xcode decompression alone" bash -c 'for f in xcode/*; do zstd -dc -T0 "$f" > /dev/null; done'
+
+          # What caching the prepared system would cost.
+          report "sizes on disk" "$(sudo du -sh "${WORK}/root" "${WORK}/build-ikernel" 2>/dev/null | tr '\n' ' ')"
+          start="${SECONDS}"
+          bytes="$(sudo tar -C "${WORK}" -cf - root build-ikernel 2>/dev/null | zstd -T0 -3 | wc -c || true)"
+          report "prepared system, packed" "${bytes} B in $((SECONDS - start)) s"
+          df -h /tmp
