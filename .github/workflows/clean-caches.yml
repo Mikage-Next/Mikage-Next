@@ -1,16 +1,20 @@
 name: Clean runtime caches
 
 # Deletes this branch's framework caches that the current commit doesn't use
-# (their keys are in scripts/ci-keys.sh), all but the newest Cargo cache of
-# each kind, what "clean" runs left behind, and the caches of the workflow
-# before the engines were built side by side. vcpkg, ccache and native-test
-# caches are left alone, as are other branches' caches. Run it from the
-# Actions tab on the branch to clean, after its iOS build finished.
+# (their keys are in scripts/ci-keys.sh), all but the newest compile cache of
+# each framework job, what "clean" runs left behind, and the caches of earlier
+# workflows, the Mac-built frameworks' among them. Native-test caches are left
+# alone, as are other branches' caches. Run it from the Actions tab on the
+# branch to clean, after its iOS build finished.
 on:
   workflow_dispatch:
     inputs:
       dry_run:
         description: List what would be deleted without deleting it
+        type: boolean
+        default: false
+      all:
+        description: Delete every cache of this branch, for one that was merged
         type: boolean
         default: false
 
@@ -27,6 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ inputs.dry_run }}
+          ALL: ${{ inputs.all }}
         run: |
           set -euo pipefail
           xcode="$(sed -n "s/^  FRAMEWORKS_XCODE: '\(.*\)'$/\1/p" .github/workflows/ios.yml)"
@@ -41,16 +46,21 @@ jobs:
           kept=" "
           # Newest first.
           while read -r id size key; do
-            case "${key}" in
-              clean-*) ;;
-              *-framework-xcode*)
-                grep -qxF "${key}" <<<"${current}" && continue ;;
-              engines-cargo-v*|artemis-bsxx-cargo-v*)
-                kind="${key%%-cargo-v*}"
-                if [[ "${kept}" != *" ${kind} "* ]]; then kept="${kept}${kind} "; continue; fi ;;
-              *-runtime-v*|*-cargo-v*|*-framework-v*|renpy-vcpkg-installed-v*) ;;
-              *) continue ;;
-            esac
+            if [ "${ALL}" != "true" ]; then
+              case "${key}" in
+                clean-*) ;;
+                # Before the next one: their keys hold a framework's key.
+                linux-build-*)
+                  kind="${key%%-v[0-9]*}"
+                  if [[ "${kept}" != *" ${kind} "* ]]; then kept="${kept}${kind} "; continue; fi ;;
+                *-framework-xcode*)
+                  grep -qxF "${key}" <<<"${current}" && continue ;;
+                # What the Mac framework jobs kept.
+                krkr-vcpkg-*|krkr-ccache-*|renpy-vcpkg-*|renpy-cpython-*|renpy-ccache-*) ;;
+                *-runtime-v*|*-cargo-v*|*-framework-v*) ;;
+                *) continue ;;
+              esac
+            fi
             echo "delete ${key} ($((size / 1048576)) MB)"
             if [ "${DRY_RUN}" != "true" ]; then
               gh cache delete "${id}" --repo "${GITHUB_REPOSITORY}"
