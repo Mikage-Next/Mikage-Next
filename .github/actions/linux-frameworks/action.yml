@@ -180,16 +180,22 @@ runs:
           rm build/.built-engines
           failed=1
         fi
+        for cache in build/*-ccache; do
+          [ -d "${cache}" ] && echo "CCACHE ${cache}: $(CCACHE_DIR="${cache}" ccache -s | tr '\n' ' ' | tr -s ' ')"
+        done
         exit "${failed}"
         GUEST
         guest() {
           "${RUNNER_SH}" --root "${GUEST_ROOT}" --ikernel "${IKERNEL}" --timeout "$1" -- \
             /bin/bash "/work/workspace/.linux/$2" "${@:3}"
         }
+        start=${SECONDS}
         guest 1800 setup.sh "${RUST}"
+        echo "::notice title=Guest tools::$((SECONDS - start)) s for Rust and micromamba"
         start=${SECONDS}
         guest 9000 build.sh "${SHARED}" 2>&1 | tee .linux/build.log
         echo "::notice title=Linux build::$((SECONDS - start)) s inside iDroid, $(grep -c '^RETRY' .linux/build.log || true) retries, $(grep -c 'Segmentation fault' .linux/build.log || true) segfaults"
+        grep '^CCACHE ' .linux/build.log | cut -c1-300 | sed 's/^/::notice title=ccache::/' || true
         grep -E '^Built [a-z0-9]+ in' .linux/build.log | tr '\n' ';' | sed "s/^/::notice title=Build times::/" || true
 
     - name: Why it failed
