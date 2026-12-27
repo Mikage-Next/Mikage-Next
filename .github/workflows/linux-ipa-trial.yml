@@ -44,10 +44,17 @@ jobs:
           rm -rf .trial/linux
           ls -d build/*.xcframework
 
-      - name: XcodeGen
+      # For CMake, inside the guest.
+      - name: micromamba
         run: |
           set -euo pipefail
           mkdir -p .trial
+          curl -fsSL --retry 3 https://micro.mamba.pm/api/micromamba/osx-arm64/latest \
+            | tar -xj -C .trial bin/micromamba
+
+      - name: XcodeGen
+        run: |
+          set -euo pipefail
           curl -fsSL --retry 3 -o "${RUNNER_TEMP}/xcodegen.zip" \
             https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
           echo "${XCODEGEN_SHA256}  ${RUNNER_TEMP}/xcodegen.zip" | sha256sum -c -
@@ -69,11 +76,14 @@ jobs:
           set -euo pipefail
           cat > .trial/app.sh <<'GUEST'
           set -euo pipefail
-          export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+          export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/work/tools/bin"
           # XcodeGen asks who is running it; the guest doesn't say.
           export USER=root LOGNAME=root
           cd /work/workspace
           git config --global --add safe.directory /work/workspace
+          # The other trial's run didn't pack LibArchive, so it is made here.
+          .trial/bin/micromamba create -y -q -r /work/mamba -p /work/tools -c conda-forge cmake
+          time bash scripts/ci-build.sh libarchive
           .trial/xcodegen/bin/xcodegen generate
           # A build number above the last Mac build, so it installs over it.
           export GITHUB_RUN_NUMBER=592
