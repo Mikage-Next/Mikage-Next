@@ -210,9 +210,14 @@ jobs:
           cd /work/workspace
           case "$1" in
             engines)
-              # Xcode's own xcrun first: through the /usr/bin shim, this leg's
-              # first SDK lookup often failed under iDroid.
-              export PATH="${DEVELOPER_DIR}/usr/bin:${PATH}"
+              # The first SDK lookup often fails under iDroid ("unable to
+              # lookup item 'Path' in SDK 'iphoneos'"). Ask until it answers.
+              for attempt in 1 2 3 4 5 6; do
+                if xcrun --sdk iphoneos --show-sdk-path; then break; fi
+                echo "SDK lookup failed (attempt ${attempt})"
+                xcodebuild -sdk iphoneos -version Path || true
+                sleep 10
+              done
               export JAVA_HOME=/work/workspace/.trial/jdk/Contents/Home
               export PATH="${JAVA_HOME}/bin:${PATH}"
               time bash scripts/build-engines-ios.sh ;;
