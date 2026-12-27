@@ -170,6 +170,11 @@ jobs:
             ln -sf libtool /work/tools/bin/glibtool
             ln -sf libtoolize /work/tools/bin/glibtoolize
             /work/tools/bin/cmake --version
+            # sysconf("SC_SEM_NSEMS_MAX") fails under iDroid. Tell Python it
+            # has no process pools, so that compileall runs one at a time.
+            printf '%s\n' 'import concurrent.futures.process as p' 'def _no_pools():' \
+              '    raise NotImplementedError("no process pools under iDroid")' \
+              'p._check_system_limits = _no_pools' > /work/tools/lib/python3.12/sitecustomize.py
           fi
           GUEST
           "${RUNNER_SH}" --root "${GUEST_ROOT}" --ikernel "${IKERNEL}" --timeout 1800 -- \
@@ -187,8 +192,10 @@ jobs:
           set -euo pipefail
           export MIKAGE_SIMULATOR_STUBS=1
           export CARGO_TERM_COLOR=never CARGO_NET_GIT_FETCH_WITH_CLI=true
-          # The tools go last: Xcode's libtool and python3 must win.
-          export PATH="/var/root/.cargo/bin:${PATH}:/work/tools/bin"
+          # A Mac job's PATH: compilers come from the /usr/bin shims, which
+          # find the SDK by themselves. The tools go last: Apple's libtool and
+          # python3 must win.
+          export PATH="/var/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/work/tools/bin"
           if [ -d /work/workspace/.trial/cargo ]; then
             export CARGO_HOME=/work/workspace/.trial/cargo
           fi
@@ -199,13 +206,18 @@ jobs:
               export PATH="${JAVA_HOME}/bin:${PATH}"
               time bash scripts/build-engines-ios.sh ;;
             renpy)
+              # Cythonize one at a time: no process pools under iDroid.
+              export RENPY_CYTHON_SINGLETHREAD=1
               export RENPY_HOST_PYTHON=/work/tools/bin/python3.12
               time bash scripts/ci-build.sh metalangle sdl3 ffmpeg
               time bash scripts/ci-build.sh renpy ;;
             runtimes)
               time bash scripts/ci-build.sh metalangle sdl3 ffmpeg libarchive
-              time bash scripts/ci-build.sh krkr ons
-              time bash scripts/ci-build.sh artemis bsxx ;;
+              # One failure shouldn't hide the next.
+              failed=0
+              time bash scripts/ci-build.sh krkr ons || failed=1
+              time bash scripts/ci-build.sh artemis bsxx || failed=1
+              [ "${failed}" = 0 ] ;;
           esac
           df -h /work
           GUEST
