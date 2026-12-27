@@ -1,0 +1,124 @@
+name: Linux trial (IPA)
+
+# A trial, not part of the app's build: builds the app itself on an ARM64 Linux
+# runner, with Apple's Xcode under iDroid, around the frameworks that a run of
+# linux-engines-trial.yml made on Linux. Nothing here is used by ios.yml.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-bjvxvd]
+    paths: ['.github/workflows/linux-ipa-trial.yml']
+permissions:
+  contents: read
+  # To fetch the frameworks from the other trial's run.
+  actions: read
+env:
+  FRAMEWORKS_RUN: '52090115387'
+  XCODEGEN_SHA256: 85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b
+jobs:
+  ipa:
+    name: IPA on Linux
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      # The app carries Ren'Py's built-in test game.
+      - name: Ren'Py sources
+        run: git submodule update --init --depth 1 -- Engine/RenPyRuntime/Source
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frameworks-*
+          path: .trial/linux
+          run-id: ${{ env.FRAMEWORKS_RUN }}
+          github-token: ${{ github.token }}
+      # Three legs made the shared libraries; "others" comes last and wins.
+      - name: Put the frameworks in place
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          for leg in engines renpy krkr others; do
+            tar -xf ".trial/linux/frameworks-${leg}/frameworks.tar" -C build
+          done
+          rm -rf .trial/linux
+          ls -d build/*.xcframework
+
+      - name: XcodeGen
+        run: |
+          set -euo pipefail
+          mkdir -p .trial
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/xcodegen.zip" \
+            https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip
+          echo "${XCODEGEN_SHA256}  ${RUNNER_TEMP}/xcodegen.zip" | sha256sum -c -
+          unzip -q "${RUNNER_TEMP}/xcodegen.zip" -d .trial
+
+      - name: macOS and Xcode under iDroid
+        id: xcode
+        uses: owngoal-dev/xcodebuild-linux-action-arm64@cdab9a9dba1b7651d394ddbd1918b5661d36f173
+        with:
+          toolchain-sha256: c04a30720cd197c880d288b67346fccc023b634e8106d0053c4f115c22db745d
+          toolchain-extras-sha256: d3fcf4389ee0edd6821f0884a521d584800cf27ec87fbd7c8c39c7f52e9a3576
+
+      - name: Build the app
+        env:
+          RUNNER_SH: ${{ steps.xcode.outputs.runner }}
+          GUEST_ROOT: ${{ steps.xcode.outputs.root }}
+          IKERNEL: ${{ steps.xcode.outputs.ikernel }}
+        run: |
+          set -euo pipefail
+          cat > .trial/app.sh <<'GUEST'
+          set -euo pipefail
+          export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+          cd /work/workspace
+          git config --global --add safe.directory /work/workspace
+          .trial/xcodegen/bin/xcodegen generate
+          # A build number above the last Mac build, so it installs over it.
+          export GITHUB_RUN_NUMBER=592
+          for attempt in 1 2 3; do
+            time bash scripts/build-ios.sh && break
+            [ "${attempt}" = 3 ] && exit 1
+            echo "RETRY after failed attempt ${attempt}"
+          done
+          app=build/DerivedData/Build/Products/Release-iphoneos/Mikage.app
+          python3 scripts/check-app-build-info.py --plist "${app}/Info.plist" \
+            --expected-revision "$(git rev-parse --short=12 HEAD)"
+          mkdir -p build/package/Payload
+          ditto "${app}" build/package/Payload/Mikage.app
+          cd build/package
+          ditto -c -k --keepParent Payload ../Mikage-linux-built.ipa
+          GUEST
+          start=${SECONDS}
+          "${RUNNER_SH}" --root "${GUEST_ROOT}" --ikernel "${IKERNEL}" --timeout 4500 -- \
+            /bin/bash /work/workspace/.trial/app.sh 2>&1 | tee .trial/app.log
+          echo "::notice title=app build::$((SECONDS - start)) s inside iDroid, $(grep -c '^RETRY' .trial/app.log || true) retries, $(grep -c 'Segmentation fault' .trial/app.log || true) segfaults, IPA $(stat -c %s build/Mikage-linux-built.ipa) B"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/Mikage-linux-built.ipa
+          archive: false
+          if-no-files-found: error
+
+      - name: Why it failed
+        if: failure()
+        run: |
+          annotate() {
+            echo "::error title=$1::$(cut -c1-300 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+          }
+          for log in .trial/app.log build/device-build.log; do
+            [ -f "${log}" ] || continue
+            { grep -E 'error:|error |Undefined symbol|Segmentation|failed with|not found' "${log}" || true; } \
+              | head -20 | annotate "$(basename "${log}") errors"
+            tail -n 25 "${log}" | annotate "$(basename "${log}") last lines"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-ipa-logs-${{ github.run_number }}
+          path: |
+            .trial/app.log
+            build/device-build.log
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
