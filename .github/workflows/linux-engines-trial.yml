@@ -210,23 +210,12 @@ jobs:
           cd /work/workspace
           case "$1" in
             engines)
-              # The first SDK lookup often fails under iDroid ("unable to
-              # lookup item 'Path' in SDK 'iphoneos'"). Ask until it answers.
-              for attempt in 1 2 3 4 5 6; do
-                if xcrun --sdk iphoneos --show-sdk-path; then break; fi
-                echo "SDK lookup failed (attempt ${attempt})"
-                xcodebuild -sdk iphoneos -version Path || true
-                sleep 10
-              done
               export JAVA_HOME=/work/workspace/.trial/jdk/Contents/Home
-              export PATH="${JAVA_HOME}/bin:${PATH}"
-              # xcodebuild sometimes crashes under iDroid. Cargo keeps what
-              # it built, so another try costs little.
-              for attempt in 1 2 3; do
-                time bash scripts/build-engines-ios.sh && break
-                [ "${attempt}" = 3 ] && exit 1
-                echo "RETRY after failed attempt ${attempt}"
-              done ;;
+              # The real compilers first. Through the /usr/bin shims, clang
+              # asks xcodebuild to find itself, and that crashes under iDroid.
+              toolchain="${DEVELOPER_DIR}/Toolchains/XcodeDefault.xctoolchain/usr/bin"
+              export PATH="${JAVA_HOME}/bin:/var/root/.cargo/bin:${toolchain}:${DEVELOPER_DIR}/usr/bin:${PATH}"
+              time bash scripts/build-engines-ios.sh ;;
             renpy)
               # Cythonize one at a time: no process pools under iDroid.
               export RENPY_CYTHON_SINGLETHREAD=1
