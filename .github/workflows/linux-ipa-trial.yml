@@ -3,6 +3,7 @@ name: Linux trial (IPA)
 # A trial, not part of the app's build: builds the app itself on an ARM64 Linux
 # runner, with Apple's Xcode under iDroid, around the frameworks that a run of
 # linux-engines-trial.yml made on Linux. Nothing here is used by ios.yml.
+# It runs again whenever this file changes.
 on:
   workflow_dispatch:
   push:

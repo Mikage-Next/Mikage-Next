@@ -100,6 +100,7 @@ struct RootView: View {
                 }
             }
             .tabViewStyle(.sidebarAdaptable)
+            .separateSearchTab()
         } else {
             TabView(selection: $model.tab) {
                 LibraryView()
@@ -112,6 +113,19 @@ struct RootView: View {
                     .tabItem { Label("Search", systemImage: "magnifyingglass") }
                     .tag(2)
             }
+        }
+    }
+}
+
+private extension View {
+    /// Built with the iOS 27 SDK, a search tab stays in the tab bar unless
+    /// selecting it starts the search. This keeps it on its own, as on iOS 26.
+    @ViewBuilder
+    func separateSearchTab() -> some View {
+        if #available(iOS 26.0, *) {
+            tabViewSearchActivation(.searchTabSelection)
+        } else {
+            self
         }
     }
 }
