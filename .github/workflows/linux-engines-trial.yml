@@ -165,7 +165,7 @@ jobs:
           if [ -x /work/workspace/.trial/bin/micromamba ]; then
             # What a GitHub Mac image (or brew, in the Mac job) already has.
             /work/workspace/.trial/bin/micromamba create -y -q -r /work/mamba -p /work/tools \
-              -c conda-forge cmake ninja pkg-config autoconf automake libtool nasm python=3.12
+              -c conda-forge cmake ninja ccache pkg-config autoconf automake libtool nasm python=3.12
             # Homebrew's names for GNU libtool, which vcpkg looks for.
             ln -sf libtool /work/tools/bin/glibtool
             ln -sf libtoolize /work/tools/bin/glibtoolize
