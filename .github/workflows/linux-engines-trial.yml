@@ -208,6 +208,18 @@ jobs:
             export CARGO_HOME=/work/workspace/.trial/cargo
           fi
           cd /work/workspace
+          # Source downloads here get turned away now and then (429, 503), and
+          # nothing is cached. What was built stays for the next attempt.
+          retry() {
+            local n
+            for n in 1 2 3 4; do
+              "$@" && return 0
+              [ "${n}" = 4 ] && break
+              echo "RETRY after failed attempt ${n}"
+              sleep $((n * 120))
+            done
+            return 1
+          }
           case "$1" in
             engines)
               export JAVA_HOME=/work/workspace/.trial/jdk/Contents/Home
@@ -220,17 +232,17 @@ jobs:
               # Cythonize one at a time: no process pools under iDroid.
               export RENPY_CYTHON_SINGLETHREAD=1
               export RENPY_HOST_PYTHON=/work/tools/bin/python3.12
-              time bash scripts/ci-build.sh metalangle sdl3 ffmpeg
-              time bash scripts/ci-build.sh renpy ;;
+              time retry bash scripts/ci-build.sh metalangle sdl3 ffmpeg
+              time retry bash scripts/ci-build.sh renpy ;;
             krkr)
-              time bash scripts/ci-build.sh metalangle sdl3 ffmpeg
-              time bash scripts/ci-build.sh krkr ;;
+              time retry bash scripts/ci-build.sh metalangle sdl3 ffmpeg
+              time retry bash scripts/ci-build.sh krkr ;;
             others)
-              time bash scripts/ci-build.sh metalangle sdl3 ffmpeg libarchive
+              time retry bash scripts/ci-build.sh metalangle sdl3 ffmpeg libarchive
               # One failure shouldn't hide the next.
               failed=0
-              time bash scripts/ci-build.sh ons || failed=1
-              time bash scripts/ci-build.sh artemis bsxx || failed=1
+              time retry bash scripts/ci-build.sh ons || failed=1
+              time retry bash scripts/ci-build.sh artemis bsxx || failed=1
               [ "${failed}" = 0 ] ;;
           esac
           df -h /work
@@ -299,6 +311,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: frameworks-${{ matrix.leg }}
+          overwrite: true
           path: frameworks.tar
           if-no-files-found: error
           retention-days: 7
@@ -307,6 +320,7 @@ jobs:
         if: always()
         with:
           name: linux-trial-${{ matrix.leg }}-${{ github.run_number }}
+          overwrite: true
           path: |
             .trial/build.log
             build/*.log
