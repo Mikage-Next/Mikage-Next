@@ -287,6 +287,22 @@ jobs:
           } | tee compare.txt
           echo "::notice title=${LEG} compared with the Mac build::$(sed ':a;N;$!ba;s/\n/%0A/g' compare.txt)"
 
+      # For the IPA below. A tar keeps links and file modes.
+      - name: Pack the frameworks
+        env:
+          COMPARE: ${{ matrix.compare }}
+        run: |
+          set -euo pipefail
+          list=()
+          for name in ${COMPARE}; do list+=("${name}.xcframework"); done
+          tar -cf frameworks.tar -C build "${list[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frameworks-${{ matrix.leg }}
+          path: frameworks.tar
+          if-no-files-found: error
+          retention-days: 7
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -298,3 +314,54 @@ jobs:
           if-no-files-found: ignore
           include-hidden-files: true
           retention-days: 7
+
+  # The app around the frameworks made on Linux, to try on a phone. The app
+  # itself is built on a Mac, as in ios.yml, and without its secrets.
+  ipa:
+    name: IPA with the Linux frameworks
+    runs-on: macos-15
+    timeout-minutes: 60
+    needs: [trial]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/mac-setup
+        with:
+          submodules: Engine/RenPyRuntime/Source
+          brew: xcodegen
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frameworks-*
+          path: linux
+      # Three legs made the shared libraries; "others" comes last and wins.
+      - name: Put the frameworks in place
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          for leg in engines renpy krkr others; do
+            tar -xf "linux/frameworks-${leg}/frameworks.tar" -C build
+          done
+          ls -d build/*.xcframework
+      - name: Build unsigned iPhone app
+        run: |
+          xcodegen generate
+          # A build number above the last Mac build, so it installs over it.
+          GITHUB_RUN_NUMBER=591 bash scripts/build-ios.sh
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p build/package/Payload
+          ditto build/DerivedData/Build/Products/Release-iphoneos/Mikage.app build/package/Payload/Mikage.app
+          cd build/package
+          ditto -c -k --keepParent Payload ../Mikage-linux-engines.ipa
+          echo "::notice title=IPA::$(stat -f %z ../Mikage-linux-engines.ipa) B"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: build/Mikage-linux-engines.ipa
+          archive: false
+          if-no-files-found: error
+      - name: Why it failed
+        if: failure()
+        run: |
+          [ -f build/device-build.log ] || exit 0
+          echo "::error title=app build::$(grep -E 'error:|Undefined symbol|ld: ' build/device-build.log | head -15 | cut -c1-300 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
