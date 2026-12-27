@@ -70,6 +70,8 @@ jobs:
           cat > .trial/app.sh <<'GUEST'
           set -euo pipefail
           export PATH="/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+          # XcodeGen asks who is running it; the guest doesn't say.
+          export USER=root LOGNAME=root
           cd /work/workspace
           git config --global --add safe.directory /work/workspace
           .trial/xcodegen/bin/xcodegen generate
