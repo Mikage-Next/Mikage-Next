@@ -210,6 +210,9 @@ jobs:
           cd /work/workspace
           case "$1" in
             engines)
+              # Xcode's own xcrun first: through the /usr/bin shim, this leg's
+              # first SDK lookup often failed under iDroid.
+              export PATH="${DEVELOPER_DIR}/usr/bin:${PATH}"
               export JAVA_HOME=/work/workspace/.trial/jdk/Contents/Home
               export PATH="${JAVA_HOME}/bin:${PATH}"
               time bash scripts/build-engines-ios.sh ;;
