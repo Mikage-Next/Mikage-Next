@@ -22,8 +22,8 @@ env:
   TOOLCHAIN_TAG: toolchain-xcode-27.3
   # SHA-256 of the two Xcode archives. Empty takes what the release lists now
   # and prints it, to be written here.
-  TOOLCHAIN_SHA256: ''
-  TOOLCHAIN_EXTRAS_SHA256: ''
+  TOOLCHAIN_SHA256: c04a30720cd197c880d288b67346fccc023b634e8106d0053c4f115c22db745d
+  TOOLCHAIN_EXTRAS_SHA256: d3fcf4389ee0edd6821f0884a521d584800cf27ec87fbd7c8c39c7f52e9a3576
 jobs:
   engines:
     name: wgpu engines on Linux
