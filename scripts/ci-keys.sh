@@ -6,6 +6,7 @@ set -euo pipefail
 # A key is a hash of what the framework is built from: its scripts, patches
 # and submodule commits as git records them, so no submodule needs to be
 # checked out, plus the keys of the frameworks it links. Documents don't count.
+# What builds them on Linux (.github/actions/linux-frameworks) counts for all.
 #
 # usage: ci-keys.sh <Xcode version> <key prefix>
 
@@ -25,7 +26,7 @@ key() {
     done
     echo "${PREFIX}${name}-framework-xcode${XCODE}-$({
         echo "${extra}"
-        git ls-tree -r HEAD -- "$@" | grep -v '\.md$'
+        git ls-tree -r HEAD -- "$@" .github/actions/linux-frameworks | grep -v '\.md$'
     } | { sha256sum 2>/dev/null || shasum -a 256; } | cut -c1-40)"
 }
 
