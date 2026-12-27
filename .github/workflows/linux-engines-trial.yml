@@ -1,0 +1,188 @@
+name: Linux trial (wgpu engines)
+
+# A trial, not part of the app's build: makes MikageEngines.xcframework on an
+# ARM64 Linux runner, with Apple's Xcode running under iDroid
+# (owngoal-dev/xcodebuild-linux-action-arm64), and compares it with the one the
+# Mac job left in the cache. Nothing here is used by ios.yml. It runs when this
+# file is pushed to the trial branch, or by hand once it is on main.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-bjvxvd]
+    paths: ['.github/workflows/linux-engines-trial.yml']
+permissions:
+  contents: read
+concurrency:
+  group: linux-engines-trial
+  cancel-in-progress: true
+env:
+  # The same as ios.yml, so that the cache keys match the Mac build's.
+  MAC_XCODE_VERSION: '26.3'
+  TOOLCHAIN_REPO: owngoal-dev/xcodebuild-linux-action-arm64
+  TOOLCHAIN_TAG: toolchain-xcode-27.3
+  # SHA-256 of the two Xcode archives. Empty takes what the release lists now
+  # and prints it, to be written here.
+  TOOLCHAIN_SHA256: ''
+  TOOLCHAIN_EXTRAS_SHA256: ''
+jobs:
+  engines:
+    name: wgpu engines on Linux
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Engine sources
+        run: |
+          git submodule update --init --recursive --depth 1 --jobs 8 -- \
+            Engine/SiglusRuntime/Source Engine/RFVPRuntime/Source Engine/EthornellRuntime/Source \
+            Engine/YurisRuntime/Source Engine/CMVSRuntime/Source Engine/SoftPALRuntime/Source \
+            Engine/SilkyRuntime/Source
+
+      - id: keys
+        run: echo "keys=$(bash scripts/ci-keys.sh "${MAC_XCODE_VERSION}" "")" >> "$GITHUB_OUTPUT"
+      - name: The Mac build's engines, to compare with
+        id: mac-engines
+        uses: actions/cache/restore@v4
+        with:
+          path: build/MikageEngines.xcframework
+          key: ${{ fromJSON(steps.keys.outputs.keys).engines }}
+      - name: Set the Mac build aside
+        run: |
+          if [ -d build/MikageEngines.xcframework ]; then
+            mv build/MikageEngines.xcframework "${RUNNER_TEMP}/mac-engines.xcframework"
+          fi
+      - name: The Mac build's FFmpeg
+        id: ffmpeg
+        uses: actions/cache/restore@v4
+        with:
+          path: build/FFmpeg.xcframework
+          key: ${{ fromJSON(steps.keys.outputs.keys).ffmpeg }}
+
+      - name: Lock the Xcode download to exact files
+        id: toolchain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          digest() {
+            gh api "repos/${TOOLCHAIN_REPO}/releases/tags/${TOOLCHAIN_TAG}" \
+              --jq ".assets[] | select(.name == \"$1\") | .digest" | sed 's/^sha256://'
+          }
+          main="${TOOLCHAIN_SHA256:-$(digest xcode-27.3-trimmed.tar.zst)}"
+          extras="${TOOLCHAIN_EXTRAS_SHA256:-$(digest xcode-27.3-metal.tar.zst)}"
+          [[ "${main}" =~ ^[0-9a-f]{64}$ && "${extras}" =~ ^[0-9a-f]{64}$ ]]
+          echo "::notice title=Xcode archive SHA-256::main=${main} metal=${extras}"
+          echo "main=${main}" >> "$GITHUB_OUTPUT"
+          echo "extras=${extras}" >> "$GITHUB_OUTPUT"
+
+      # What the guest can't easily get for itself: a Java for Ruffle and the
+      # crates, both inside the checkout, which the guest sees.
+      - name: Java and crates
+        run: |
+          set -euo pipefail
+          mkdir -p .trial/jdk
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/jdk.tar.gz" \
+            https://api.adoptium.net/v3/binary/latest/21/ga/mac/aarch64/jdk/hotspot/normal/eclipse
+          tar -xzf "${RUNNER_TEMP}/jdk.tar.gz" -C .trial/jdk --strip-components 1
+          rm "${RUNNER_TEMP}/jdk.tar.gz"
+          CARGO_HOME="${PWD}/.trial/cargo" cargo fetch --locked \
+            --manifest-path Engine/MikageEngines/Cargo.toml --target aarch64-apple-ios
+
+      - name: macOS and Xcode under iDroid
+        id: xcode
+        uses: owngoal-dev/xcodebuild-linux-action-arm64@cdab9a9dba1b7651d394ddbd1918b5661d36f173
+        with:
+          toolchain-sha256: ${{ steps.toolchain.outputs.main }}
+          toolchain-extras-sha256: ${{ steps.toolchain.outputs.extras }}
+
+      - name: Rust inside the guest
+        env:
+          RUNNER_SH: ${{ steps.xcode.outputs.runner }}
+          GUEST_ROOT: ${{ steps.xcode.outputs.root }}
+          IKERNEL: ${{ steps.xcode.outputs.ikernel }}
+        run: |
+          set -euo pipefail
+          cat > .trial/setup.sh <<'GUEST'
+          set -euxo pipefail
+          sw_vers
+          xcodebuild -version
+          sysctl -n hw.ncpu
+          for tool in git curl plutil otool nm strip install_name_tool; do command -v "${tool}"; done
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal \
+            --default-toolchain stable --target aarch64-apple-ios
+          /var/root/.cargo/bin/rustc -vV
+          /work/workspace/.trial/jdk/Contents/Home/bin/java -version
+          GUEST
+          "${RUNNER_SH}" --root "${GUEST_ROOT}" --ikernel "${IKERNEL}" --timeout 1200 -- \
+            /bin/bash /work/workspace/.trial/setup.sh
+
+      - name: Build the engines
+        env:
+          RUNNER_SH: ${{ steps.xcode.outputs.runner }}
+          GUEST_ROOT: ${{ steps.xcode.outputs.root }}
+          IKERNEL: ${{ steps.xcode.outputs.ikernel }}
+          FFMPEG_HIT: ${{ steps.ffmpeg.outputs.cache-hit }}
+        run: |
+          set -euo pipefail
+          cat > .trial/build.sh <<'GUEST'
+          set -euo pipefail
+          export MIKAGE_SIMULATOR_STUBS=1
+          export JAVA_HOME=/work/workspace/.trial/jdk/Contents/Home
+          export PATH="/var/root/.cargo/bin:${JAVA_HOME}/bin:${PATH}"
+          export CARGO_HOME=/work/workspace/.trial/cargo
+          export CARGO_TERM_COLOR=never
+          cd /work/workspace
+          if [ ! -d build/FFmpeg.xcframework ]; then
+            time bash scripts/build-ffmpeg-ios.sh
+          fi
+          time bash scripts/build-engines-ios.sh
+          GUEST
+          echo "FFmpeg from the Mac cache: ${FFMPEG_HIT:-false}"
+          start=${SECONDS}
+          "${RUNNER_SH}" --root "${GUEST_ROOT}" --ikernel "${IKERNEL}" --timeout 7200 -- \
+            /bin/bash /work/workspace/.trial/build.sh 2>&1 | tee .trial/build.log
+          echo "::notice title=Engine build::$((SECONDS - start)) s inside iDroid, FFmpeg cached: ${FFMPEG_HIT:-false}"
+
+      - name: Why it failed
+        if: failure()
+        run: |
+          # Annotations can be read without the whole log.
+          if [ -f .trial/build.log ]; then
+            grep -E '^error|error:|panicked|not found|No such file' .trial/build.log | head -8 \
+              | while read -r line; do echo "::error::${line}"; done
+            echo "::error title=Last lines::$(tail -n 15 .trial/build.log | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+          fi
+
+      - name: Compare with the Mac build
+        run: |
+          set -euo pipefail
+          sudo apt-get install -y -qq llvm >/dev/null
+          slice=ios-arm64/MikageEngines.framework/MikageEngines
+          describe() {
+            local name="$1" binary="$2"
+            llvm-nm --defined-only --extern-only "${binary}" | awk '{ print $NF }' | sort > "${RUNNER_TEMP}/${name}.txt"
+            echo "${name}: $(stat -c %s "${binary}") bytes, $(wc -l < "${RUNNER_TEMP}/${name}.txt") exported names"
+          }
+          {
+            describe linux "build/MikageEngines.xcframework/${slice}"
+            if [ -f "${RUNNER_TEMP}/mac-engines.xcframework/${slice}" ]; then
+              describe mac "${RUNNER_TEMP}/mac-engines.xcframework/${slice}"
+              echo "names that differ: $(diff "${RUNNER_TEMP}/linux.txt" "${RUNNER_TEMP}/mac.txt" | grep -c '^[<>]' || true)"
+            else
+              echo "no Mac build in the cache to compare with"
+            fi
+          } | tee compare.txt
+          echo "::notice title=Compared with the Mac build::$(sed ':a;N;$!ba;s/\n/%0A/g' compare.txt)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-trial-${{ github.run_number }}
+          path: |
+            .trial/build.log
+            compare.txt
+            build/MikageEngines.xcframework/ios-arm64
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 7
