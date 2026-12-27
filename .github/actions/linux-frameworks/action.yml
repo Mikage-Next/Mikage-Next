@@ -1,0 +1,212 @@
+name: Linux frameworks
+description: >-
+  Builds iOS frameworks on an ARM64 Linux runner, with Apple's Xcode running
+  under iDroid (owngoal-dev/xcodebuild-linux-action-arm64). scripts/ci-keys.sh
+  hashes this folder, so a change here rebuilds every framework.
+inputs:
+  submodules:
+    description: Submodule paths to check out, with their own submodules
+    default: ''
+  shared:
+    description: Shared libraries to build first, if the cache didn't hold them (ci-build.sh names)
+    default: ''
+  build:
+    description: What to build then, one ci-build.sh call per line
+    required: true
+  rust:
+    description: Whether to install Rust with the iOS targets
+    default: 'false'
+  java:
+    description: Whether to give the guest a Java (Ruffle, in the wgpu engines)
+    default: 'false'
+  cache-paths:
+    description: What the next build can start from
+    default: ''
+  cache-key:
+    description: Key to save cache-paths under
+    default: ''
+  cache-restore-key:
+    description: Key prefix to restore cache-paths from
+    default: ''
+runs:
+  using: composite
+  steps:
+    - if: inputs.submodules != ''
+      shell: bash
+      env:
+        SUBMODULES: ${{ inputs.submodules }}
+      run: |
+        # With no path at all, git would fetch every submodule.
+        if [[ -n "${SUBMODULES//[[:space:]]/}" ]]; then
+          git submodule update --init --recursive --depth 1 --jobs 8 -- ${SUBMODULES}
+        fi
+
+    - if: inputs.cache-paths != ''
+      uses: actions/cache@v4
+      with:
+        path: ${{ inputs.cache-paths }}
+        key: ${{ inputs.cache-key }}
+        restore-keys: ${{ inputs.cache-restore-key }}
+
+    # Xcode 27.3, the only one the action offers, builds for iOS 15 at the
+    # oldest. The app itself needs 16.
+    - name: Raise the oldest iOS to 15 (this checkout only)
+      shell: bash
+      run: |
+        set -euo pipefail
+        sed -i -E 's/^(DEPLOYMENT_TARGET=)"1[34]\.0"/\1"15.0"/' scripts/build-*-ios.sh scripts/fetch-metalangle-ios.sh
+        for file in Engine/KRKRRuntime/Source/vcpkg/triplets/arm64-ios*.cmake \
+            Engine/RenPyRuntime/Source/mikage/triplets/arm64-ios*.cmake; do
+          if [ -f "${file}" ]; then
+            sed -i -E 's/(VCPKG_OSX_DEPLOYMENT_TARGET )13\.0/\115.0/' "${file}"
+          fi
+        done
+        presets=Engine/KRKRRuntime/Source/CMakePresets.json
+        if [ -f "${presets}" ]; then
+          sed -i 's/"CMAKE_OSX_DEPLOYMENT_TARGET": "13.0"/"CMAKE_OSX_DEPLOYMENT_TARGET": "15.0"/' "${presets}"
+        fi
+
+    # What the guest can't easily get for itself, inside the checkout, which it
+    # sees.
+    - name: Java and micromamba
+      shell: bash
+      env:
+        JAVA: ${{ inputs.java }}
+      run: |
+        set -euo pipefail
+        mkdir -p .linux build
+        if [ "${JAVA}" = true ]; then
+          mkdir -p .linux/jdk
+          curl -fsSL --retry 3 -o "${RUNNER_TEMP}/jdk.tar.gz" \
+            https://api.adoptium.net/v3/binary/latest/21/ga/mac/aarch64/jdk/hotspot/normal/eclipse
+          tar -xzf "${RUNNER_TEMP}/jdk.tar.gz" -C .linux/jdk --strip-components 1
+        fi
+        curl -fsSL --retry 3 https://micro.mamba.pm/api/micromamba/osx-arm64/latest \
+          | tar -xj -C .linux bin/micromamba
+
+    # The two Xcode archives are locked to exact files by their SHA-256.
+    - name: macOS and Xcode under iDroid
+      id: xcode
+      uses: owngoal-dev/xcodebuild-linux-action-arm64@cdab9a9dba1b7651d394ddbd1918b5661d36f173
+      with:
+        toolchain-sha256: c04a30720cd197c880d288b67346fccc023b634e8106d0053c4f115c22db745d
+        toolchain-extras-sha256: d3fcf4389ee0edd6821f0884a521d584800cf27ec87fbd7c8c39c7f52e9a3576
+
+    - name: Build
+      shell: bash
+      env:
+        RUNNER_SH: ${{ steps.xcode.outputs.runner }}
+        GUEST_ROOT: ${{ steps.xcode.outputs.root }}
+        IKERNEL: ${{ steps.xcode.outputs.ikernel }}
+        SHARED: ${{ inputs.shared }}
+        BUILD: ${{ inputs.build }}
+        RUST: ${{ inputs.rust }}
+      run: |
+        set -euo pipefail
+        printf '%s\n' "${BUILD}" > .linux/build-list
+        cat > .linux/setup.sh <<'GUEST'
+        set -euo pipefail
+        xcodebuild -version
+        if [ "$1" = true ]; then
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal \
+            --default-toolchain stable --target aarch64-apple-ios,aarch64-apple-ios-sim
+          /var/root/.cargo/bin/rustc -vV
+        fi
+        # What a GitHub Mac image already has, or brew adds.
+        /work/workspace/.linux/bin/micromamba create -y -q -r /work/mamba -p /work/tools \
+          -c conda-forge cmake ninja ccache pkg-config autoconf automake libtool nasm python=3.12
+        # Homebrew's names for GNU libtool, which vcpkg looks for.
+        ln -sf libtool /work/tools/bin/glibtool
+        ln -sf libtoolize /work/tools/bin/glibtoolize
+        # sysconf("SC_SEM_NSEMS_MAX") fails under iDroid. Tell Python it has no
+        # process pools, so that compileall runs one at a time.
+        printf '%s\n' 'import concurrent.futures.process as p' 'def _no_pools():' \
+          '    raise NotImplementedError("no process pools under iDroid")' \
+          'p._check_system_limits = _no_pools' > /work/tools/lib/python3.12/sitecustomize.py
+        GUEST
+        cat > .linux/build.sh <<'GUEST'
+        set -euo pipefail
+        cd /work/workspace
+        # ci-build.sh asks git which engines changed.
+        git config --global --add safe.directory '*'
+        export MIKAGE_SIMULATOR_STUBS=1
+        export CARGO_TERM_COLOR=never CARGO_NET_GIT_FETCH_WITH_CLI=true
+        # Everything worth keeping goes under build/, where the cache finds it.
+        export CARGO_HOME=/work/workspace/build/cargo-home
+        export VCPKG_DEFAULT_BINARY_CACHE=/work/workspace/build/vcpkg-archives
+        export VCPKG_DOWNLOADS=/work/workspace/build/vcpkg-downloads
+        mkdir -p "${CARGO_HOME}" "${VCPKG_DEFAULT_BINARY_CACHE}" "${VCPKG_DOWNLOADS}"
+        # libz-sys finds the system's zlib by linking a test program, which
+        # fails under iDroid, and then builds its own copy. Say where it is.
+        printf '%s\n' '[target.aarch64-apple-ios.z]' 'rustc-link-lib = ["z"]' \
+          '[target.aarch64-apple-ios-sim.z]' 'rustc-link-lib = ["z"]' > "${CARGO_HOME}/config.toml"
+        # A Mac job's PATH: compilers come from the /usr/bin shims, which find
+        # the SDK by themselves. The tools go last: Apple's libtool and python3
+        # must win.
+        export PATH="/var/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin:/work/tools/bin"
+        export RENPY_HOST_PYTHON=/work/tools/bin/python3.12
+        # Cythonize one at a time: no process pools under iDroid.
+        export RENPY_CYTHON_SINGLETHREAD=1
+        if [ -d .linux/jdk ]; then
+          # The wgpu engines. The real compilers first: through the shims,
+          # clang asks xcodebuild to find itself, and that crashes under iDroid.
+          export JAVA_HOME=/work/workspace/.linux/jdk/Contents/Home
+          toolchain="${DEVELOPER_DIR}/Toolchains/XcodeDefault.xctoolchain/usr/bin"
+          export PATH="${JAVA_HOME}/bin:/var/root/.cargo/bin:${toolchain}:${DEVELOPER_DIR}/usr/bin:${PATH}"
+        fi
+        # Source downloads get turned away now and then (429, 503). What was
+        # built stays for the next attempt.
+        retry() {
+          local n
+          for n in 1 2 3 4; do
+            "$@" && return 0
+            [ "${n}" = 4 ] && break
+            echo "RETRY after failed attempt ${n}"
+            sleep $((n * 120))
+          done
+          return 1
+        }
+        if [ -n "$1" ]; then
+          retry bash scripts/ci-build.sh $1
+        fi
+        # One failure shouldn't hide the next.
+        failed=0
+        while read -r names <&3; do
+          [ -z "${names}" ] || retry bash scripts/ci-build.sh ${names} || failed=1
+        done 3< .linux/build-list
+        engines=build/MikageEngines.xcframework/ios-arm64/MikageEngines.framework/MikageEngines
+        if [ -f build/.built-engines ] && ! otool -L "${engines}" | grep -q /usr/lib/libz; then
+          echo "error: MikageEngines does not link the system's zlib" >&2
+          rm build/.built-engines
+          failed=1
+        fi
+        exit "${failed}"
+        GUEST
+        guest() {
+          "${RUNNER_SH}" --root "${GUEST_ROOT}" --ikernel "${IKERNEL}" --timeout "$1" -- \
+            /bin/bash "/work/workspace/.linux/$2" "${@:3}"
+        }
+        guest 1800 setup.sh "${RUST}"
+        start=${SECONDS}
+        guest 9000 build.sh "${SHARED}" 2>&1 | tee .linux/build.log
+        echo "::notice title=Linux build::$((SECONDS - start)) s inside iDroid, $(grep -c '^RETRY' .linux/build.log || true) retries, $(grep -c 'Segmentation fault' .linux/build.log || true) segfaults"
+        grep -E '^Built [a-z0-9]+ in' .linux/build.log | tr '\n' ';' | sed "s/^/::notice title=Build times::/" || true
+
+    - name: Why it failed
+      if: failure()
+      shell: bash
+      run: |
+        # Annotations can be read without the whole log.
+        annotate() {
+          echo "::error title=$1::$(tail -n "$2" | cut -c1-300 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')"
+        }
+        for log in .linux/build.log build/*-build.log; do
+          [ -f "${log}" ] || continue
+          # The ones that didn't finish.
+          name="$(basename "${log}" -build.log)"
+          [ -f "build/.built-${name}" ] && continue
+          grep -E 'error:|^error|CMake Error|not found|No such file|Permission denied|Killed|No space' "${log}" \
+            | head -20 | annotate "${name} errors" 20 || true
+          annotate "${name} last lines" 25 < "${log}"
+        done
+        df -h

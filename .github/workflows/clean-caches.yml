@@ -29,7 +29,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           set -euo pipefail
-          xcode="$(sed -n "s/^  XCODE_VERSION: '\(.*\)'$/\1/p" .github/workflows/ios.yml)"
+          xcode="$(sed -n "s/^  FRAMEWORKS_XCODE: '\(.*\)'$/\1/p" .github/workflows/ios.yml)"
           current="$(bash scripts/ci-keys.sh "${xcode}" "" | jq -r '.[]')"
           echo "In use:"
           echo "${current}"
