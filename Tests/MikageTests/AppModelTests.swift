@@ -350,10 +350,9 @@ final class AppModelTests: XCTestCase {
         settle { await model.refreshLibrary() }
 
         model.settings.sort = .title
-        XCTAssertEqual(model.filteredGames.map(\.title), ["Alpha", "Beta"])
+        XCTAssertEqual(model.searchResults("").map(\.title), ["Alpha", "Beta"])
 
-        model.query = "alp"
-        XCTAssertEqual(model.filteredGames.map(\.title), ["Alpha"])
+        XCTAssertEqual(model.searchResults("alp").map(\.title), ["Alpha"])
     }
 
     // MARK: Bangumi and VNDB
@@ -450,8 +449,7 @@ final class AppModelTests: XCTestCase {
         model.settings.titleDisplay = .folder
         XCTAssertEqual(model.displayTitle(linked), "Example")
 
-        model.query = "natsukage"
-        XCTAssertEqual(model.filteredGames.map(\.id), [game.id])
+        XCTAssertEqual(model.searchResults("natsukage").map(\.id), [game.id])
     }
 
     func testNewSettingsDefaultWhenAbsent() throws {

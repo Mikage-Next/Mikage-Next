@@ -258,6 +258,24 @@ struct MasonryLayout: Layout {
         )
     }
 
+    /// The children of each column, in order, as `frames` places them.
+    static func columns(
+        width: CGFloat,
+        count: Int,
+        spacing: CGFloat,
+        heights: [(CGFloat) -> CGFloat]
+    ) -> [[Int]] {
+        let count = max(1, count)
+        let step = max(0, (width - spacing * CGFloat(count - 1)) / CGFloat(count)) + spacing
+        var columns = [[Int]](repeating: [], count: count)
+        let placed = frames(width: width, columns: count, spacing: spacing, heights: heights)
+        for (index, frame) in placed.enumerated() {
+            let column = step > 0 ? Int((frame.minX / step).rounded()) : 0
+            columns[min(max(column, 0), count - 1)].append(index)
+        }
+        return columns
+    }
+
     /// The frame of each child, given its height at a column width.
     static func frames(
         width: CGFloat,

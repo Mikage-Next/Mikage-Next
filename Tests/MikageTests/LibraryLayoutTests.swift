@@ -39,6 +39,14 @@ final class LibraryLayoutTests: XCTestCase {
         XCTAssertEqual(frames.map(\.minY), [0, 0, 62, 112])
     }
 
+    func testMasonryColumnsMatchTheFrames() {
+        let heights: [(CGFloat) -> CGFloat] = [100, 40, 40, 40].map { height in { _ in height } }
+        XCTAssertEqual(
+            MasonryLayout.columns(width: 310, count: 2, spacing: 10, heights: heights),
+            [[0, 3], [1, 2]]
+        )
+    }
+
     func testMasonryColumnCountMatchesAdaptiveGrid() {
         XCTAssertEqual(MasonryLayout.columnCount(width: 358, minimum: 150, spacing: 12), 2)
         XCTAssertEqual(MasonryLayout.columnCount(width: 100, minimum: 150, spacing: 12), 1)

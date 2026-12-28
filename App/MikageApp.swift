@@ -26,10 +26,13 @@ struct PendingGameImport: Identifiable {
 
 @MainActor
 final class AppModel: ObservableObject {
-    @Published var games: [GameRecord] = []
+    @Published var games: [GameRecord] = [] {
+        didSet { sortedCache = nil }
+    }
     @Published var missingGames: [GameRecord] = []
     @Published var settings: PlayerSettings {
         didSet {
+            sortedCache = nil
             AppDiagnostics.shared.event("settings", "preferences.changed", ["renderer": settings.renderer.rawValue, "appearance": settings.appearance.rawValue, "respectSilentMode": String(settings.respectSilentMode), "performance": String(settings.performance)])
             if let data = Self.encoded(settings) {
                 defaults.set(data, forKey: Self.settingsKey)
@@ -39,8 +42,15 @@ final class AppModel: ObservableObject {
             }
         }
     }
-    @Published var tab = 0
-    @Published var query = ""
+    /// Bumped when a game's saves, patches or screenshots may have changed,
+    /// so the cards read them again for their menus.
+    @Published var gameFilesRevision = 0
+    /// `sortedGames` until the games or the settings change: the library asks
+    /// for it several times each time it draws.
+    private var sortedCache: [GameRecord]?
+    /// Where each card's art was found. Looking it up asks the file system,
+    /// and the library asks for every card each time it draws.
+    private var coverURLs: [CoverKey: URL?] = [:]
     /// What the library tab is narrowed to. Not stored: a filter left on
     /// would make games look lost at the next launch.
     @Published var libraryFilter = LibraryFilter()
@@ -255,7 +265,7 @@ final class AppModel: ObservableObject {
     var displayedGames: [GameRecord] { games }
 
     /// Games matching the search query, in the chosen sort order.
-    var filteredGames: [GameRecord] {
+    func searchResults(_ query: String) -> [GameRecord] {
         sortedGames.filter { game in
             query.isEmpty
                 || game.title.localizedCaseInsensitiveContains(query)
@@ -264,9 +274,10 @@ final class AppModel: ObservableObject {
     }
 
     /// Every game in the chosen sort order. The library tab shows these; the
-    /// search tab narrows them with `query`.
+    /// search tab narrows them by what is typed there.
     var sortedGames: [GameRecord] {
-        displayedGames
+        if let sortedCache { return sortedCache }
+        let sorted = displayedGames
             .sorted {
                 switch settings.sort {
                 case .title:
@@ -279,6 +290,8 @@ final class AppModel: ObservableObject {
                     return ($0.lastPlayedAt ?? .distantPast) > ($1.lastPlayedAt ?? .distantPast)
                 }
             }
+        sortedCache = sorted
+        return sorted
     }
 
     /// The library tab's games under its filter, in the chosen sort order.
@@ -308,21 +321,30 @@ final class AppModel: ObservableObject {
 
     /// Game sizes in the library are always in GB, so cards compare at a glance.
     static func librarySize(_ count: Int64) -> String {
+        librarySizeFormatter.string(fromByteCount: count)
+    }
+
+    // Formatters are costly to make, and every card needs both.
+    private static let librarySizeFormatter: ByteCountFormatter = {
         let formatter = ByteCountFormatter()
         formatter.countStyle = .file
         formatter.allowedUnits = .useGB
         formatter.allowsNonnumericFormatting = false
-        return formatter.string(fromByteCount: count)
-    }
+        return formatter
+    }()
+
+    private static let recencyFormatter: RelativeDateTimeFormatter = {
+        let formatter = RelativeDateTimeFormatter()
+        // Match the language the UI resolved to, not the device region.
+        formatter.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
+        return formatter
+    }()
 
     func recency(_ game: GameRecord) -> String {
         guard let date = game.lastPlayedAt else { return String(localized: "Not played yet") }
         // Under a minute reads as "just now" rather than a count of seconds.
         if Date().timeIntervalSince(date) < 60 { return String(localized: "Just now") }
-        let formatter = RelativeDateTimeFormatter()
-        // Match the language the UI resolved to, not the device region.
-        formatter.locale = Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en")
-        return formatter.localizedString(for: date, relativeTo: Date())
+        return Self.recencyFormatter.localizedString(for: date, relativeTo: Date())
     }
 
     func availabilityText(_ game: GameRecord) -> String {
@@ -584,6 +606,32 @@ final class AppModel: ObservableObject {
     /// Art for cards and the continue hero: a cover the player chose always
     /// wins, then the linked banner or poster, then an image in the folder.
     func coverURL(_ game: GameRecord) -> URL? {
+        let key = CoverKey(game, bannerArt: settings.bannerArt)
+        if let known = coverURLs[key] { return known }
+        let url = findCoverURL(game)
+        coverURLs[key] = .some(url)
+        return url
+    }
+
+    /// Everything `findCoverURL` reads from a record and the settings.
+    private struct CoverKey: Hashable {
+        let id: UUID
+        let folder: String
+        let custom, banner, poster, detected: String?
+        let preferBanner: Bool
+
+        init(_ game: GameRecord, bannerArt: BannerArt) {
+            id = game.id
+            folder = game.folderName
+            custom = game.customCoverName
+            banner = game.link?.bannerName
+            poster = game.link?.posterName
+            detected = game.detectedCoverPath
+            preferBanner = bannerArt == .screenshot || game.link?.bannerChoice != nil
+        }
+    }
+
+    private func findCoverURL(_ game: GameRecord) -> URL? {
         if let custom = repository.customCoverURL(for: game) { return custom }
         let banner = repository.artworkURL(named: game.link?.bannerName)
         let poster = repository.artworkURL(named: game.link?.posterName)
@@ -690,6 +738,7 @@ final class AppModel: ObservableObject {
                 }
                 return try repository.setCustomCover(for: id, jpegData: data)
             }.value
+            coverURLs.removeAll()
             CoverCache.shared.invalidateAll()
             if let index = games.firstIndex(where: { $0.id == id }) {
                 games[index] = updated
@@ -700,6 +749,8 @@ final class AppModel: ObservableObject {
     }
 
     private func apply(_ snapshot: LibrarySnapshot) {
+        // A scan is when files can have come or gone under the same names.
+        coverURLs.removeAll()
         games = snapshot.active
         missingGames = snapshot.missing
     }

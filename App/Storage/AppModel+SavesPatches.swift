@@ -62,26 +62,13 @@ extension AppModel {
         }.value
     }
 
-    /// "14 saves · SiglusEngineCHS.exe" for the library's menu. Reads the
-    /// savedata folder on the spot: it holds a few dozen files at most.
-    func savesMenuSubtitle(_ game: GameRecord) -> String {
-        var count = 0
-        if let directory = try? repository.savesURL(for: game) {
-            count = game.engine == .onscripter
-                ? ONSSaveFiles.saves(in: directory).count
-                : SaveFiles.list(in: directory).count
-        }
-        var parts = [String(localized: "\(count) saves")]
-        // Only a file that is a patch: one Mikage added, or one named for a
-        // language; not the game's own data.xp3 or disc image.
-        let added = installedPatches(game)
-        if let target = game.launchTarget, target != ".",
-           added.contains(where: { $0.startup == target }) || Patches.language(of: target) != nil {
-            parts.append(target)
-        } else if let last = added.last {
-            parts.append(last.name)
-        }
-        return parts.joined(separator: " · ")
+    /// What a card's long-press menu says about a game's files. Read off the
+    /// main actor: a library has one menu per card.
+    func menuFacts(_ game: GameRecord) async -> GameMenuFacts {
+        let repository = self.repository
+        return await Task.detached(priority: .utility) {
+            GameMenuFacts(game, in: repository)
+        }.value
     }
 
     func saveBackups(_ game: GameRecord) async -> [SaveBackup] {
@@ -280,5 +267,32 @@ extension AppModel {
             try? fm.removeItem(at: staging)
             throw error
         }
+    }
+}
+
+struct GameMenuFacts {
+    /// "3 saves", with the patch in use.
+    let savesSubtitle: String
+    let screenshotCount: Int
+
+    init(_ game: GameRecord, in repository: LibraryRepository) {
+        var count = 0
+        if let directory = try? repository.savesURL(for: game) {
+            count = game.engine == .onscripter
+                ? ONSSaveFiles.saves(in: directory).count
+                : SaveFiles.list(in: directory).count
+        }
+        var parts = [String(localized: "\(count) saves")]
+        // Only a file that is a patch: one Mikage added, or one named for a
+        // language; not the game's own data.xp3 or disc image.
+        let added = repository.patches(for: game.id).list()
+        if let target = game.launchTarget, target != ".",
+           added.contains(where: { $0.startup == target }) || Patches.language(of: target) != nil {
+            parts.append(target)
+        } else if let last = added.last {
+            parts.append(last.name)
+        }
+        savesSubtitle = parts.joined(separator: " · ")
+        screenshotCount = repository.screenshots.count(gameID: game.id)
     }
 }

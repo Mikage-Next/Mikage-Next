@@ -21,10 +21,6 @@ extension AppModel {
     }
 
     /// How many screenshots the game has, for the library's menu.
-    func screenshotCount(_ game: GameRecord) -> Int {
-        repository.screenshots.count(gameID: game.id)
-    }
-
     /// The screenshots by game, the game with the newest first.
     func screenshotGroups(_ screenshots: [Screenshot]) -> [ScreenshotGroup] {
         var groups: [ScreenshotGroup] = []
@@ -59,6 +55,7 @@ extension AppModel {
     func deleteScreenshots(_ screenshots: [Screenshot]) {
         do {
             try repository.screenshots.delete(screenshots)
+            gameFilesRevision += 1
             AppDiagnostics.shared.event("screenshots", "deleted", ["count": String(screenshots.count)])
         } catch {
             alert = String(localized: "Couldn’t delete the screenshots: \(error.localizedDescription)")

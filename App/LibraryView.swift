@@ -8,6 +8,9 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(WelcomeGuideView.seenKey) private var welcomeSeen = false
     @State private var showingWelcome = false
+    /// Kept here, not on the model: everything that observes the model draws
+    /// again when it publishes, the whole library included.
+    @State private var tab = 0
 
     var body: some View {
         tabs
@@ -88,7 +91,7 @@ struct RootView: View {
     @ViewBuilder
     private var tabs: some View {
         if #available(iOS 18.0, *) {
-            TabView(selection: $model.tab) {
+            TabView(selection: $tab) {
                 Tab("Library", systemImage: "books.vertical", value: 0) {
                     LibraryView()
                 }
@@ -101,7 +104,7 @@ struct RootView: View {
             }
             .tabViewStyle(.sidebarAdaptable)
         } else {
-            TabView(selection: $model.tab) {
+            TabView(selection: $tab) {
                 LibraryView()
                     .tabItem { Label("Library", systemImage: "books.vertical.fill") }
                     .tag(0)
@@ -264,7 +267,7 @@ struct LibraryView: View {
         .sheet(isPresented: $showFilter) {
             LibraryFilterSheet().environmentObject(model)
         }
-        .sheet(isPresented: $showScreenshots) {
+        .sheet(isPresented: $showScreenshots, onDismiss: { model.gameFilesRevision += 1 }) {
             NavigationStack {
                 ScreenshotLibraryView(gameID: nil, showsDone: true)
             }
@@ -849,15 +852,18 @@ private struct ProgressiveHeaderBlur: View {
 /// The search tab: every game, narrowed by the query typed in the tab bar.
 struct LibrarySearchView: View {
     @EnvironmentObject private var model: AppModel
+    /// Local, so typing redraws the search tab alone.
+    @State private var query = ""
 
     var body: some View {
-        NavigationStack {
+        let results = model.searchResults(query)
+        return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    if model.filteredGames.isEmpty {
+                    if results.isEmpty {
                         emptyResults
                     } else {
-                        GameGrid(games: model.filteredGames)
+                        GameGrid(games: results)
                     }
                 }
                 .padding(.horizontal, 16)
@@ -865,7 +871,7 @@ struct LibrarySearchView: View {
             }
             .background(AppBackground())
             .navigationTitle("Search")
-            .searchable(text: $model.query, prompt: "Search Games")
+            .searchable(text: $query, prompt: "Search Games")
             .autocorrectionDisabled()
             .scrollDismissesKeyboard(.interactively)
         }
@@ -930,16 +936,17 @@ struct GameGrid: View {
 
     /// Bumped when Masonry has read more cover shapes, to lay out again.
     @State private var aspectsRead = 0
+    @State private var gridWidth: CGFloat = 0
 
     var body: some View {
         cards
-        .sheet(item: $selectedGame) {
+        .sheet(item: $selectedGame, onDismiss: filesMayHaveChanged) {
             GameDetailView(game: $0).environmentObject(model)
         }
-        .sheet(item: $savesGame) {
+        .sheet(item: $savesGame, onDismiss: filesMayHaveChanged) {
             GameDetailView(game: $0, opening: .saves).environmentObject(model)
         }
-        .sheet(item: $screenshotsGame) { game in
+        .sheet(item: $screenshotsGame, onDismiss: filesMayHaveChanged) { game in
             NavigationStack {
                 ScreenshotLibraryView(gameID: game.id, showsDone: true)
             }
@@ -989,9 +996,55 @@ struct GameGrid: View {
         }
     }
 
+    private func filesMayHaveChanged() {
+        model.gameFilesRevision += 1
+    }
+
+    /// Above this many games Masonry builds only the cards near the screen.
+    private static let eagerMasonryLimit = 24
+
+    /// Masonry as a lazy stack per column. `MasonryLayout` has to build and
+    /// measure every card, which a large library feels each time it opens.
+    private var lazyMasonry: some View {
+        let width = gridWidth > 0 ? gridWidth : UIScreen.main.bounds.width - 32
+        let columns = MasonryLayout.columns(
+            width: width,
+            count: MasonryLayout.columnCount(width: width, minimum: minimumCardWidth, spacing: 12),
+            spacing: 12,
+            // A card is its cover over about 60 points of text, so the
+            // columns come out as even as measuring every card would.
+            heights: games.map { game -> (CGFloat) -> CGFloat in
+                let aspect = masonryAspect(game)
+                return { $0 / aspect + 60 }
+            }
+        )
+        return HStack(alignment: .top, spacing: 12) {
+            ForEach(columns.indices, id: \.self) { column in
+                LazyVStack(spacing: 12) {
+                    ForEach(columns[column].map { games[$0] }) { game in
+                        card(for: game, coverAspect: masonryAspect(game))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .top)
+            }
+        }
+        .background(
+            GeometryReader { proxy in
+                Color.clear
+                    .onAppear { gridWidth = proxy.size.width }
+                    .onChange(of: proxy.size.width) { gridWidth = $0 }
+            }
+        )
+    }
+
     @ViewBuilder
     private var cards: some View {
-        if masonry {
+        if masonry && importCardsAt == nil && games.count > Self.eagerMasonryLimit {
+            lazyMasonry
+                .task(id: masonryTaskID) {
+                    await readCoverShapes()
+                }
+        } else if masonry {
             MasonryLayout(minimumColumnWidth: minimumCardWidth, spacing: 12) {
                 ForEach(gamesBefore) { game in
                     card(for: game, coverAspect: masonryAspect(game))
@@ -1030,11 +1083,11 @@ struct GameGrid: View {
         }
         .buttonStyle(.plain)
         .disabled(!game.availability.canLaunch)
-        .contextMenu {
-            menu(for: game)
+        .modifier(GameContextMenu(game: game, revision: model.gameFilesRevision) { facts in
+            menu(for: game, facts: facts)
         } preview: {
             GamePreview(game: game).environmentObject(model)
-        }
+        })
         .accessibilityLabel(
             game.availability.canLaunch
                 ? Text("Play \(model.displayTitle(game))")
@@ -1069,7 +1122,7 @@ struct GameGrid: View {
     }
 
     @ViewBuilder
-    private func menu(for game: GameRecord) -> some View {
+    private func menu(for game: GameRecord, facts: GameMenuFacts?) -> some View {
         Button { selectedGame = game } label: {
             Label("Game Details", systemImage: "info.circle")
         }
@@ -1077,14 +1130,15 @@ struct GameGrid: View {
             Button { savesGame = game } label: {
                 Label {
                     Text("Saves & Patches")
-                    Text(verbatim: model.savesMenuSubtitle(game))
+                    if let facts {
+                        Text(verbatim: facts.savesSubtitle)
+                    }
                 } icon: {
                     Image(systemName: "archivebox")
                 }
             }
         }
-        let screenshotCount = model.screenshotCount(game)
-        if screenshotCount > 0 {
+        if let screenshotCount = facts?.screenshotCount, screenshotCount > 0 {
             Button { screenshotsGame = game } label: {
                 Label {
                     Text("Screenshots")
@@ -1141,6 +1195,31 @@ struct GameGrid: View {
         Button(role: .destructive) { deleteRequest = game } label: {
             Label("Delete Game", systemImage: "trash")
         }
+    }
+}
+
+/// A card's long-press menu. SwiftUI builds a menu's content with the card,
+/// not when it opens, so what it says about the game's files is read ahead,
+/// off the main thread, once the card appears.
+private struct GameContextMenu<Items: View, Preview: View>: ViewModifier {
+    @EnvironmentObject private var model: AppModel
+    let game: GameRecord
+    let revision: Int
+    @ViewBuilder let items: (GameMenuFacts?) -> Items
+    @ViewBuilder let preview: () -> Preview
+    @State private var facts: GameMenuFacts?
+
+    func body(content: Content) -> some View {
+        content
+            .contextMenu {
+                items(facts)
+            } preview: {
+                preview()
+            }
+            .task(id: "\(revision)|\(game.launchCount)|\(game.launchTarget ?? "")") {
+                let read = await model.menuFacts(game)
+                if !Task.isCancelled { facts = read }
+            }
     }
 }
 
