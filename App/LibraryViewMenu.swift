@@ -88,7 +88,7 @@ struct LibraryViewMenu: UIViewRepresentable {
                 children: LibrarySort.allCases.map { sort in
                     UIAction(
                         title: sort.displayName,
-                        image: UIImage(systemName: sort.symbol),
+                        image: Self.icon(for: sort),
                         state: settings.sort == sort ? .on : .off
                     ) { [weak self] _ in
                         self?.model.settings.sort = sort
@@ -132,6 +132,26 @@ struct LibraryViewMenu: UIViewRepresentable {
                 }
             }
         }
+
+        private static func icon(for sort: LibrarySort) -> UIImage? {
+            // The system draws the letters of this symbol for the device's
+            // languages, so an English app can get 甲乙丙.
+            let inEnglish = Bundle.main.preferredLocalizations.first?.hasPrefix("en") ?? true
+            return sort == .title && inEnglish ? abcIcon : UIImage(systemName: sort.symbol)
+        }
+
+        private static let abcIcon: UIImage = {
+            let text = NSAttributedString(string: "abc", attributes: [
+                .font: UIFont.systemFont(ofSize: 15, weight: .medium),
+                .foregroundColor: UIColor.black
+            ])
+            let bounds = text.size()
+            let size = CGSize(width: bounds.width.rounded(.up), height: bounds.height.rounded(.up))
+            return UIGraphicsImageRenderer(size: size).image { _ in
+                text.draw(at: .zero)
+            }
+            .withRenderingMode(.alwaysTemplate)
+        }()
 
         /// Cards of different heights in two columns, drawn to match
         /// square.grid.2x2.fill. SF Symbols has no such icon.
