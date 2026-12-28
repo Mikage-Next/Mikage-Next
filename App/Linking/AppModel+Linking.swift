@@ -41,6 +41,26 @@ extension AppModel {
         }
     }
 
+    /// `updateRecord` for many games: the library file is written once and
+    /// the library draws again once, not once per game.
+    func updateRecords(_ ids: Set<UUID>, _ transform: (inout GameRecord) -> Void) {
+        guard libraryReadable, !ids.isEmpty else { return }
+        do {
+            let updated = try repository.mutate { records -> [UUID: GameRecord] in
+                var updated: [UUID: GameRecord] = [:]
+                for index in records.indices where ids.contains(records[index].id) {
+                    transform(&records[index])
+                    updated[records[index].id] = records[index]
+                }
+                return updated
+            }
+            games = games.map { updated[$0.id] ?? $0 }
+            missingGames = missingGames.map { updated[$0.id] ?? $0 }
+        } catch {
+            alert = error.localizedDescription
+        }
+    }
+
     // MARK: Titles
 
     /// The title the library shows, following Settings › Accounts & Sync.
@@ -471,15 +491,17 @@ extension AppModel {
     }
 
     private func save(_ metadata: LinkedMetadata, lookup: NextMoeLookup, for id: UUID, link: GameLink) {
-        updateRecord(id) { record in
-            // The link may have changed while the details loaded.
-            guard record.link?.vndbID == link.vndbID, record.link?.bangumiID == link.bangumiID else { return }
-            record.link?.metadata = metadata
-            if case .found(let work) = lookup {
-                record.link?.nextmoeWorkID = work.id
-            } else if case .notFound = lookup {
-                record.link?.nextmoeWorkID = nil
-            }
+        updateRecord(id) { Self.apply(metadata, lookup: lookup, link: link, to: &$0) }
+    }
+
+    private static func apply(_ metadata: LinkedMetadata, lookup: NextMoeLookup, link: GameLink, to record: inout GameRecord) {
+        // The link may have changed while the details loaded.
+        guard record.link?.vndbID == link.vndbID, record.link?.bangumiID == link.bangumiID else { return }
+        record.link?.metadata = metadata
+        if case .found(let work) = lookup {
+            record.link?.nextmoeWorkID = work.id
+        } else if case .notFound = lookup {
+            record.link?.nextmoeWorkID = nil
         }
     }
 
@@ -572,7 +594,7 @@ extension AppModel {
             if let id = game.link?.bangumiID { refs.append("bangumi:\(id)") }
         }
         guard !refs.isEmpty, let works = try? await nextmoe.works(refs: refs) else { return }
-        var changed = 0
+        var changed: [UUID: (metadata: LinkedMetadata, work: NextMoeWork, link: GameLink)] = [:]
         for game in linked {
             guard let link = record(game.id)?.link,
                   let work = works.first(where: { $0.id == link.nextmoeWorkID })
@@ -585,11 +607,14 @@ extension AppModel {
             var unchanged = metadata
             unchanged.fetchedAt = link.metadata.fetchedAt
             guard unchanged != link.metadata || link.nextmoeWorkID != work.id else { continue }
-            save(metadata, lookup: .found(work), for: game.id, link: link)
-            changed += 1
+            changed[game.id] = (metadata, work, link)
+        }
+        updateRecords(Set(changed.keys)) { record in
+            guard let found = changed[record.id] else { return }
+            Self.apply(found.metadata, lookup: .found(found.work), link: found.link, to: &record)
         }
         AppDiagnostics.shared.event("linking", "nextmoe.refreshed", [
-            "games": String(linked.count), "works": String(works.count), "changed": String(changed)
+            "games": String(linked.count), "works": String(works.count), "changed": String(changed.count)
         ])
     }
 

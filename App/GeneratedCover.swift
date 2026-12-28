@@ -11,7 +11,7 @@ struct GeneratedCover: View {
     let engine: String
 
     init(game: GameRecord) {
-        title = Self.title(fromFolderName: game.folderName)
+        title = Self.cachedTitle(game.folderName)
         engine = game.engine.displayName
     }
 
@@ -69,6 +69,17 @@ struct GeneratedCover: View {
     }
 
     // MARK: Text
+
+    private static let titles = NSCache<NSString, NSString>()
+
+    /// Working a title out runs several regular expressions, and a cover is
+    /// made again each time the library draws.
+    private static func cachedTitle(_ folderName: String) -> String {
+        if let known = titles.object(forKey: folderName as NSString) { return known as String }
+        let title = title(fromFolderName: folderName)
+        titles.setObject(title as NSString, forKey: folderName as NSString)
+        return title
+    }
 
     /// The folder name without group tags, versions and patch notes.
     static func title(fromFolderName folderName: String) -> String {
