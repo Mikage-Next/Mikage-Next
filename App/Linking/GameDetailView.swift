@@ -139,6 +139,10 @@ struct GameDetailView: View {
             .frame(height: 260)
             .frame(maxWidth: .infinity)
             .clipped()
+            .opacity(isLifted(LaunchSourceFrames.pageBannerKey) ? 0 : 1)
+            // After the cover on the launch stage has faded in over it.
+            .animation(.easeOut(duration: 0.12).delay(0.14), value: isLifted(LaunchSourceFrames.pageBannerKey))
+            .background(LaunchSourceProbe(key: LaunchSourceFrames.pageBannerKey))
             .overlay(alignment: .top) {
                 HStack {
                     RoundButton(symbol: "xmark", label: "Close") { dismiss() }
@@ -234,6 +238,9 @@ struct GameDetailView: View {
                         .strokeBorder(Color(uiColor: .systemBackground), lineWidth: 2)
                 )
                 .shadow(color: .black.opacity(0.28), radius: 13, y: 10)
+                .opacity(isLifted(LaunchSourceFrames.pagePosterKey) ? 0 : 1)
+                .animation(.easeOut(duration: 0.12), value: isLifted(LaunchSourceFrames.pagePosterKey))
+                .background(LaunchSourceProbe(key: LaunchSourceFrames.pagePosterKey))
                 // Overlaps the banner, like a poster pinned to it.
                 .padding(.top, -62)
             VStack(alignment: .leading, spacing: 3) {
@@ -354,14 +361,21 @@ struct GameDetailView: View {
     }
 
     private func play(fromSaveSlot slot: Int? = nil) {
-        let game = current
-        let model = self.model
-        dismiss()
-        // The player covers the whole app; present it once this sheet is
-        // gone.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-            model.launch(game, fromSaveSlot: slot)
-        }
+        // The cover lifts off this page, which closes once it is hidden.
+        model.launch(current, fromSaveSlot: slot, from: launchKey) { dismiss() }
+    }
+
+    /// Which of the page's covers a launch lifts: the poster when it is the
+    /// picture the library shows too, else the banner, which always is.
+    private var launchKey: String {
+        let cover = model.coverURL(current)
+        return cover != nil && cover == model.posterURL(current)
+            ? LaunchSourceFrames.pagePosterKey
+            : LaunchSourceFrames.pageBannerKey
+    }
+
+    private func isLifted(_ key: String) -> Bool {
+        model.launchTransition?.liftedKey == key
     }
 
     private var ratingText: String {

@@ -366,10 +366,12 @@ final class AppModel: ObservableObject {
     /// ONScripter games start from a save).
     /// `sourceKey` names where its cover is on screen (a library card or the
     /// Continue Playing hero, see `LaunchSourceFrames`) to lift it from.
+    /// `closePage` closes the sheet it is in, called once the cover hides it.
     func launch(
         _ game: GameRecord,
         fromSaveSlot slot: Int? = nil,
-        from sourceKey: String? = nil
+        from sourceKey: String? = nil,
+        closing closePage: (() -> Void)? = nil
     ) {
         // A second tap while the cover is still lifting, or a game already up.
         guard player == nil, launchTransition?.direction != .entering else { return }
@@ -384,9 +386,19 @@ final class AppModel: ObservableObject {
                 "reason": prepared.chosenStartup == nil ? "automatic" : "userSelected"
             ])
             pendingLoadSlot = slot
-            presentPlayer(prepared, from: sourceKey)
+            presentPlayer(prepared, from: sourceKey, closing: closePage)
         } catch {
-            alert = error.localizedDescription
+            let message = error.localizedDescription
+            guard let closePage else {
+                alert = message
+                return
+            }
+            closePage()
+            Task { @MainActor in
+                // The library shows the alert, which it can't under a sheet.
+                await LaunchStageWindow.waitForSheet()
+                alert = message
+            }
         }
     }
 

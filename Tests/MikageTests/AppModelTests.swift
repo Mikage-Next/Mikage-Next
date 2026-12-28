@@ -323,6 +323,27 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(model.launchTransition?.direction, .leaving)
     }
 
+    func testLaunchFromTheGamePageClosesItOnlyOnceTheCoverHidesIt() throws {
+        try XCTSkipIf(UIAccessibility.isReduceMotionEnabled, "Reduce Motion presents the player directly")
+        try addGame(named: "Example")
+        let model = makeModel()
+        settle { await model.refreshLibrary() }
+        let game = try XCTUnwrap(model.games.first)
+
+        var closed = 0
+        model.launch(game, from: LaunchSourceFrames.pageBannerKey) { closed += 1 }
+        let transition = try XCTUnwrap(model.launchTransition)
+        XCTAssertEqual(closed, 0)
+        XCTAssertNil(model.player)
+
+        model.coverDidLift(transition)
+        XCTAssertEqual(closed, 1)
+        settle { try? await Task.sleep(nanoseconds: 1_200_000_000) }
+        XCTAssertEqual(model.player?.id, game.id)
+        XCTAssertEqual(closed, 1)
+        model.closePlayer(game)
+    }
+
     func testUpdateCoverStoresTheImageAndKeepsTheRecordInPlace() throws {
         try addGame(named: "Example")
         let model = makeModel()

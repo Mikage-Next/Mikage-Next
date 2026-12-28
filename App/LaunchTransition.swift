@@ -7,18 +7,30 @@ import VNCore
 final class LaunchSourceFrames {
     static let shared = LaunchSourceFrames()
     private var frames: [String: CGRect] = [:]
+    /// Covers in a sheet, asked for their frame when it is needed: SwiftUI
+    /// doesn't report every move of a sheet.
+    private let views = NSMapTable<NSString, UIView>.strongToWeakObjects()
 
     private init() {}
 
     static func cardKey(_ id: UUID) -> String { "card-\(id.uuidString)" }
     static let heroKey = "hero"
+    /// The two covers on a game's page.
+    static let pageBannerKey = "page-banner"
+    static let pagePosterKey = "page-poster"
 
     func set(_ frame: CGRect, for key: String) { frames[key] = frame }
     func remove(_ key: String) { frames[key] = nil }
+    func set(_ view: UIView, for key: String) { views.setObject(view, forKey: key as NSString) }
 
     /// The frame in window coordinates, if it is at least partly on screen.
+    @MainActor
     func frame(for key: String) -> CGRect? {
-        guard let frame = frames[key], frame.width > 1, frame.height > 1 else { return nil }
+        var known = frames[key]
+        if let view = views.object(forKey: key as NSString), view.window != nil {
+            known = view.convert(view.bounds, to: nil)
+        }
+        guard let frame = known, frame.width > 1, frame.height > 1 else { return nil }
         let screen = UIScreen.main.bounds
         return frame.intersects(screen) ? frame : nil
     }
@@ -60,6 +72,21 @@ struct LaunchSourceReader: View {
     }
 }
 
+/// Records the view it is the background of, for a cover in a sheet.
+struct LaunchSourceProbe: UIViewRepresentable {
+    let key: String
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        view.isAccessibilityElement = false
+        LaunchSourceFrames.shared.set(view, for: key)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {}
+}
+
 /// A launch or an exit the library takes part in. `LaunchStageWindow` draws
 /// it; the library only leaves the card the cover came from empty meanwhile.
 struct LaunchTransition: Identifiable, Equatable {
@@ -75,6 +102,8 @@ struct LaunchTransition: Identifiable, Equatable {
     let direction: Direction
     /// The `LaunchSourceFrames` key of the card whose cover is on the stage.
     var liftedKey: String?
+    /// Closes the game page the launch came from, once the cover hides it.
+    var closePage: (() -> Void)?
 
     static func == (lhs: LaunchTransition, rhs: LaunchTransition) -> Bool {
         lhs.id == rhs.id && lhs.liftedKey == rhs.liftedKey
@@ -93,7 +122,7 @@ struct LaunchArtwork: View {
 }
 
 /// What the player shows while a game starts and after it ends when no cover
-/// lifted off a card (Reduce Motion, or a launch from a save): the cover
+/// is on the launch stage (Reduce Motion): the cover
 /// filling the portrait screen at first, then, once the scene turns to
 /// landscape, the cover beside the title and a loading bar. The engine's
 /// window fades in over it when the game's first frames are ready.
@@ -274,10 +303,20 @@ private struct LoadingBar: View {
 extension AppModel {
     /// Presents the player. With a card to lift the cover from (and Reduce
     /// Motion off), the cover first floats up over the library and the player
-    /// then appears under it without a slide; otherwise it slides up.
-    func presentPlayer(_ game: GameRecord, from sourceKey: String?) {
+    /// then appears under it without a slide; otherwise it slides up. A cover
+    /// that is out of sight fades in instead of lifting off.
+    func presentPlayer(_ game: GameRecord, from sourceKey: String?, closing closePage: (() -> Void)? = nil) {
         guard !UIAccessibility.isReduceMotionEnabled else {
-            player = game
+            guard let closePage else {
+                player = game
+                return
+            }
+            closePage()
+            Task { @MainActor in
+                // The player can't be presented while the page still is.
+                await LaunchStageWindow.waitForSheet()
+                player = game
+            }
             return
         }
         LaunchStageWindow.shared.beginLaunch(from: sourceKey)
@@ -287,27 +326,43 @@ extension AppModel {
             Task { @MainActor in await prepareStage(for: game, slot: nil) }
             return
         }
-        let transition = LaunchTransition(game: game, direction: .entering)
+        let transition = LaunchTransition(game: game, direction: .entering, closePage: closePage)
         launchTransition = transition
         Task { @MainActor in
             await prepareStage(for: game, slot: LaunchSourceFrames.shared.frame(for: sourceKey)?.size)
             guard launchTransition?.id == transition.id else { return }
             // Read after the wait: the library may have scrolled.
-            guard let spot = launchSpot(sourceKey, game: game),
-                  LaunchStageWindow.shared.lift(from: spot, covered: { [weak self] in
-                      self?.coverDidLift(transition)
-                  })
-            else {
+            let spot = launchSpot(sourceKey, game: game)
+            guard LaunchStageWindow.shared.lift(from: spot, covered: { [weak self] in
+                self?.coverDidLift(transition)
+            }) else {
                 coverDidLift(transition)
                 return
             }
-            launchTransition?.liftedKey = sourceKey
+            if spot != nil { launchTransition?.liftedKey = sourceKey }
         }
     }
 
-    /// The stage now hides the library: present the player underneath it.
+    /// The stage now hides the library: present the player underneath it,
+    /// after the game page the launch came from is gone.
     func coverDidLift(_ transition: LaunchTransition) {
         guard launchTransition?.id == transition.id else { return }
+        guard let closePage = launchTransition?.closePage else {
+            showPlayer(transition)
+            return
+        }
+        launchTransition?.closePage = nil
+        var instant = Transaction()
+        instant.disablesAnimations = true
+        withTransaction(instant) { closePage() }
+        Task { @MainActor in
+            await LaunchStageWindow.waitForSheet()
+            guard launchTransition?.id == transition.id else { return }
+            showPlayer(transition)
+        }
+    }
+
+    private func showPlayer(_ transition: LaunchTransition) {
         var instant = Transaction()
         instant.disablesAnimations = true
         withTransaction(instant) { player = transition.game }
@@ -388,6 +443,15 @@ extension AppModel {
         guard seen >= 0.5 else { return nil }
         if key == LaunchSourceFrames.heroKey {
             return LaunchSpot(frame: frame, dissolves: true)
+        }
+        if key == LaunchSourceFrames.pagePosterKey {
+            return LaunchSpot(frame: frame, topRadius: 12)
+        }
+        if key == LaunchSourceFrames.pageBannerKey {
+            // Its top corners are the sheet's.
+            var radius: CGFloat = 10
+            if #available(iOS 26.0, *) { radius = 38 }
+            return LaunchSpot(frame: frame, topRadius: radius, squareBottom: true, fadesIn: true)
         }
         var spot = LaunchSpot(
             frame: frame,

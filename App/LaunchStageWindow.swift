@@ -94,6 +94,8 @@ struct LaunchSpot: Equatable {
     /// The cover dissolves as it lands instead of being swapped for the card:
     /// the hero draws it with soft edges, and bars cut into some cards.
     var dissolves = false
+    /// The cover fades in before it moves, since buttons lie over it there.
+    var fadesIn = false
 }
 
 /// What the stage draws.
@@ -172,9 +174,10 @@ final class LaunchStageWindow {
 
     // MARK: Launch
 
-    /// Lifts the cover off `spot`. `covered` runs once the library is hidden.
-    /// False when there is no window to start from.
-    func lift(from spot: LaunchSpot, covered: @escaping @MainActor () -> Void) -> Bool {
+    /// Lifts the cover off `spot`, or fades it in when there is none.
+    /// `covered` runs once the library is hidden. False when there is no
+    /// window to start from.
+    func lift(from spot: LaunchSpot?, covered: @escaping @MainActor () -> Void) -> Bool {
         guard let artwork, let host = Self.libraryWindow(), let scene = host.windowScene else { return false }
         remove()
         self.host = host
@@ -183,12 +186,29 @@ final class LaunchStageWindow {
         // Taps must not reach the library under the moving cover.
         window?.isUserInteractionEnabled = true
         let stage = controller.stage
-        stage.place(.card(spot))
         stage.backdrop.alpha = 0
-        recede(host, away: true, duration: Self.liftDuration)
+        // Behind a sheet the system already shrinks the library.
+        if host.rootViewController?.presentedViewController == nil {
+            recede(host, away: true, duration: Self.liftDuration)
+        }
 
         stage.setShadow(1, duration: 0.3)
-        Self.spring(Self.liftDuration) { stage.place(.resting) }
+        if let spot {
+            stage.place(.card(spot))
+            if spot.fadesIn {
+                stage.holder.alpha = 0
+                UIView.animate(withDuration: 0.14) { stage.holder.alpha = 1 }
+            }
+            Self.spring(Self.liftDuration) { stage.place(.resting) }
+        } else {
+            stage.place(.resting)
+            stage.holder.alpha = 0
+            stage.holder.transform = CGAffineTransform(scaleX: 0.92, y: 0.92)
+            Self.spring(Self.liftDuration) { stage.holder.transform = .identity }
+            UIView.animate(withDuration: 0.38, delay: 0, options: [.curveEaseInOut]) {
+                stage.holder.alpha = 1
+            }
+        }
         UIView.animate(withDuration: 0.38, delay: 0.06, options: [.curveEaseInOut]) {
             stage.backdrop.alpha = 1
         }
@@ -341,6 +361,14 @@ final class LaunchStageWindow {
             guard current == self.generation else { return }
             self.remove()
             self.artwork = nil
+        }
+    }
+
+    /// Waits, a second at most, until no sheet is over the library.
+    static func waitForSheet() async {
+        for _ in 0..<60 {
+            guard libraryWindow()?.rootViewController?.presentedViewController != nil else { return }
+            await pause(0.016)
         }
     }
 
