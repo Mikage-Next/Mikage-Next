@@ -80,10 +80,17 @@ final class CoverCache: ObservableObject {
         let cacheKey = key(url, pixels: pixels)
         if let hit = cache.object(forKey: cacheKey) { return hit }
 
-        let decoded = await withCheckedContinuation { continuation in
-            queue.async {
-                continuation.resume(returning: Self.thumbnail(at: url, maxPixels: pixels))
+        // Covers decode one at a time. After a fast scroll, the ones now on
+        // screen must not wait behind every one that went past.
+        let request = Cancellation()
+        let decoded: UIImage? = await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                queue.async {
+                    continuation.resume(returning: request.isCancelled ? nil : Self.thumbnail(at: url, maxPixels: pixels))
+                }
             }
+        } onCancel: {
+            request.cancel()
         }
         guard let decoded else { return nil }
         cache.setObject(decoded, forKey: cacheKey, cost: Self.byteCost(of: decoded))
@@ -309,6 +316,24 @@ final class CoverCache: ObservableObject {
             source, 0, options as CFDictionary
         ) else { return nil }
         return UIImage(cgImage: thumbnail)
+    }
+}
+
+/// Whether the view that asked for a cover has gone.
+private final class Cancellation: @unchecked Sendable {
+    private let lock = NSLock()
+    private var cancelled = false
+
+    var isCancelled: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return cancelled
+    }
+
+    func cancel() {
+        lock.lock()
+        defer { lock.unlock() }
+        cancelled = true
     }
 }
 

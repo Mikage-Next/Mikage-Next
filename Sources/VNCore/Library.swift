@@ -448,8 +448,16 @@ public struct LibraryRepository: Sendable {
                 // A folder the library already knows keeps its engine (it may
                 // have been chosen by hand) unless its files now say another.
                 // An unknown folder is a game only if an engine recognizes it.
-                let detected = try GameScanner.detectEngines(in: child)
                 let known = existingByKey[recordKey]
+                // A playable game whose folder is as last scanned keeps its
+                // engine without asking every engine again: that lists the
+                // folder over and over, on each return to the app.
+                let unchanged = known.map {
+                    $0.availability == .ready && $0.sizeMeasuredAt != nil
+                        && $0.sizeMeasuredAt == (try? child.resourceValues(forKeys: [.contentModificationDateKey]))?
+                            .contentModificationDate
+                } ?? false
+                let detected = unchanged ? [] : try GameScanner.detectEngines(in: child)
                 let engine: EngineID
                 if let known, detected.isEmpty || detected.contains(known.engine) {
                     engine = known.engine

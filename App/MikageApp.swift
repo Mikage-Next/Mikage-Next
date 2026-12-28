@@ -749,9 +749,11 @@ final class AppModel: ObservableObject {
     }
 
     private func apply(_ snapshot: LibrarySnapshot) {
-        // A scan is when files can have come or gone under the same names.
-        coverURLs.removeAll()
-        games = snapshot.active
-        missingGames = snapshot.missing
+        // A scan is when art that wasn't found can have arrived.
+        coverURLs = coverURLs.filter { $0.value != nil }
+        // Nearly every return to the app finds nothing new, and publishing the
+        // same games would still sort and draw the whole library again.
+        if games != snapshot.active { games = snapshot.active }
+        if missingGames != snapshot.missing { missingGames = snapshot.missing }
     }
 }
