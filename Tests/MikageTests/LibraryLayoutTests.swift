@@ -40,10 +40,10 @@ final class LibraryLayoutTests: XCTestCase {
     }
 
     func testMasonryColumnsMatchTheFrames() {
-        let heights: [(CGFloat) -> CGFloat] = [100, 40, 40, 40].map { height in { _ in height } }
+        let heights: [(CGFloat) -> CGFloat] = [100, 40, 40, 40, 40].map { height in { _ in height } }
         XCTAssertEqual(
             MasonryLayout.columns(width: 310, count: 2, spacing: 10, heights: heights),
-            [[0, 3], [1, 2]]
+            [[0, 4], [1, 2, 3]]
         )
     }
 
