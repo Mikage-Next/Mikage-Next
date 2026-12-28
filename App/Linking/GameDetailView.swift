@@ -146,7 +146,8 @@ struct GameDetailView: View {
                     moreMenu
                 }
                 .padding(.horizontal, 16)
-                .padding(.top, 58)
+                // The page is a sheet, so it already starts below the status bar.
+                .padding(.top, 16)
                 .environment(\.colorScheme, .dark)
             }
     }

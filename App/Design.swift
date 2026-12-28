@@ -98,9 +98,14 @@ struct RoundButton: View {
             Label(label, systemImage: symbol)
                 .labelStyle(.iconOnly)
                 .font(.title3.weight(.medium))
+                .foregroundStyle(.tint)
                 .frame(width: 44, height: 44)
+                .contentShape(Circle())
         }
-        .nativeGlassButtonStyle()
+        // The glass button style pads its label, which made this larger than
+        // the 44-point buttons beside it.
+        .buttonStyle(.plain)
+        .nativeGlassCapsule()
         .accessibilityLabel(label)
     }
 }

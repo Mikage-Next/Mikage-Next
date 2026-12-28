@@ -125,6 +125,8 @@ struct LibraryView: View {
     @State private var showMissingGames = false
     @State private var showScreenshots = false
     @State private var showFilter = false
+    @State private var pulledToRefresh = false
+    @Environment(\.colorScheme) private var colorScheme
 
     private var regular: Bool { sizeClass == .regular }
 
@@ -136,10 +138,11 @@ struct LibraryView: View {
          UTType("org.7-zip.7-zip-archive") ?? UTType(importedAs: "org.7-zip.7-zip-archive")]
     }
 
-    private var progressRowText: LocalizedStringKey {
-        if model.importing { return "Copying game files…" }
-        if model.archiveReading != nil { return "Reading archive…" }
-        return "Scanning game folders…"
+    private var activity: LibraryActivity? {
+        if model.importing { return .importing }
+        if model.archiveReading != nil { return .readingArchive }
+        // Pulling down has its own spinner.
+        return model.scanning && !pulledToRefresh ? .scanning : nil
     }
 
     /// Everything that is not waiting on an engine runtime. Games with a broken
@@ -203,14 +206,6 @@ struct LibraryView: View {
                         }
 
                         VStack(alignment: .leading, spacing: 12) {
-                            if model.importing || model.scanning || model.archiveReading != nil {
-                                HStack {
-                                    ProgressView()
-                                    Text(progressRowText)
-                                }
-                                .font(.subheadline)
-                            }
-
                             if model.displayedGames.isEmpty && model.extraction == nil {
                                 emptyLibrary
                             } else {
@@ -223,7 +218,9 @@ struct LibraryView: View {
                     }
                 }
                 .refreshable {
+                    pulledToRefresh = true
                     await model.refreshLibrary()
+                    pulledToRefresh = false
                 }
                 // Content runs under the status bar and the pinned header.
                 .ignoresSafeArea(edges: .top)
@@ -310,7 +307,7 @@ struct LibraryView: View {
                 Text("Library")
                     .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
-                Group {
+                LibraryActivityLine(activity: activity) {
                     if model.libraryFilter.isActive {
                         Text("\(model.libraryFilteredGames.count) of \(model.displayedGames.count) games")
                     } else {
@@ -343,7 +340,7 @@ struct LibraryView: View {
                 Button {
                     showMissingGames = true
                 } label: {
-                    Image(systemName: "exclamationmark.folder")
+                    Image(systemName: "questionmark.folder")
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
@@ -377,46 +374,8 @@ struct LibraryView: View {
     }
 
     private var viewMenu: some View {
-        Menu {
-            Section("Layout") {
-                Picker("Layout", selection: $model.settings.listLayout) {
-                    Label("Grid", systemImage: "square.grid.2x2").tag(false)
-                    Label("List", systemImage: "list.bullet").tag(true)
-                }
-            }
-            if !model.settings.listLayout {
-                Section("Covers") {
-                    Picker("Cover Layout", selection: $model.settings.coverLayout) {
-                        ForEach(CoverLayout.allCases, id: \.self) { layout in
-                            // Two Texts render as a title and subtitle in a menu.
-                            VStack {
-                                Text(layout.displayName)
-                                Text(layout.menuSubtitle)
-                            }
-                            .tag(layout)
-                        }
-                    }
-                }
-            }
-            Section("Sort By") {
-                Picker("Sort By", selection: $model.settings.sort) {
-                    ForEach(LibrarySort.allCases, id: \.self) {
-                        Text($0.displayName).tag($0)
-                    }
-                }
-            }
-            Section {
-                Button { showScreenshots = true } label: {
-                    Label("Screenshots", systemImage: "photo.on.rectangle.angled")
-                }
-            }
-        } label: {
-            Label("View & Sort", systemImage: "ellipsis")
-                .labelStyle(.iconOnly)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel("View & Sort")
+        LibraryViewMenu(model: model, appearance: colorScheme) { showScreenshots = true }
+            .frame(width: 44, height: 44)
     }
 
     private var importMenu: some View {

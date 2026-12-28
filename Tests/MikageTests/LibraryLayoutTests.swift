@@ -58,7 +58,7 @@ final class LibraryLayoutTests: XCTestCase {
         let decoded = try JSONDecoder().decode(PlayerSettings.self, from: Data(#"{"coverLayout":"shelf"}"#.utf8))
         XCTAssertEqual(decoded.coverLayout, .masonry)
         let original = try JSONDecoder().decode(PlayerSettings.self, from: Data(#"{"coverLayout":"original"}"#.utf8))
-        XCTAssertEqual(original.coverLayout, .original, "a stored choice is kept")
+        XCTAssertEqual(original.coverLayout, .adaptive, "the removed Original layout becomes Adaptive")
     }
 }
 

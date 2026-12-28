@@ -232,38 +232,39 @@ enum LibrarySort: String, StoredSetting {
         case .size: return String(localized: "Size")
         }
     }
+
+    /// SF Symbol beside the name in the Library menu.
+    var symbol: String {
+        switch self {
+        case .recentlyPlayed: return "clock.arrow.circlepath"
+        case .dateAdded: return "calendar.badge.plus"
+        case .title: return "textformat.abc"
+        case .size: return "internaldrive"
+        }
+    }
 }
 
 /// How library cards fit covers of different shapes: box art is often
 /// portrait (up to 9:16), older games 4:3, newer ones 16:9.
 enum CoverLayout: String, StoredSetting {
-    /// 16:9 cards, every cover cropped to fill around its center.
-    case original
     /// 16:9 cards. Portrait covers show whole over a blurred copy of
     /// themselves; wider ones are cropped around their subject.
     case adaptive
     /// Each card takes its cover's own shape, in columns.
     case masonry
 
-    static let legacyValues: [String: Self] = [:]
+    static let legacyValues: [String: Self] = [
+        // Same 16:9 cards, every cover cropped around its center.
+        "original": .adaptive
+    ]
     static let storageDefault: Self = .masonry
 
     init(from decoder: Decoder) throws { self = try Self.decodeLenient(from: decoder) }
 
     var displayName: String {
         switch self {
-        case .original: return String(localized: "Original")
         case .adaptive: return String(localized: "Adaptive")
         case .masonry: return String(localized: "Masonry")
-        }
-    }
-
-    /// A short description shown under the name in the Library menu.
-    var menuSubtitle: String {
-        switch self {
-        case .original: return String(localized: "Fill 16:9, crop the center")
-        case .adaptive: return String(localized: "Show portrait covers whole")
-        case .masonry: return String(localized: "Each card takes its cover’s shape")
         }
     }
 }
