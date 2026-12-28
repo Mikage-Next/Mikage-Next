@@ -491,6 +491,8 @@ final class AppModelTests: XCTestCase {
             await operation()
             finished.fulfill()
         }
-        wait(for: [finished], timeout: 10)
+        // The simulator can hold the main thread well over 10 s the first time it
+        // draws the launch stage an earlier test put up.
+        wait(for: [finished], timeout: 60)
     }
 }
