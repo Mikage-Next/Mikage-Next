@@ -366,7 +366,8 @@ final class LaunchStageWindow {
 
     /// Waits, a second at most, until no sheet is over the library.
     static func waitForSheet() async {
-        for _ in 0..<60 {
+        let deadline = Date().addingTimeInterval(1)
+        while Date() < deadline {
             guard libraryWindow()?.rootViewController?.presentedViewController != nil else { return }
             await pause(0.016)
         }

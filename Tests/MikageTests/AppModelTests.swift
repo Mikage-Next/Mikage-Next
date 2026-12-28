@@ -338,7 +338,13 @@ final class AppModelTests: XCTestCase {
 
         model.coverDidLift(transition)
         XCTAssertEqual(closed, 1)
-        settle { try? await Task.sleep(nanoseconds: 1_200_000_000) }
+        // On a fresh simulator the host app shows its welcome guide, a sheet
+        // too, so the player comes only after the full wait for sheets.
+        settle {
+            for _ in 0..<200 where model.player == nil {
+                try? await Task.sleep(nanoseconds: 50_000_000)
+            }
+        }
         XCTAssertEqual(model.player?.id, game.id)
         XCTAssertEqual(closed, 1)
         model.closePlayer(game)
