@@ -375,9 +375,95 @@ void testSharedSentinelsAndLoop() {
     f.step(30); const float a = f.ref(shape)->currCoordx;
     second.progress(30, f.root, secondLimit);
     check(near(a, -45) && near(second._mainMotionRef->getNodeRef(shape)->currCoordx, -15), "interpolated sentinels isolate viewports");
-    f.motion.loopTime = 60; f.step(90); check(near(a, f.ref(shape)->currCoordx), "motion loop still advances and wraps");
+    f.motion.loopTime = 0; f.step(90); check(near(a, f.ref(shape)->currCoordx), "motion loop still advances and wraps");
     f.step(5); const float repeated = f.ref(shape)->currCoordx; f.step(5);
     check(near(repeated, f.ref(shape)->currCoordx), "repeated animated tick yields unchanged pose");
+}
+
+// Looping, sub-motion start times, easing curves and paths, as motionplayer.dll.
+void testMotionTiming() {
+    Fixture f; f.file.isMotion = true;
+    auto* shape = f.node("intro"); f.next(shape, 100, 100);
+    f.motion.lastTime = 100; f.motion.loopTime = 60;
+    f.step(50); check(near(f.ref(shape)->currCoordx, 50), "intro plays once");
+    f.step(130); check(near(f.ref(shape)->currCoordx, 90), "loop returns to loopTime, not to the start");
+
+    Fixture g; g.file.isMotion = true; g.motion.lastTime = 1; g.motion.loopTime = 0;
+    g.submotion.lastTime = 90; g.submotion.loopTime = 0;
+    auto* instance = g.node("instance", "motion/chara/sub");
+    auto* sub = g.node("animated", "shape/rect", nullptr, &g.submotion); g.next(sub, 90, 90);
+    g.step(30);
+    check(near(g.ref(instance)->currentMtnRef->getNodeRef(sub)->currCoordx, 30),
+          "looping sub-motion runs under a 1-frame parent");
+
+    Fixture h; h.file.isMotion = true; h.motion.lastTime = 100; h.submotion.lastTime = 100;
+    auto* holder = h.node("holder", "motion/chara/sub");
+    h.next(holder, 40, 0)->type = 3;
+    auto* moving = h.node("moving", "shape/rect", nullptr, &h.submotion); h.next(moving, 100, 100);
+    h.step(45);
+    const auto at = [&] { return h.ref(holder)->currentMtnRef->getNodeRef(moving)->currCoordx; };
+    check(near(at(), 5), "a sub-motion starts at its keyframe");
+    holder->frameList[1]->timeOffset = 40; h.step(45);
+    check(near(at(), 45), "timeOffset carries a sub-motion on across keyframes");
+
+    Fixture k; k.file.isMotion = true; k.motion.lastTime = 100;
+    auto* eased = k.node("eased"); auto* end = k.next(eased, 10, 100); (void)end;
+    auto curves = std::make_shared<EmoteFrameCurves>();
+    curves->coord.x = {0, 1.0 / 3, 2.0 / 3, 1}; curves->coord.y = {0, 0, 0, 1};
+    eased->frameList[0]->curves = curves; k.step(5);
+    check(std::abs(k.ref(eased)->currCoordx - 12.5f) < 1e-3f, "coordinate easing curve applies");
+    auto path = std::make_shared<EmoteFrameCurves>();
+    path->path.x = {0, 1.0 / 3, 2.0 / 3, 1}; path->path.y = {0, 1, 1, 0}; path->path.t = {0, 1};
+    eased->frameList[0]->curves = path; k.step(5);
+    check(std::abs(k.ref(eased)->currCoordx - 50) < 1e-3f && std::abs(k.ref(eased)->currCoordy - 75) < 1e-3f,
+          "path bends the movement");
+}
+
+void testParticles() {
+    Fixture f; f.file.isMotion = true;
+    f.motion.lastTime = 30; f.motion.loopTime = 0;
+    f.submotion.lastTime = 20; f.submotion.loopTime = -1;
+    auto* dot = f.node("dot", "shape/rect", nullptr, &f.submotion); f.next(dot, 20, 0);
+    auto* layer = f.node("emitter", "particle/point");
+    layer->type = 4;
+    auto settings = std::make_shared<EmoteEmitterSettings>();
+    settings->maxNum = 3; settings->motions = {"motion/chara/sub"};
+    layer->emitter = settings;
+    auto burst = std::make_shared<EmoteEmitterFrame>();
+    burst->trigger = 1; burst->fmin = burst->fmax = 2; burst->vmin = burst->vmax = 1.5;
+    layer->frameList[0]->particle = burst; layer->frameList[0]->coordX = 10;
+    const auto at = [&](float tick) { f.engine.controlTick = tick; f.step(tick); };
+    const auto flying = [&]() -> const std::vector<EmoteParticle>& { return f.ref(layer)->_emitter->particles; };
+
+    at(0);
+    check(flying().size() == 2 && near(flying()[0].x, 10) && near(flying()[0].y, 0), "a keyframe bursts particles at the layer");
+    check(f.engine.particlesLive, "live particles keep the picture changing");
+    at(0);
+    check(flying().size() == 2 && flying()[0].age == 0, "drawing the same moment again emits and moves nothing");
+    at(10);
+    check(flying().size() == 2 && near(flying()[0].x, 25) && near(flying()[0].age, 10), "particles fly at their speed");
+    check(near(flying()[0].motion->getNodeRef(dot)->currTick, 10), "a particle's motion runs on its age");
+    const auto& drawn = f.engine._mainMotionRef->drawNodes();
+    check(std::find(drawn.begin(), drawn.end(), flying()[1].motion->getNodeRef(dot)) != drawn.end(), "particles are drawn");
+    at(21);
+    check(flying().empty(), "a finished one-shot motion removes its particle");
+    at(31);
+    check(flying().size() == 2, "looping back bursts again");
+    at(32); at(61);
+    check(flying().size() == 2, "old particles finish and new ones replace them");
+    f.submotion.loopTime = 0; at(89); at(91);
+    check(flying().size() == 3, "particleMaxNum drops the oldest");
+    at(0);
+    check(flying().size() == 2, "setting the clock back starts over");
+
+    Fixture g; g.file.isMotion = true; g.motion.lastTime = 1000;
+    g.submotion.lastTime = 1000; g.submotion.loopTime = 0;
+    g.node("dot", "shape/rect", nullptr, &g.submotion);
+    auto* steady = g.node("emitter", "particle/point"); steady->type = 4; steady->emitter = settings;
+    auto rate = std::make_shared<EmoteEmitterFrame>(); rate->fmin = rate->fmax = 6;
+    steady->frameList[0]->particle = rate;
+    for (int tick = 0; tick <= 25; ++tick) { g.engine.controlTick = tick; g.step(float(tick)); }
+    check(g.ref(steady)->_emitter->particles.size() == 2, "a steady emitter keeps its rate");
 }
 
 void testIconAndGPU() {
@@ -514,7 +600,7 @@ int main() {
     try {
         testLazyShapeGeometry(); testMaskPrepass(); testSharedChain(); testPhysicsSample();
         testStaticAndDependencies(); testParentAndSubmotion(); testVariablesAndIsolation();
-        testSharedSentinelsAndLoop(); testIconAndGPU(); testDeepGPUChain(); testDrawOrder(); testEarlySeek(); testSourceResolution(); testCoverage();
+        testSharedSentinelsAndLoop(); testMotionTiming(); testParticles(); testIconAndGPU(); testDeepGPUChain(); testDrawOrder(); testEarlySeek(); testSourceResolution(); testCoverage();
         std::cout << "Production node/geometry: " << checks << " checks passed\n";
         return 0;
     } catch (const std::exception& error) { std::cerr << "FAIL: " << error.what() << '\n'; return 1; }

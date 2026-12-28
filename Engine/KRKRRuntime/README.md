@@ -4,8 +4,8 @@ Mikage Next builds KRKRSDL3 as an embeddable iOS dynamic framework instead of us
 
 Pinned inputs:
 
-- `krkrsdl3_build` fork submodule: `8c61a3dffa2438a5c2e25f6fb104b053de15ba53` (`Mikage-Next/krkrsdl3_build`, branch `mikage`)
-- nested `krkrsdl3` core submodule: `70f3f1cc7a84b4a0bc27dcac8b213be7104be34d` (`Mikage-Next/krkrsdl3`, branch `mikage`)
+- `krkrsdl3_build` fork submodule: `64971f0dc5033d1ed7f4fb7af242eb617f667dee` (`Mikage-Next/krkrsdl3_build`, branch `mikage`)
+- nested `krkrsdl3` core submodule: `a13f8127e22617fdd9b01eb6631dff6102fda69d` (`Mikage-Next/krkrsdl3`, branch `mikage`)
 - vcpkg baseline: `8e8dfb4ba483886936ded5ca201b500b8d8b0096`
 - shared SDL3 submodule `Engine/SDL3/Source`: `release-3.4.12` (`f87239e71e42da91ca317a12eefb82cfbf3393eb`), the same SDL release vcpkg provides at that baseline
 
