@@ -45,6 +45,14 @@ final class CoverCache: ObservableObject {
         return cache
     }()
 
+    /// Blurred copies of whole covers, keyed by path. Each is tens of
+    /// kilobytes, whatever size it is drawn at.
+    private let blurredCache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 400
+        return cache
+    }()
+
     /// Width over height of each cover file, read from its header. A plain
     /// dictionary, not an `NSCache`: Masonry lays cards out from these and
     /// reads them only when the covers change, so an entry evicted under
@@ -107,6 +115,7 @@ final class CoverCache: ObservableObject {
         cache.removeAllObjects()
         heroCache.removeAllObjects()
         cardCache.removeAllObjects()
+        blurredCache.removeAllObjects()
         aspectLock.lock()
         aspects.removeAll()
         aspectLock.unlock()
@@ -115,6 +124,42 @@ final class CoverCache: ObservableObject {
         } else {
             DispatchQueue.main.async { self.generation += 1 }
         }
+    }
+
+    // MARK: Blurred covers
+
+    /// Returns an already-blurred cover, if any.
+    func cachedBlurred(_ url: URL) -> UIImage? {
+        blurredCache.object(forKey: url.path as NSString)
+    }
+
+    /// The whole cover blurred until only its colors are left, for one the
+    /// player hasn't chosen to see. Blurred once from a small copy, so a
+    /// library full of them scrolls like any other.
+    func blurred(_ url: URL) async -> UIImage? {
+        if let hit = cachedBlurred(url) { return hit }
+        let request = Cancellation()
+        let image: UIImage? = await withTaskCancellationHandler {
+            await withCheckedContinuation { continuation in
+                queue.async {
+                    continuation.resume(returning: request.isCancelled ? nil : self.blurredCopy(of: url))
+                }
+            }
+        } onCancel: {
+            request.cancel()
+        }
+        if let image { blurredCache.setObject(image, forKey: url.path as NSString) }
+        return image
+    }
+
+    private func blurredCopy(of url: URL) -> UIImage? {
+        guard let cover = Self.thumbnail(at: url, maxPixels: 160)?.cgImage else { return nil }
+        let input = CIImage(cgImage: cover)
+        let blurred = input
+            .clampedToExtent()
+            .applyingGaussianBlur(sigma: 0.17 * min(input.extent.width, input.extent.height))
+            .cropped(to: input.extent)
+        return ciContext.createCGImage(blurred, from: input.extent).map { UIImage(cgImage: $0) }
     }
 
     /// The continue card's cover with its derived backdrop: a small,

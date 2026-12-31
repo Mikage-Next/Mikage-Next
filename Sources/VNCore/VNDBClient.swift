@@ -19,10 +19,8 @@ public struct VNDBVisualNovel: Decodable, Equatable, Sendable {
         public var violence: Double?
         public var dims: [Int]?
 
-        /// Explicit images count as sensitive. Suggestive is the norm for
-        /// these games' covers, and hiding it left most games without one.
-        public var isSensitive: Bool {
-            (sexual ?? 0) >= 1.5 || (violence ?? 0) >= 1.5
+        public var rating: ImageRating? {
+            ImageRating(sexual: sexual, violence: violence)
         }
 
         public var candidate: ArtworkCandidate {
@@ -30,7 +28,7 @@ public struct VNDBVisualNovel: Decodable, Equatable, Sendable {
             if let dims, dims.count == 2, dims[1] > 0 {
                 aspect = Double(dims[0]) / Double(dims[1])
             }
-            return ArtworkCandidate(url: url, sensitive: isSensitive, aspectRatio: aspect)
+            return ArtworkCandidate(url: url, rating: rating, aspectRatio: aspect)
         }
     }
 

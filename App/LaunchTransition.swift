@@ -216,7 +216,7 @@ struct LaunchStage: View {
     @ViewBuilder
     private var cover: some View {
         if let artwork {
-            Image(uiImage: artwork.cover)
+            Image(uiImage: model.isCoverConcealed(game) ? artwork.blurred : artwork.cover)
                 .resizable()
                 .scaledToFit()
                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -459,7 +459,7 @@ extension AppModel {
             squareBottom: !settings.listLayout,
             dissolves: seen < 0.98
         )
-        if settings.coverLayout == .adaptive, let url = coverURL(game),
+        if settings.coverLayout == .adaptive, !isCoverConcealed(game), let url = coverURL(game),
            let artwork = CoverCache.shared.cachedCardArtwork(url, size: frame.size, scale: UIScreen.main.scale) {
             if artwork.backdrop != nil {
                 // Shown whole over its blurred copy: only the cover moves.
@@ -493,6 +493,15 @@ extension AppModel {
             return
         }
         let covers = CoverCache.shared
+        if isCoverConcealed(game) {
+            // Blurred in the library, so blurred on the stage too.
+            if let cover = await covers.blurred(url) {
+                stage.setArtwork(LaunchStageArtwork(title: title, cover: cover, backdrop: blurs ? cover : nil))
+            } else if let cover = generatedCover(game, slot: slot, scale: scale) {
+                stage.setArtwork(LaunchStageArtwork(title: title, cover: cover, backdrop: nil))
+            }
+            return
+        }
         if let hero = covers.cachedHeroArtwork(url, size: size, scale: scale) {
             stage.setArtwork(LaunchStageArtwork(title: title, cover: hero.cover, backdrop: blurs ? hero.blurred : nil))
             return

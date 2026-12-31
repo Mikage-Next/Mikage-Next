@@ -394,6 +394,7 @@ extension AppModel {
         }
         let updated = updateRecord(game.id) { record in
             var link = replacesLink ? GameLink() : (record.link ?? GameLink())
+            link.keepRatings()
             link.vndbID = linkedVNDB
             link.bangumiID = linkedBangumi
             link.metadata = metadata
@@ -464,6 +465,12 @@ extension AppModel {
             var metadata = link.metadata
             metadata.overlay(nextmoe: work)
             if metadata.isComplete {
+                // VNDB rates its screenshots; details saved before ratings
+                // were lack that. Tried again next time if VNDB is out of reach.
+                if metadata.isStale, let id = link.vndbID,
+                   let novel = try? await vndbClient().visualNovel(id: id) {
+                    metadata.takeImages(from: novel)
+                }
                 save(metadata, lookup: lookup, for: game.id, link: link)
                 await refreshArtwork(for: game.id)
                 return
@@ -497,6 +504,7 @@ extension AppModel {
     private static func apply(_ metadata: LinkedMetadata, lookup: NextMoeLookup, link: GameLink, to record: inout GameRecord) {
         // The link may have changed while the details loaded.
         guard record.link?.vndbID == link.vndbID, record.link?.bangumiID == link.bangumiID else { return }
+        record.link?.keepRatings()
         record.link?.metadata = metadata
         if case .found(let work) = lookup {
             record.link?.nextmoeWorkID = work.id
@@ -639,6 +647,7 @@ extension AppModel {
         updateRecord(id) { record in
             guard record.link?.bangumiID == bangumiID, record.link?.vndbID == nil else { return }
             record.link?.vndbID = novel.id
+            record.link?.keepRatings()
             record.link?.metadata = LinkedMetadata.merged(vndb: novel, bangumi: subject, vndbRank: rank)
         }
         // Fresh details, NextMoe's included, and the artwork.
@@ -651,9 +660,8 @@ extension AppModel {
     /// True when the art the settings call for is not on disk, such as
     /// after a download failed.
     private func needsArtwork(_ link: GameLink) -> Bool {
-        let hide = settings.hideSensitiveImages
-        let wantsPoster = link.metadata.poster(hidingSensitive: hide)?.url
-        let wantsBanner = link.bannerChoice ?? link.metadata.banner(hidingSensitive: hide)?.url
+        let wantsPoster = link.metadata.poster(blur: settings.blurImages)?.url
+        let wantsBanner = link.bannerChoice ?? link.metadata.banner(blur: settings.blurImages)?.url
         return (wantsPoster != nil && repository.artworkURL(named: link.posterName) == nil)
             || (wantsBanner != nil && repository.artworkURL(named: link.bannerName) == nil)
     }
@@ -735,10 +743,9 @@ extension AppModel {
     @discardableResult
     func refreshArtwork(for id: UUID) async -> String? {
         guard let link = record(id)?.link else { return nil }
-        let hide = settings.hideSensitiveImages
         // The details page's cover is the service's own and never chosen.
-        let poster = link.metadata.poster(hidingSensitive: hide)?.url
-        let banner = link.bannerChoice ?? link.metadata.banner(hidingSensitive: hide)?.url
+        let poster = link.metadata.poster(blur: settings.blurImages)?.url
+        let banner = link.bannerChoice ?? link.metadata.banner(blur: settings.blurImages)?.url
 
         var posterName = link.posterName
         var bannerName = link.bannerName
@@ -770,10 +777,13 @@ extension AppModel {
             // files downloaded; the newer refresh saves its own.
             guard record.link?.vndbID == link.vndbID, record.link?.bangumiID == link.bangumiID,
                   record.link?.bannerChoice == link.bannerChoice else { return }
+            if record.link?.posterSource != posterSource { record.link?.posterRating = nil }
+            if record.link?.bannerSource != bannerSource { record.link?.bannerRating = nil }
             record.link?.posterName = posterName
             record.link?.posterSource = posterSource
             record.link?.bannerName = bannerName
             record.link?.bannerSource = bannerSource
+            record.link?.keepRatings()
             applied = true
         }
         if applied {

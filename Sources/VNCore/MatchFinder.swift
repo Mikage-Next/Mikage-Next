@@ -58,17 +58,20 @@ public struct MatchCandidate: Identifiable, Equatable, Sendable {
         return nil
     }
 
+    /// VNDB's cover comes first because it carries its own rating. Bangumi
+    /// only says whether the game is R18, which most covers are not.
     public var thumbnailURL: String? {
-        bangumi?.thumbnailURL ?? vndb?.image?.url
+        vndb?.image?.url ?? bangumi?.thumbnailURL
+    }
+
+    /// Nil when the thumbnail is Bangumi's, which nobody rated.
+    public var thumbnailRating: ImageRating? {
+        vndb?.image?.rating
     }
 
     /// The developer or brand, from VNDB or else the Bangumi infobox.
     public var studio: String? {
         vndb?.developerNames ?? bangumi?.infoboxValue(for: ["开发", "开发商", "制作", "品牌"])
-    }
-
-    public var thumbnailIsSensitive: Bool {
-        bangumi != nil ? (bangumi?.nsfw ?? false) : (vndb?.image?.isSensitive ?? false)
     }
 }
 

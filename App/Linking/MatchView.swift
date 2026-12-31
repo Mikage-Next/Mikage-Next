@@ -16,6 +16,7 @@ struct MatchView: View {
     @State private var error: String?
     @State private var searchedOnce = false
     @State private var choosingCover = false
+    @StateObject private var revealed = RevealedImages()
 
     var body: some View {
         NavigationStack {
@@ -55,6 +56,7 @@ struct MatchView: View {
             await search()
         }
         .interactiveDismissDisabled(linking)
+        .blursInBackground(revealed)
     }
 
     private var source: some View {
@@ -111,7 +113,12 @@ struct MatchView: View {
     }
 
     private func row(_ candidate: MatchCandidate, best: Bool) -> some View {
-        MatchCandidateRow(candidate: candidate, best: best, selected: selection == candidate.id) {
+        MatchCandidateRow(
+            candidate: candidate,
+            best: best,
+            selected: selection == candidate.id,
+            revealed: revealed
+        ) {
             selection = candidate.id
         }
     }
@@ -200,8 +207,7 @@ struct MatchView: View {
         defer { linking = false }
         do {
             try await model.link(game, to: candidate)
-            let art = model.record(game.id)?.link?.metadata
-                .cardArt(hidingSensitive: model.settings.hideSensitiveImages) ?? []
+            let art = model.record(game.id)?.link?.metadata.cardArt ?? []
             if art.isEmpty {
                 dismiss()
             } else {
@@ -215,20 +221,23 @@ struct MatchView: View {
 
 /// One Bangumi/VNDB search result: thumbnail, titles, studio and sources,
 /// with a check when chosen. Shared by the match sheet and import review.
+/// Tapping a blurred thumbnail shows it; the rest of the row chooses.
 struct MatchCandidateRow: View {
     @EnvironmentObject private var model: AppModel
     let candidate: MatchCandidate
     let best: Bool
     let selected: Bool
+    @ObservedObject var revealed: RevealedImages
     let action: () -> Void
+
+    private var thumbnailID: String { candidate.thumbnailURL ?? "" }
+    private var blurs: Bool { model.settings.blurImages.blurs(candidate.thumbnailRating) }
+    private var concealed: Bool { blurs && !revealed.shows(thumbnailID) }
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                RemoteThumbnail(
-                    url: candidate.thumbnailURL,
-                    blurred: candidate.thumbnailIsSensitive && model.settings.hideSensitiveImages
-                )
+                RemoteThumbnail(url: candidate.thumbnailURL, blurred: concealed)
                 .frame(width: 54, height: 76)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 2) {
@@ -294,6 +303,16 @@ struct MatchCandidateRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
+        .blurAccessibility(blurs: blurs, concealed: concealed) { revealed.toggle(thumbnailID) }
+        .overlay(alignment: .leading) {
+            if blurs {
+                BlurToggle(concealed: concealed, eye: 22, usesWholeImage: true, spoken: false) {
+                    revealed.toggle(thumbnailID)
+                }
+                .frame(width: 54, height: 76)
+                .padding(.leading, 16)
+            }
+        }
     }
 
     private var sources: String {

@@ -1,4 +1,5 @@
 import XCTest
+import SwiftUI
 import UIKit
 @testable import Mikage
 @testable import VNCore
@@ -484,10 +485,73 @@ final class AppModelTests: XCTestCase {
         let model = makeModel()
 
         XCTAssertTrue(model.settings.autoStatus)
-        XCTAssertTrue(model.settings.hideSensitiveImages)
+        XCTAssertEqual(model.settings.blurImages, .explicit)
         XCTAssertEqual(model.settings.titleDisplay, .automatic)
         XCTAssertEqual(model.settings.bannerArt, .screenshot)
         XCTAssertEqual(model.settings.superResolution, .off)
+    }
+
+    func testTheHideSensitiveImagesSwitchBecomesABlurLevel() throws {
+        defaults.set(Data(#"{"hideSensitiveImages":false}"#.utf8), forKey: "settings.v1")
+        XCTAssertEqual(makeModel().settings.blurImages, .off)
+        // The rewritten file has only the new setting.
+        XCTAssertEqual(makeModel().settings.blurImages, .off)
+
+        defaults.set(Data(#"{"hideSensitiveImages":true}"#.utf8), forKey: "settings.v1")
+        let model = makeModel()
+        XCTAssertEqual(model.settings.blurImages, .explicit)
+        model.settings.blurImages = .suggestive
+        XCTAssertEqual(makeModel().settings.blurImages, .suggestive)
+    }
+
+    func testCoversBlurByTheirOwnRatingUnlessThePlayerSaysOtherwise() throws {
+        try addGame(named: "Example")
+        let model = makeModel()
+        _ = try repository.scan()
+        settle { await model.refreshLibrary() }
+        let id = try XCTUnwrap(model.games.first).id
+        try repository.writeArtwork(Data([1]), named: "banner.jpg")
+        model.updateRecord(id) {
+            $0.link = GameLink(
+                metadata: LinkedMetadata(screenshots: [
+                    ArtworkCandidate(url: "shot", rating: .explicit, aspectRatio: 16.0 / 9.0)
+                ]),
+                bannerName: "banner.jpg",
+                bannerSource: "shot"
+            )
+        }
+        func cover() throws -> (art: ArtworkFile, game: GameRecord) {
+            let game = try XCTUnwrap(model.record(id))
+            return (try XCTUnwrap(model.coverArt(game)), game)
+        }
+        let first = try cover()
+        XCTAssertEqual(first.art.rating, .explicit)
+        XCTAssertTrue(model.blurs(first.art, of: first.game))
+        XCTAssertTrue(model.isCoverConcealed(first.game))
+
+        // A tap shows it, without saving anything.
+        let key = RevealedImages.key(first.art, of: first.game)
+        RevealedImages.library.toggle(key)
+        XCTAssertFalse(model.isCoverConcealed(first.game))
+        RevealedImages.library.sceneChanged(to: .inactive)
+        XCTAssertTrue(model.isCoverConcealed(first.game), "the app switcher gets the blurred cover")
+        RevealedImages.library.sceneChanged(to: .active)
+        XCTAssertFalse(model.isCoverConcealed(first.game))
+        RevealedImages.library.sceneChanged(to: .background)
+        RevealedImages.library.sceneChanged(to: .active)
+        XCTAssertTrue(model.isCoverConcealed(first.game))
+
+        // "Always Show Cover" outlives a scan and a relaunch.
+        model.setBlurred(false, first.art, of: first.game)
+        _ = try repository.scan()
+        let reloaded = try XCTUnwrap(makeModel().record(id))
+        XCTAssertFalse(model.blurs(first.art, of: reloaded))
+
+        let shown = try cover()
+        model.setBlurred(true, shown.art, of: shown.game)
+        let blurredAgain = try cover()
+        XCTAssertTrue(model.blurs(blurredAgain.art, of: blurredAgain.game))
+        XCTAssertTrue(blurredAgain.game.blurChoices.isEmpty, "that is what its rating says")
     }
 
     /// Runs a MainActor async call to completion from a synchronous test.

@@ -61,7 +61,6 @@ public struct NextMoeWork: Decodable, Equatable, Sendable {
             self.source = source
         }
 
-        /// Explicit images count as sensitive, as with VNDB's.
         public var candidate: ArtworkCandidate {
             var aspect: Double?
             if let width, let height, height > 0 {
@@ -69,7 +68,7 @@ public struct NextMoeWork: Decodable, Equatable, Sendable {
             }
             return ArtworkCandidate(
                 url: url,
-                sensitive: sexual == "explicit" || violence == "explicit",
+                rating: ImageRating(sexual: sexual, violence: violence),
                 aspectRatio: aspect,
                 aiRedraw: source == "ai_redraw" ? true : nil
             )

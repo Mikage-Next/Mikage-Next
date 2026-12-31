@@ -23,6 +23,7 @@ struct GameDetailView: View {
     @State private var confirmUnlink = false
     @State private var refreshing = false
     @State private var choosingArt = false
+    @ObservedObject private var revealed = RevealedImages.library
     @State private var showingSaves = false
     @State private var savesTab: SavesPatchesTab = .saves
     @State private var savesSummary: SavesSummary?
@@ -134,8 +135,16 @@ struct GameDetailView: View {
 
     // MARK: Banner and titles
 
+    /// One of the page's covers, blurred until it is tapped when it should be.
+    private func picture(_ art: ArtworkFile?) -> some View {
+        let concealed = art.map {
+            model.blurs($0, of: current) && !revealed.shows(RevealedImages.key($0, of: current))
+        } ?? false
+        return ArtworkImage(url: art?.url, blurred: concealed)
+    }
+
     private var banner: some View {
-        ArtworkImage(url: model.coverURL(current))
+        picture(model.coverArt(current))
             .frame(height: 260)
             .frame(maxWidth: .infinity)
             .clipped()
@@ -143,6 +152,7 @@ struct GameDetailView: View {
             // After the cover on the launch stage has faded in over it.
             .animation(.easeOut(duration: 0.12).delay(0.14), value: isLifted(LaunchSourceFrames.pageBannerKey))
             .background(LaunchSourceProbe(key: LaunchSourceFrames.pageBannerKey))
+            .overlay { GameBlurToggle(game: current, art: model.coverArt(current)) }
             .overlay(alignment: .top) {
                 HStack {
                     RoundButton(symbol: "xmark", label: "Close") { dismiss() }
@@ -161,6 +171,7 @@ struct GameDetailView: View {
             Button { showPhotoPicker = true } label: {
                 Label("Change Cover", systemImage: "photo")
             }
+            BlurCoverMenuItem(model: model, game: current)
             if current.link != nil {
                 Button { choosingArt = true } label: {
                     Label("Choose Cover from Bangumi & VNDB", systemImage: "photo.on.rectangle")
@@ -226,7 +237,7 @@ struct GameDetailView: View {
 
     private var titles: some View {
         HStack(alignment: .top, spacing: 16) {
-            ArtworkImage(url: model.posterURL(current))
+            picture(model.posterArt(current))
                 .frame(width: posterSize.width, height: posterSize.height)
                 .animation(.easeOut(duration: 0.2), value: posterSize)
                 .task(id: model.posterURL(current)?.path) {
@@ -237,6 +248,9 @@ struct GameDetailView: View {
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .strokeBorder(Color(uiColor: .systemBackground), lineWidth: 2)
                 )
+                .overlay {
+                    GameBlurToggle(game: current, art: model.posterArt(current), eye: 26, usesWholeImage: true)
+                }
                 .shadow(color: .black.opacity(0.28), radius: 13, y: 10)
                 .opacity(isLifted(LaunchSourceFrames.pagePosterKey) ? 0 : 1)
                 .animation(.easeOut(duration: 0.12), value: isLifted(LaunchSourceFrames.pagePosterKey))

@@ -25,6 +25,7 @@ struct ImportReviewView: View {
     @State private var choices: [UUID: Choice] = [:]
     @State private var searches: [UUID: Search] = [:]
     @State private var queries: [UUID: String] = [:]
+    @StateObject private var revealed = RevealedImages()
 
     private var ids: [UUID] { review.gameIDs }
     private var game: GameRecord? { model.record(ids[index]) }
@@ -64,6 +65,7 @@ struct ImportReviewView: View {
             }
         }
         .task { await searchAll() }
+        .blursInBackground(revealed)
     }
 
     // MARK: One game
@@ -160,7 +162,8 @@ struct ImportReviewView: View {
                     MatchCandidateRow(
                         candidate: candidate,
                         best: i == 0 && MatchFinder.isConfident(candidate),
-                        selected: choices[game.id] == .candidate(candidate.id)
+                        selected: choices[game.id] == .candidate(candidate.id),
+                        revealed: revealed
                     ) {
                         choices[game.id] = .candidate(candidate.id)
                     }
@@ -316,7 +319,8 @@ struct ImportReviewView: View {
                     if let candidate {
                         RemoteThumbnail(
                             url: candidate.thumbnailURL,
-                            blurred: candidate.thumbnailIsSensitive && model.settings.hideSensitiveImages
+                            blurred: model.settings.blurImages.blurs(candidate.thumbnailRating)
+                                && !revealed.shows(candidate.thumbnailURL ?? "")
                         )
                     } else {
                         GeneratedCover(game: game)

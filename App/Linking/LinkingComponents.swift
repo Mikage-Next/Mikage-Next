@@ -82,6 +82,8 @@ struct StatusMenuItems: View {
 struct ArtworkImage: View {
     @Environment(\.displayScale) private var displayScale
     let url: URL?
+    /// Shows a blurred copy instead, and doesn't decode the cover itself.
+    var blurred = false
     @ObservedObject private var covers = CoverCache.shared
     @State private var image: UIImage?
 
@@ -94,10 +96,11 @@ struct ArtworkImage: View {
                             .font(.system(size: min(34, max(14, proxy.size.width / 4))))
                             .foregroundStyle(.secondary)
                     )
+                BlurredCover(url: url, blurred: blurred)
                 // A cache hit draws on the first frame, before the load task
                 // runs, so a cover shown again (as when a launch moves it to
                 // a new view) never flashes the placeholder.
-                if let image = image ?? cachedImage(size: proxy.size) {
+                if !blurred, let image = image ?? cachedImage(size: proxy.size) {
                     Image(uiImage: image)
                         .resizable()
                         .scaledToFill()
@@ -107,7 +110,7 @@ struct ArtworkImage: View {
                 }
             }
             // Re-runs when the file or the laid-out size changes.
-            .task(id: "\(url?.path ?? "none")|\(covers.generation)|\(Int(proxy.size.width))x\(Int(proxy.size.height))") {
+            .task(id: "\(blurred)|\(url?.path ?? "none")|\(covers.generation)|\(Int(proxy.size.width))x\(Int(proxy.size.height))") {
                 await load(size: proxy.size)
             }
         }
@@ -120,7 +123,7 @@ struct ArtworkImage: View {
     }
 
     private func load(size: CGSize) async {
-        guard size.width > 0, size.height > 0, let url else {
+        guard !blurred, size.width > 0, size.height > 0, let url else {
             image = nil
             return
         }
@@ -142,6 +145,8 @@ struct ArtworkImage: View {
 struct AdaptiveArtworkImage: View {
     @Environment(\.displayScale) private var displayScale
     let url: URL?
+    /// Shows a blurred copy instead, and doesn't decode the cover itself.
+    var blurred = false
     @ObservedObject private var covers = CoverCache.shared
     @State private var artwork: CardArtwork?
 
@@ -154,12 +159,13 @@ struct AdaptiveArtworkImage: View {
                             .font(.system(size: min(34, max(14, proxy.size.width / 4))))
                             .foregroundStyle(.secondary)
                     )
-                if let artwork = artwork ?? cachedArtwork(size: proxy.size) {
+                BlurredCover(url: url, blurred: blurred)
+                if !blurred, let artwork = artwork ?? cachedArtwork(size: proxy.size) {
                     content(artwork, size: proxy.size)
                         .transition(.opacity)
                 }
             }
-            .task(id: "\(url?.path ?? "none")|\(covers.generation)|\(Int(proxy.size.width))x\(Int(proxy.size.height))") {
+            .task(id: "\(blurred)|\(url?.path ?? "none")|\(covers.generation)|\(Int(proxy.size.width))x\(Int(proxy.size.height))") {
                 await load(size: proxy.size)
             }
         }
@@ -203,7 +209,7 @@ struct AdaptiveArtworkImage: View {
     }
 
     private func load(size: CGSize) async {
-        guard size.width > 0, size.height > 0, let url else {
+        guard !blurred, size.width > 0, size.height > 0, let url else {
             artwork = nil
             return
         }
@@ -469,18 +475,19 @@ struct LibraryToastView: View {
     }
 }
 
-/// A remote thumbnail for search results, blurred when it is marked
-/// sensitive and the player chose to hide such images.
+/// A remote thumbnail for search results and cover choices.
 struct RemoteThumbnail: View {
     let url: String?
     let blurred: Bool
+    /// About a sixth of the thumbnail's shorter side.
+    var blurRadius: CGFloat = 10
 
     var body: some View {
         RemoteImage(url: url.flatMap { URL(string: $0) }) { image in
             image
                 .resizable()
                 .scaledToFill()
-                .blur(radius: blurred ? 12 : 0)
+                .blur(radius: blurred ? blurRadius : 0, opaque: true)
         } placeholder: {
             Color(uiColor: .tertiarySystemFill)
                 .overlay(

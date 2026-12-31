@@ -75,8 +75,8 @@ final class MetadataTests: XCTestCase {
         XCTAssertEqual(novel.title(inLanguagePrefix: "zh"), "秋之回忆外传")
 
         let metadata = LinkedMetadata.merged(vndb: novel, bangumi: nil)
-        XCTAssertEqual(metadata.banner(hidingSensitive: true)?.url, "https://t.vndb.org/sf/2.jpg")
-        XCTAssertEqual(metadata.banner(hidingSensitive: false)?.url, "https://t.vndb.org/sf/1.jpg")
+        XCTAssertEqual(metadata.banner(blur: .explicit)?.url, "https://t.vndb.org/sf/2.jpg")
+        XCTAssertEqual(metadata.banner(blur: .off)?.url, "https://t.vndb.org/sf/1.jpg")
         XCTAssertEqual(metadata.released, "2002-08-29")
         XCTAssertEqual(metadata.synopsisSource, .vndb)
     }
@@ -216,20 +216,18 @@ final class MetadataTests: XCTestCase {
 
     func testCardArtPrefersSixteenByNineThenFourByThree() {
         var metadata = LinkedMetadata(fetchedAt: Date())
-        metadata.posters = [ArtworkCandidate(url: "poster", sensitive: false, aspectRatio: 0.7)]
+        metadata.posters = [ArtworkCandidate(url: "poster", rating: .safe, aspectRatio: 0.7)]
         metadata.screenshots = [
-            ArtworkCandidate(url: "four-three", sensitive: false, aspectRatio: 800.0 / 600.0),
-            ArtworkCandidate(url: "nsfw-wide", sensitive: true, aspectRatio: 1280.0 / 720.0),
-            ArtworkCandidate(url: "wide", sensitive: false, aspectRatio: 1920.0 / 1080.0),
+            ArtworkCandidate(url: "four-three", rating: .safe, aspectRatio: 800.0 / 600.0),
+            ArtworkCandidate(url: "nsfw-wide", rating: .explicit, aspectRatio: 1280.0 / 720.0),
+            ArtworkCandidate(url: "wide", rating: .safe, aspectRatio: 1920.0 / 1080.0),
         ]
-        XCTAssertEqual(
-            metadata.cardArt(hidingSensitive: false).map(\.url),
-            ["nsfw-wide", "wide", "four-three", "poster"]
-        )
-        XCTAssertEqual(metadata.cardArt(hidingSensitive: true).map(\.url), ["wide", "four-three", "poster"])
-        XCTAssertEqual(metadata.banner(hidingSensitive: true)?.url, "wide")
+        // Every image is offered; the blurred ones are blurred, not left out.
+        XCTAssertEqual(metadata.cardArt.map(\.url), ["nsfw-wide", "wide", "four-three", "poster"])
+        XCTAssertEqual(metadata.banner(blur: .off)?.url, "nsfw-wide")
+        XCTAssertEqual(metadata.banner(blur: .explicit)?.url, "wide")
         metadata.screenshots = []
-        XCTAssertNil(metadata.banner(hidingSensitive: true))
+        XCTAssertNil(metadata.banner(blur: .explicit))
     }
 
     private let bangumiApp = BangumiAppCredentials(clientID: "bgm123", clientSecret: "s3cret", redirectURI: "mikage://bangumi/callback")
@@ -299,7 +297,7 @@ final class MetadataTests: XCTestCase {
         XCTAssertNil(BangumiWeb.signInError(in: "<html></html>"))
     }
 
-    func testVNDBCoverLeadsAndOnlyExplicitArtIsSensitive() throws {
+    func testVNDBCoverLeadsAndIsRatedByItself() throws {
         let novel = VNDBVisualNovel(
             id: "v1",
             title: "Title",
@@ -308,7 +306,7 @@ final class MetadataTests: XCTestCase {
         let subject = BangumiSubject(id: 2, name: "Title", images: .init(large: "https://lain.bgm.tv/l/2.jpg"), nsfw: true)
         let metadata = LinkedMetadata.merged(vndb: novel, bangumi: subject)
         XCTAssertEqual(metadata.posters.map(\.url), ["https://t.vndb.org/cv/1.jpg", "https://lain.bgm.tv/l/2.jpg"])
-        XCTAssertEqual(metadata.poster(hidingSensitive: true)?.url, "https://t.vndb.org/cv/1.jpg")
+        XCTAssertEqual(metadata.poster(blur: .explicit)?.url, "https://t.vndb.org/cv/1.jpg")
         XCTAssertFalse(metadata.isStale)
         let old = try JSONDecoder().decode(LinkedMetadata.self, from: Data(#"{"tags":[],"posters":[],"screenshots":[]}"#.utf8))
         XCTAssertTrue(old.isStale)
@@ -421,23 +419,23 @@ final class MetadataTests: XCTestCase {
     }
 
     func testNextMoeBannerLeadsCardArtButAIRedrawsAreOnlyListed() {
-        let screenshot = ArtworkCandidate(url: "shot", sensitive: false, aspectRatio: 16.0 / 9.0)
+        let screenshot = ArtworkCandidate(url: "shot", rating: .safe, aspectRatio: 16.0 / 9.0)
         var metadata = LinkedMetadata(screenshots: [screenshot])
         metadata.apply(nextmoe: NextMoeWork(
             id: "1", displayName: "X",
             cover: .init(url: "ai-cover", width: 720, height: 1080, sexual: "safe", source: "ai_redraw"),
             banner: .init(url: "key-art", width: 1920, height: 740, sexual: "safe", source: "vndb")
         ))
-        XCTAssertEqual(metadata.banner(hidingSensitive: true)?.url, "key-art")
+        XCTAssertEqual(metadata.banner(blur: .explicit)?.url, "key-art")
         XCTAssertEqual(metadata.nextmoeCover?.isAIRedraw, true)
-        XCTAssertTrue(metadata.cardArt(hidingSensitive: true).contains { $0.url == "ai-cover" })
+        XCTAssertTrue(metadata.cardArt.contains { $0.url == "ai-cover" })
 
         metadata.nextmoeBanner?.aiRedraw = true
-        XCTAssertEqual(metadata.banner(hidingSensitive: true)?.url, "shot")
+        XCTAssertEqual(metadata.banner(blur: .explicit)?.url, "shot")
     }
 
     func testNextMoeCopyOfTheVNDBCoverReplacesItsAddress() {
-        let vndbCover = ArtworkCandidate(url: "https://t.vndb.org/cv/1.jpg", sensitive: true, aspectRatio: 0.7)
+        let vndbCover = ArtworkCandidate(url: "https://t.vndb.org/cv/1.jpg", rating: .explicit, aspectRatio: 0.7)
         var metadata = LinkedMetadata(posters: [vndbCover])
         metadata.apply(nextmoe: NextMoeWork(
             id: "1", displayName: "X",
@@ -445,7 +443,7 @@ final class MetadataTests: XCTestCase {
         ))
         XCTAssertNil(metadata.nextmoeCover)
         XCTAssertEqual(metadata.posters.first?.url, "copy")
-        XCTAssertEqual(metadata.posters.first?.sensitive, true, "VNDB's own sensitivity rating stays")
+        XCTAssertEqual(metadata.posters.first?.rating, .explicit, "VNDB's own rating stays")
     }
 
     // MARK: NextMoe first
@@ -492,19 +490,20 @@ final class MetadataTests: XCTestCase {
         XCTAssertEqual(metadata.synopsisSource, .bangumi)
         XCTAssertEqual(metadata.tags, ["KID", "悬疑"])
         XCTAssertEqual(metadata.posters.map(\.url), ["https://image.example/vndb-cover.webp", "https://image.example/bangumi-cover.webp"])
-        XCTAssertEqual(metadata.posters.last?.sensitive, false)
+        XCTAssertEqual(metadata.posters.first?.rating, .safe)
+        XCTAssertNil(metadata.posters.last?.rating)
         XCTAssertEqual(metadata.bangumiRating, CommunityRating(score: 9, votes: 10096, rank: 7))
         XCTAssertEqual(metadata.vndbRating?.score ?? 0, 8.45, accuracy: 0.001)
         XCTAssertEqual(metadata.officialSite, "https://example.com/ever17")
-        XCTAssertEqual(metadata.banner(hidingSensitive: true)?.url, "https://image.example/banner.webp")
+        XCTAssertEqual(metadata.banner(blur: .explicit)?.url, "https://image.example/banner.webp")
         XCTAssertEqual(metadata.format, LinkedMetadata.currentFormat)
     }
 
     func testNextMoeOverlayKeepsTitlesScreenshotsAndVNDBRank() throws {
-        let screenshot = ArtworkCandidate(url: "https://t.vndb.org/sf/1.jpg", sensitive: false, aspectRatio: 4.0 / 3.0)
+        let screenshot = ArtworkCandidate(url: "https://t.vndb.org/sf/1.jpg", rating: .safe, aspectRatio: 4.0 / 3.0)
         var metadata = LinkedMetadata(
             originalTitle: "Ever17", chineseTitle: "秋之回忆外传",
-            posters: [ArtworkCandidate(url: "https://t.vndb.org/cv/1.jpg", sensitive: true)],
+            posters: [ArtworkCandidate(url: "https://t.vndb.org/cv/1.jpg", rating: .explicit)],
             screenshots: [screenshot],
             vndbRating: CommunityRating(score: 8.4, votes: 8000, rank: 12),
             officialSite: "https://kept.example"
@@ -523,7 +522,7 @@ final class MetadataTests: XCTestCase {
         XCTAssertEqual(metadata.vndbRating?.votes, 8858)
         XCTAssertEqual(metadata.officialSite, "https://kept.example", "lookups of many works carry no links")
         XCTAssertEqual(metadata.posters.map(\.url), ["https://image.example/vndb-cover.webp"], "NextMoe's copy replaces VNDB's address once")
-        XCTAssertEqual(metadata.posters.first?.sensitive, true)
+        XCTAssertEqual(metadata.posters.first?.rating, .explicit)
     }
 
     func testNextMoeWorkWithoutDetailsIsNotComplete() throws {

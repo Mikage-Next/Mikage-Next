@@ -4,7 +4,9 @@ import VNCore
 /// Picks the card art for a linked game from the screenshots and covers
 /// Bangumi, VNDB and NextMoe supplied, widest 16:9 images first, then 4:3.
 /// AI-redrawn images from NextMoe are marked. Also the
-/// step right after linking, pushed inside the match sheet.
+/// step right after linking, pushed inside the match sheet. Images the
+/// blur setting covers stay in their place, blurred: the first tap shows
+/// one, the next picks it.
 struct ArtworkChoiceView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss
@@ -14,22 +16,34 @@ struct ArtworkChoiceView: View {
     var onFinish: (() -> Void)?
 
     @State private var saving: String?
+    @StateObject private var revealed = RevealedImages()
 
     private var current: GameRecord { model.record(game.id) ?? game }
 
     private var candidates: [ArtworkCandidate] {
-        current.link?.metadata.cardArt(hidingSensitive: model.settings.hideSensitiveImages) ?? []
+        current.link?.metadata.cardArt ?? []
+    }
+
+    private func blurs(_ candidate: ArtworkCandidate) -> Bool {
+        current.blurChoices[candidate.url] ?? model.settings.blurImages.blurs(candidate.rating)
+    }
+
+    private func concealed(_ candidate: ArtworkCandidate) -> Bool {
+        blurs(candidate) && !revealed.shows(candidate.url)
     }
 
     private let columns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
 
     var body: some View {
-        if afterLinking {
-            content
-        } else {
-            NavigationStack { content }
-                .interactiveDismissDisabled(saving != nil)
+        Group {
+            if afterLinking {
+                content
+            } else {
+                NavigationStack { content }
+                    .interactiveDismissDisabled(saving != nil)
+            }
         }
+        .blursInBackground(revealed)
     }
 
     private func finish() {
@@ -52,6 +66,7 @@ struct ArtworkChoiceView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 60)
             } else {
+                blurSummary
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(candidates, id: \.url) { candidate in
                         tile(candidate)
@@ -72,19 +87,64 @@ struct ArtworkChoiceView: View {
         }
     }
 
+    /// How many images are blurred, with a way to show them all at once.
+    @ViewBuilder
+    private var blurSummary: some View {
+        let all = candidates
+        let covered = all.filter(blurs)
+        if !covered.isEmpty {
+            let concealedCount = covered.filter(concealed).count
+            HStack {
+                Group {
+                    if concealedCount > 0 {
+                        Text("\(concealedCount) of \(all.count) images blurred")
+                    } else {
+                        Text("Showing every image")
+                    }
+                }
+                .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                Button {
+                    if concealedCount > 0 {
+                        revealed.show(covered.map(\.url))
+                    } else {
+                        revealed.hide(covered.map(\.url))
+                    }
+                } label: {
+                    Text(concealedCount > 0 ? LocalizedStringKey("Show All") : LocalizedStringKey("Blur Again"))
+                        .fontWeight(.semibold)
+                        .foregroundStyle(.tint)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+            }
+            .font(.subheadline)
+            .padding(.horizontal, 16)
+            .padding(.bottom, -12)
+        }
+    }
+
+    private func pick(_ candidate: ArtworkCandidate) {
+        guard saving == nil else { return }
+        guard !concealed(candidate) else {
+            revealed.toggle(candidate.url)
+            return
+        }
+        saving = candidate.url
+        Task {
+            await model.chooseCardArt(candidate, for: current)
+            saving = nil
+            finish()
+        }
+    }
+
     private func tile(_ candidate: ArtworkCandidate) -> some View {
         let selected = current.link?.bannerChoice == candidate.url
-        return Button {
-            guard saving == nil else { return }
-            saving = candidate.url
-            Task {
-                await model.chooseCardArt(candidate, for: current)
-                saving = nil
-                finish()
-            }
-        } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                RemoteThumbnail(url: candidate.url, blurred: false)
+        let blurs = blurs(candidate)
+        let concealed = concealed(candidate)
+        return VStack(alignment: .leading, spacing: 6) {
+            Button { pick(candidate) } label: {
+                RemoteThumbnail(url: candidate.url, blurred: concealed, blurRadius: 16)
                     .aspectRatio(16 / 9, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .overlay {
@@ -108,20 +168,37 @@ struct ArtworkChoiceView: View {
                                 .accessibilityHidden(true)
                         }
                     }
-                HStack(spacing: 4) {
-                    label(for: candidate)
-                    if candidate.isAIRedraw {
-                        Text(verbatim: "·")
-                        Text("AI redraw")
-                    }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(caption(for: candidate, blurs: blurs))
+            .accessibilityAddTraits(selected ? .isSelected : [])
+            .blurAccessibility(blurs: blurs, concealed: concealed) { revealed.toggle(candidate.url) }
+            .overlay {
+                if blurs {
+                    BlurToggle(concealed: concealed, spoken: false) { revealed.toggle(candidate.url) }
                 }
+            }
+            caption(for: candidate, blurs: blurs)
                 .font(.caption)
                 .foregroundStyle(.secondary)
-                .accessibilityElement(children: .combine)
-            }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture { pick(candidate) }
+                .accessibilityHidden(true)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// The image's shape, then why it is blurred: "16:9 · Explicit".
+    private func caption(for candidate: ArtworkCandidate, blurs: Bool) -> Text {
+        var caption = label(for: candidate)
+        if candidate.isAIRedraw {
+            caption = caption + Text(verbatim: " · ") + Text("AI redraw")
+        }
+        if blurs, let rating = candidate.rating {
+            caption = caption + Text(verbatim: " · ") + Text(rating.displayName)
+        }
+        return caption
     }
 
     private func label(for candidate: ArtworkCandidate) -> Text {

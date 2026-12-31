@@ -986,6 +986,8 @@ public struct LibraryRepository: Sendable {
             let name = "\(id.uuidString).jpg"
             try jpegData.write(to: coversURL.appendingPathComponent(name), options: .atomic)
             records[index].customCoverName = name
+            // Asked for the picture this one replaces.
+            records[index].blurChoices[ArtworkFile.customID] = nil
             return records[index]
         }
     }
@@ -1041,6 +1043,7 @@ public struct LibraryRepository: Sendable {
             sizeMeasuredAt: scanned.sizeMeasuredAt,
             detectedCoverPath: scanned.detectedCoverPath,
             customCoverName: metadata.customCoverName,
+            blurChoices: metadata.blurChoices,
             availability: scanned.availability,
             link: metadata.link,
             listEntry: metadata.listEntry
@@ -1078,6 +1081,9 @@ public struct GameRecord: Codable, Identifiable, Equatable, Sendable {
     public var sizeMeasuredAt: Date?
     public var detectedCoverPath: String?
     public var customCoverName: String?
+    /// Whether the player wants an image of this game blurred whatever its
+    /// rating, by `ArtworkFile.imageID`.
+    public var blurChoices: [String: Bool]
     public var availability: GameAvailability
     /// The Bangumi and VNDB entries this game is linked to, if any.
     public var link: GameLink?
@@ -1102,6 +1108,7 @@ public struct GameRecord: Codable, Identifiable, Equatable, Sendable {
         sizeMeasuredAt: Date? = nil,
         detectedCoverPath: String? = nil,
         customCoverName: String? = nil,
+        blurChoices: [String: Bool] = [:],
         availability: GameAvailability = .unsupported,
         link: GameLink? = nil,
         listEntry: ListEntry = ListEntry()
@@ -1123,6 +1130,7 @@ public struct GameRecord: Codable, Identifiable, Equatable, Sendable {
         self.sizeMeasuredAt = sizeMeasuredAt
         self.detectedCoverPath = detectedCoverPath
         self.customCoverName = customCoverName
+        self.blurChoices = blurChoices
         self.availability = availability
         self.link = link
         self.listEntry = listEntry
@@ -1149,11 +1157,30 @@ public struct GameRecord: Codable, Identifiable, Equatable, Sendable {
         sizeMeasuredAt = try container.decodeIfPresent(Date.self, forKey: .sizeMeasuredAt)
         detectedCoverPath = try container.decodeIfPresent(String.self, forKey: .detectedCoverPath)
         customCoverName = try container.decodeIfPresent(String.self, forKey: .customCoverName)
+        blurChoices = (try? container.decodeIfPresent([String: Bool].self, forKey: .blurChoices)) ?? [:]
         availability = try container.decode(GameAvailability.self, forKey: .availability)
         // A link that no longer decodes is dropped rather than failing the
         // library; the game can simply be matched again.
         link = try? container.decodeIfPresent(GameLink.self, forKey: .link)
         listEntry = (try? container.decodeIfPresent(ListEntry.self, forKey: .listEntry)) ?? ListEntry()
+    }
+}
+
+/// An image file of a game's, with its rating.
+public struct ArtworkFile: Equatable, Sendable {
+    /// A cover the player set. Its file name stays the same when it changes.
+    public static let customID = "custom"
+
+    public var url: URL
+    /// Names the picture across scans and downloads, for `blurChoices`: the
+    /// address linked art came from, `customID`, or a path in the folder.
+    public var imageID: String
+    public var rating: ImageRating?
+
+    public init(url: URL, imageID: String, rating: ImageRating? = nil) {
+        self.url = url
+        self.imageID = imageID
+        self.rating = rating
     }
 }
 

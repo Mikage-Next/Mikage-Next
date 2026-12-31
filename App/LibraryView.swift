@@ -30,6 +30,7 @@ struct RootView: View {
                 // A drag that left with Mikage (to the Home Screen or another
                 // app) may never report that it ended.
                 if phase != .active { model.dropPreview = nil }
+                RevealedImages.library.sceneChanged(to: phase)
                 if phase == .active {
                     Task {
                         await model.refreshLibrary(showErrors: false)
@@ -571,6 +572,7 @@ private struct ContinueBanner: View {
     let headerHeight: CGFloat
     let regular: Bool
     @ObservedObject private var covers = CoverCache.shared
+    @ObservedObject private var revealed = RevealedImages.library
     @State private var artwork: HeroArtwork?
 
     private var topColor: UIColor { artwork?.topColor ?? UIColor(white: 0.22, alpha: 1) }
@@ -668,12 +670,15 @@ private struct ContinueBanner: View {
             ]
         // The cover is on the launch stage.
         let lifted = model.launchTransition?.liftedKey == LaunchSourceFrames.heroKey
+        // A blurred cover leaves only the backdrop, which is one already.
+        let concealed = blurKey.map { !revealed.shows($0) } ?? false
         return Image(uiImage: artwork.cover)
             .resizable()
             .scaledToFit()
             .frame(width: frame.width, height: frame.height)
             .opacity(lifted ? 0 : 1)
             .animation(.easeOut(duration: 0.16), value: lifted)
+            .opacity(concealed ? 0 : 1)
             // Where Resume lifts the cover from.
             .background(LaunchSourceReader(key: LaunchSourceFrames.heroKey))
             // Fade the top into the color band and the bottom into the
@@ -716,6 +721,29 @@ private struct ContinueBanner: View {
         return CGRect(x: (size.width - width) / 2, y: top, width: width, height: available)
     }
 
+    /// What the cover is shown by, if it is one that blurs.
+    private var blurKey: String? {
+        guard let art = model.coverArt(game), model.blurs(art, of: game) else { return nil }
+        return RevealedImages.key(art, of: game)
+    }
+
+    private func blurButton(_ key: String) -> some View {
+        let concealed = !revealed.shows(key)
+        return Button { revealed.toggle(key) } label: {
+            Label(
+                concealed ? LocalizedStringKey("Show") : LocalizedStringKey("Hide"),
+                systemImage: concealed ? "eye" : "eye.slash"
+            )
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 14)
+            .frame(minHeight: 36)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .nativeGlassCapsule()
+        .accessibilityLabel(concealed ? LocalizedStringKey("Show Cover") : LocalizedStringKey("Hide Cover"))
+    }
+
     private var info: some View {
         HStack(alignment: .bottom, spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
@@ -733,19 +761,22 @@ private struct ContinueBanner: View {
             }
             .shadow(color: .black.opacity(0.35), radius: 6, y: 1)
             Spacer(minLength: 0)
-            Button {
-                model.launch(
-                    game,
-                    from: LaunchSourceFrames.heroKey
-                )
-            } label: {
-                Label("Resume", systemImage: "play.fill")
-                    .font(.headline)
-                    .padding(.horizontal, 4)
+            VStack(alignment: .trailing, spacing: 10) {
+                if let blurKey { blurButton(blurKey) }
+                Button {
+                    model.launch(
+                        game,
+                        from: LaunchSourceFrames.heroKey
+                    )
+                } label: {
+                    Label("Resume", systemImage: "play.fill")
+                        .font(.headline)
+                        .padding(.horizontal, 4)
+                }
+                .nativeGlassButtonStyle(prominent: true)
+                .controlSize(.large)
+                .accessibilityLabel("Continue Playing: \(model.displayTitle(game))")
             }
-            .nativeGlassButtonStyle(prominent: true)
-            .controlSize(.large)
-            .accessibilityLabel("Continue Playing: \(model.displayTitle(game))")
         }
         .foregroundStyle(.white)
         .padding(.horizontal, regular ? 28 : 20)
@@ -1042,16 +1073,21 @@ struct GameGrid: View {
         }
         .buttonStyle(.plain)
         .disabled(!game.availability.canLaunch)
-        .modifier(GameContextMenu(game: game, revision: model.gameFilesRevision) { facts in
-            menu(for: game, facts: facts)
-        } preview: {
-            GamePreview(game: game).environmentObject(model)
-        })
         .accessibilityLabel(
             game.availability.canLaunch
                 ? Text("Play \(model.displayTitle(game))")
                 : Text("\(model.displayTitle(game)), \(model.availabilityText(game))")
         )
+        .modifier(CardBlurControls(
+            game: game,
+            list: model.settings.listLayout,
+            coverAspect: coverAspect ?? 16 / 9
+        ))
+        .modifier(GameContextMenu(game: game, revision: model.gameFilesRevision) { facts in
+            menu(for: game, facts: facts)
+        } preview: {
+            GamePreview(game: game).environmentObject(model)
+        })
     }
 
     /// A Masonry card takes its cover's shape, within limits so a banner or
@@ -1139,6 +1175,7 @@ struct GameGrid: View {
         } label: {
             Label("Change Cover", systemImage: "photo")
         }
+        BlurCoverMenuItem(model: model, game: game)
         if game.link != nil {
             Button { artGame = game } label: {
                 Label("Choose Cover from Bangumi & VNDB", systemImage: "photo.on.rectangle")

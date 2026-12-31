@@ -130,6 +130,10 @@ public struct GameLink: Codable, Equatable, Sendable {
     /// Source URLs of the files above, so a refresh only downloads changes.
     public var posterSource: String?
     public var bannerSource: String?
+    /// The files' ratings, kept because fresh details can list the images
+    /// at other addresses before the files are downloaded again.
+    public var posterRating: ImageRating?
+    public var bannerRating: ImageRating?
     /// Card art the player picked from the services' images; overrides
     /// the automatic 16:9-then-4:3 choice.
     public var bannerChoice: String?
@@ -148,6 +152,8 @@ public struct GameLink: Codable, Equatable, Sendable {
         bannerName: String? = nil,
         posterSource: String? = nil,
         bannerSource: String? = nil,
+        posterRating: ImageRating? = nil,
+        bannerRating: ImageRating? = nil,
         bannerChoice: String? = nil,
         posterChoice: String? = nil,
         nextmoeWorkID: String? = nil
@@ -159,6 +165,8 @@ public struct GameLink: Codable, Equatable, Sendable {
         self.bannerName = bannerName
         self.posterSource = posterSource
         self.bannerSource = bannerSource
+        self.posterRating = posterRating
+        self.bannerRating = bannerRating
         self.bannerChoice = bannerChoice
         self.posterChoice = posterChoice
         self.nextmoeWorkID = nextmoeWorkID
@@ -171,6 +179,16 @@ public struct GameLink: Codable, Equatable, Sendable {
         return result
     }
 
+    /// How the downloaded files are rated; nil when nobody rated them.
+    public var posterFileRating: ImageRating? { metadata.rating(of: posterSource) ?? posterRating }
+    public var bannerFileRating: ImageRating? { metadata.rating(of: bannerSource) ?? bannerRating }
+
+    /// Call before the details change, and after the files do.
+    public mutating func keepRatings() {
+        posterRating = posterFileRating
+        bannerRating = bannerFileRating
+    }
+
     public var bangumiURL: URL? {
         bangumiID.map { BangumiNetwork.shared.webURL("subject/\($0)") }
     }
@@ -180,21 +198,48 @@ public struct GameLink: Codable, Equatable, Sendable {
     }
 }
 
-/// An image a service offers, with whether it is marked as sensitive.
+/// An image a service offers, with the service's rating of it.
 public struct ArtworkCandidate: Codable, Equatable, Sendable {
     public var url: String
-    public var sensitive: Bool
+    /// Nil when the service doesn't rate its images, as Bangumi doesn't.
+    public var rating: ImageRating?
     /// Width over height, when the service reports dimensions.
     public var aspectRatio: Double?
     /// An AI-upscaled or redrawn version of the art, which NextMoe offers
     /// for some covers; labelled as such wherever it can be picked.
     public var aiRedraw: Bool?
 
-    public init(url: String, sensitive: Bool, aspectRatio: Double? = nil, aiRedraw: Bool? = nil) {
+    public init(url: String, rating: ImageRating? = nil, aspectRatio: Double? = nil, aiRedraw: Bool? = nil) {
         self.url = url
-        self.sensitive = sensitive
+        self.rating = rating
         self.aspectRatio = aspectRatio
         self.aiRedraw = aiRedraw
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case url, rating, sensitive, aspectRatio, aiRedraw
+    }
+
+    /// Earlier builds stored only whether the image was explicit.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        url = try container.decode(String.self, forKey: .url)
+        rating = try? container.decodeIfPresent(ImageRating.self, forKey: .rating)
+        if rating == nil, (try? container.decodeIfPresent(Bool.self, forKey: .sensitive)) == true {
+            rating = .explicit
+        }
+        aspectRatio = try container.decodeIfPresent(Double.self, forKey: .aspectRatio)
+        aiRedraw = try container.decodeIfPresent(Bool.self, forKey: .aiRedraw)
+    }
+
+    /// Writes the old flag too: those builds can't read a library without it.
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(url, forKey: .url)
+        try container.encodeIfPresent(rating, forKey: .rating)
+        try container.encode(rating == .explicit, forKey: .sensitive)
+        try container.encodeIfPresent(aspectRatio, forKey: .aspectRatio)
+        try container.encodeIfPresent(aiRedraw, forKey: .aiRedraw)
     }
 
     public var isAIRedraw: Bool { aiRedraw == true }
@@ -267,7 +312,7 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
     public var nextmoeCover: ArtworkCandidate?
     public var fetchedAt: Date?
     /// How the details were put together. Details from an older format are
-    /// fetched again, since sensitivity flags and poster order changed.
+    /// fetched again, since image ratings and poster order changed.
     public var format: Int
 
     /// Format 2: VNDB's cover leads, and only explicit images count as
@@ -275,7 +320,8 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
     /// Format 3: each service's community rating.
     /// Format 4: ratings, play lengths and links from NextMoe.
     /// Format 5: NextMoe's banner and cover.
-    public static let currentFormat = 5
+    /// Format 6: each image's rating instead of a flag for explicit ones.
+    public static let currentFormat = 6
 
     public var isStale: Bool { format < Self.currentFormat }
 
@@ -366,36 +412,43 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
         return Int(year) == nil ? nil : year
     }
 
-    /// The first poster, skipping sensitive ones when asked.
-    public func poster(hidingSensitive: Bool) -> ArtworkCandidate? {
-        posters.first { !hidingSensitive || !$0.sensitive }
+    /// The rating of the image at `url`, if a service lists and rates it.
+    public func rating(of url: String?) -> ImageRating? {
+        guard let url else { return nil }
+        let extra = [nextmoeBanner, nextmoeCover].compactMap { $0 }
+        return (posters + screenshots + extra).first { $0.url == url }?.rating
+    }
+
+    /// The first poster that needn't be blurred, or else the first.
+    public func poster(blur: ImageBlur) -> ArtworkCandidate? {
+        posters.first { !blur.blurs($0.rating) } ?? posters.first
     }
 
     /// Art for library cards and the continue hero: the first landscape
-    /// image, 16:9 before 4:3 before other wide shapes, skipping sensitive
-    /// ones when asked. Nil when no image is known to be landscape, so the
-    /// cards fall back to the poster.
+    /// image, 16:9 before 4:3 before other wide shapes, that needn't be
+    /// blurred. Nil when no image is known to be landscape, or when only
+    /// the poster can be shown as it is, so the cards fall back to it.
     /// NextMoe's banner comes first when it is landscape: it is often the
     /// game's key art rather than a scene. AI redraws are never picked by
     /// themselves, only when the player chooses one.
-    public func banner(hidingSensitive: Bool) -> ArtworkCandidate? {
-        if let banner = nextmoeBanner, Self.cardRank(banner) <= 2, !banner.isAIRedraw,
-           !(hidingSensitive && banner.sensitive) {
-            return banner
-        }
-        return cardArt(hidingSensitive: hidingSensitive).first { Self.cardRank($0) <= 2 && !$0.isAIRedraw }
+    public func banner(blur: ImageBlur) -> ArtworkCandidate? {
+        let leading = nextmoeBanner.map { [$0] } ?? []
+        let landscape = (leading + cardArt).filter { Self.cardRank($0) <= 2 && !$0.isAIRedraw }
+        if let shown = landscape.first(where: { !blur.blurs($0.rating) }) { return shown }
+        if posters.contains(where: { !blur.blurs($0.rating) }) { return nil }
+        return landscape.first
     }
 
     /// Every image the services offer, best card art first: 16:9, then
     /// 4:3, other landscape shapes, unknown sizes, then portrait covers.
     /// At the same rank NextMoe's banner leads, then screenshots, then
     /// posters, then NextMoe's cover.
-    public func cardArt(hidingSensitive: Bool) -> [ArtworkCandidate] {
+    public var cardArt: [ArtworkCandidate] {
         var seen = Set<String>()
         let nextmoeBanner = nextmoeBanner.map { [$0] } ?? []
         let nextmoeCover = nextmoeCover.map { [$0] } ?? []
         return (nextmoeBanner + screenshots + posters + nextmoeCover)
-            .filter { (!hidingSensitive || !$0.sensitive) && seen.insert($0.url).inserted }
+            .filter { seen.insert($0.url).inserted }
             .enumerated()
             .sorted { lhs, rhs in
                 let (a, b) = (Self.cardRank(lhs.element), Self.cardRank(rhs.element))
@@ -435,14 +488,14 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
         }
         let bangumiTags = bangumi?.topTags(limit: 6) ?? []
         result.tags = bangumiTags.isEmpty ? (vndb?.topTags(limit: 6) ?? []) : bangumiTags
-        // VNDB's cover leads, with its own sensitivity rating; Bangumi's
-        // package art follows. Bangumi's R18 flag describes the game rather
+        // VNDB's cover leads, with its own rating; Bangumi's package art
+        // follows, unrated. Bangumi's R18 flag describes the game rather
         // than the cover, which is the same art sold in shops.
         if let image = vndb?.image {
             result.posters.append(image.candidate)
         }
         if let poster = bangumi?.posterURL {
-            result.posters.append(ArtworkCandidate(url: poster, sensitive: false))
+            result.posters.append(ArtworkCandidate(url: poster))
         }
         result.screenshots = vndb?.screenshots.map(\.candidate) ?? []
         result.bangumiRating = bangumi?.communityRating
@@ -479,9 +532,7 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
         // China than VNDB's image host, so that copy is downloaded instead.
         if let cover = work.cover, cover.source == "vndb" {
             nextmoeCover = nil
-            if let index = posters.firstIndex(where: { $0.url.contains("vndb.org") }) {
-                posters[index].url = cover.url
-            }
+            replaceVNDBCover(with: cover)
         } else {
             nextmoeCover = work.cover?.candidate
         }
@@ -519,21 +570,43 @@ public struct LinkedMetadata: Codable, Equatable, Sendable {
             vndbRating = CommunityRating(score: rating.score ?? 0, votes: rating.voteCount ?? 0, rank: rating.rank ?? vndbRating?.rank)
         }
         // VNDB's cover leads, then Bangumi's, as in `merged`.
-        if let cover = work.vndbCover, !posters.contains(where: { $0.url == cover.url }) {
-            if let index = posters.firstIndex(where: { $0.url.contains("vndb.org") }) {
-                posters[index].url = cover.url
-            } else {
-                posters.insert(cover.candidate, at: 0)
-            }
+        if let cover = work.vndbCover, !replaceVNDBCover(with: cover) {
+            posters.insert(cover.candidate, at: 0)
         }
         if let cover = work.bangumiCover,
            !posters.contains(where: { $0.url == cover.url || $0.url.contains("bgm.tv") }) {
             var candidate = cover.candidate
-            candidate.sensitive = false
+            candidate.rating = nil
             posters.append(candidate)
         }
         apply(nextmoe: work)
         fetchedAt = Date()
+        // NextMoe has no screenshots, so ones saved before ratings were stay
+        // unrated, and the details stale, until `takeImages(from:)`.
+        if screenshots.allSatisfy({ $0.rating != nil }) {
+            format = Self.currentFormat
+        }
+    }
+
+    /// Points VNDB's cover at NextMoe's copy of it, keeping VNDB's own
+    /// rating when there is one. False when VNDB's cover isn't listed.
+    @discardableResult
+    private mutating func replaceVNDBCover(with cover: NextMoeWork.Image) -> Bool {
+        guard let index = posters.firstIndex(where: { $0.url == cover.url })
+            ?? posters.firstIndex(where: { $0.url.contains("vndb.org") }) else { return false }
+        posters[index].url = cover.url
+        posters[index].rating = posters[index].rating ?? cover.candidate.rating
+        return true
+    }
+
+    /// Takes the images VNDB lists, for details that are otherwise complete
+    /// but were saved before images carried ratings. The cover keeps its
+    /// address, which may be NextMoe's copy.
+    public mutating func takeImages(from novel: VNDBVisualNovel) {
+        screenshots = novel.screenshots.map(\.candidate)
+        if let cover = novel.image, let first = posters.indices.first, !posters[first].url.contains("bgm.tv") {
+            posters[first].rating = cover.candidate.rating ?? posters[first].rating
+        }
         format = Self.currentFormat
     }
 

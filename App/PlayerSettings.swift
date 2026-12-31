@@ -1,4 +1,5 @@
 import SwiftUI
+import VNCore
 
 /// Persisted preferences. Raw values are stable ASCII identifiers: they are
 /// written to UserDefaults, passed to the KRKR runtime and recorded in
@@ -46,13 +47,19 @@ struct PlayerSettings: Codable {
     var syncDates = true
     var titleDisplay = TitleDisplay.storageDefault
     var bannerArt = BannerArt.storageDefault
-    var hideSensitiveImages = true
+    /// Which images are blurred until tapped, by each image's own rating.
+    var blurImages = ImageBlur.storageDefault
     /// Reads the public NextMoe catalog for ErogameScape, DLsite and
     /// NextMoe ratings, play lengths and links, and to pair VNDB and
     /// Bangumi entries by id. Needs no account.
     var useNextMoe = true
 
     init() {}
+
+    /// The switch that `blurImages` replaced.
+    private enum EarlierKeys: String, CodingKey {
+        case hideSensitiveImages
+    }
 
     /// Hand-written because the synthesized decoder ignores property defaults
     /// and fails on any missing key. Each field falls back independently, so a
@@ -93,7 +100,9 @@ struct PlayerSettings: Codable {
         syncDates = value(.syncDates, fallback.syncDates)
         titleDisplay = value(.titleDisplay, fallback.titleDisplay)
         bannerArt = value(.bannerArt, fallback.bannerArt)
-        hideSensitiveImages = value(.hideSensitiveImages, fallback.hideSensitiveImages)
+        let earlier = try decoder.container(keyedBy: EarlierKeys.self)
+        let showedAll = (try? earlier.decodeIfPresent(Bool.self, forKey: .hideSensitiveImages)) == false
+        blurImages = value(.blurImages, showedAll ? .off : fallback.blurImages)
         useNextMoe = value(.useNextMoe, fallback.useNextMoe)
     }
 }
@@ -114,6 +123,19 @@ extension StoredSetting {
     static func decodeLenient(from decoder: Decoder) throws -> Self {
         let stored = try decoder.singleValueContainer().decode(String.self)
         return Self(rawValue: stored) ?? legacyValues[stored] ?? storageDefault
+    }
+}
+
+extension ImageBlur: StoredSetting {
+    static let legacyValues: [String: Self] = [:]
+    static let storageDefault: Self = .explicit
+
+    var displayName: String {
+        switch self {
+        case .off: return String(localized: "Off")
+        case .explicit: return String(localized: "Explicit")
+        case .suggestive: return String(localized: "Suggestive and Up")
+        }
     }
 }
 

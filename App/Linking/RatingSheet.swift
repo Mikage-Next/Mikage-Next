@@ -45,9 +45,14 @@ struct RatingSheet: View {
         }
     }
 
+    private func concealed(_ art: ArtworkFile) -> Bool {
+        model.blurs(art, of: current) && !RevealedImages.library.shows(RevealedImages.key(art, of: current))
+    }
+
     private var header: some View {
-        HStack(spacing: 14) {
-            ArtworkImage(url: model.posterURL(current))
+        let poster = model.posterArt(current)
+        return HStack(spacing: 14) {
+            ArtworkImage(url: poster?.url, blurred: poster.map { concealed($0) } ?? false)
                 .frame(width: 48, height: 68)
                 .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .shadow(color: .black.opacity(0.2), radius: 6, y: 3)

@@ -114,17 +114,19 @@ struct RoundButton: View {
 /// none (no link, no image in the folder, none picked).
 struct GameCover: View {
     @EnvironmentObject private var model: AppModel
+    @ObservedObject private var revealed = RevealedImages.library
     let game: GameRecord
     /// Fits covers of other shapes as the Adaptive layout does, instead of
     /// cropping them around the center.
     var adaptive = false
 
     var body: some View {
-        if let url = model.coverURL(game) {
+        if let art = model.coverArt(game) {
+            let concealed = model.blurs(art, of: game) && !revealed.shows(RevealedImages.key(art, of: game))
             if adaptive {
-                AdaptiveArtworkImage(url: url)
+                AdaptiveArtworkImage(url: art.url, blurred: concealed)
             } else {
-                ArtworkImage(url: url)
+                ArtworkImage(url: art.url, blurred: concealed)
             }
         } else {
             GeneratedCover(game: game)

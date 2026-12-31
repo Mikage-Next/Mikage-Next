@@ -37,7 +37,7 @@ final class AppModel: ObservableObject {
             if let data = Self.encoded(settings) {
                 defaults.set(data, forKey: Self.settingsKey)
             }
-            if oldValue.hideSensitiveImages != settings.hideSensitiveImages {
+            if oldValue.blurImages != settings.blurImages {
                 Task { await refreshAllArtwork() }
             }
         }
@@ -50,7 +50,7 @@ final class AppModel: ObservableObject {
     private var sortedCache: [GameRecord]?
     /// Where each card's art was found. Looking it up asks the file system,
     /// and the library asks for every card each time it draws.
-    private var coverURLs: [CoverKey: URL?] = [:]
+    private var coverFiles: [CoverKey: CoverFile?] = [:]
     /// What the library tab is narrowed to. Not stored: a filter left on
     /// would make games look lost at the next launch.
     @Published var libraryFilter = LibraryFilter()
@@ -618,51 +618,105 @@ final class AppModel: ObservableObject {
     /// Art for cards and the continue hero: a cover the player chose always
     /// wins, then the linked banner or poster, then an image in the folder.
     func coverURL(_ game: GameRecord) -> URL? {
-        let key = CoverKey(game, bannerArt: settings.bannerArt)
-        if let known = coverURLs[key] { return known }
-        let url = findCoverURL(game)
-        coverURLs[key] = .some(url)
-        return url
+        coverFile(game)?.url
     }
 
-    /// Everything `findCoverURL` reads from a record and the settings.
+    /// The same image with its rating, which decides whether it is blurred.
+    func coverArt(_ game: GameRecord) -> ArtworkFile? {
+        coverFile(game).map { artwork($0, of: game) }
+    }
+
+    private func coverFile(_ game: GameRecord) -> CoverFile? {
+        let key = CoverKey(game, preferBanner: prefersBanner(game))
+        if let known = coverFiles[key] { return known }
+        let file = findCover(game, preferBanner: key.preferBanner)
+        coverFiles[key] = .some(file)
+        return file
+    }
+
+    /// Where a game's cover was found.
+    private enum CoverFile {
+        case custom(URL), banner(URL), poster(URL), folder(URL)
+
+        var url: URL {
+            switch self {
+            case .custom(let url), .banner(let url), .poster(let url), .folder(let url): return url
+            }
+        }
+    }
+
+    private func artwork(_ file: CoverFile, of game: GameRecord) -> ArtworkFile {
+        switch file {
+        case .custom(let url):
+            return ArtworkFile(url: url, imageID: ArtworkFile.customID)
+        case .banner(let url):
+            return ArtworkFile(
+                url: url,
+                imageID: game.link?.bannerSource ?? url.lastPathComponent,
+                rating: game.link?.bannerFileRating
+            )
+        case .poster(let url):
+            return ArtworkFile(
+                url: url,
+                imageID: game.link?.posterSource ?? url.lastPathComponent,
+                rating: game.link?.posterFileRating
+            )
+        case .folder(let url):
+            return ArtworkFile(url: url, imageID: "folder/\(game.detectedCoverPath ?? "")")
+        }
+    }
+
+    /// Everything `findCover` reads from a record and the settings.
     private struct CoverKey: Hashable {
         let id: UUID
         let folder: String
         let custom, banner, poster, detected: String?
         let preferBanner: Bool
 
-        init(_ game: GameRecord, bannerArt: BannerArt) {
+        init(_ game: GameRecord, preferBanner: Bool) {
             id = game.id
             folder = game.folderName
             custom = game.customCoverName
             banner = game.link?.bannerName
             poster = game.link?.posterName
             detected = game.detectedCoverPath
-            preferBanner = bannerArt == .screenshot || game.link?.bannerChoice != nil
+            self.preferBanner = preferBanner
         }
     }
 
-    private func findCoverURL(_ game: GameRecord) -> URL? {
-        if let custom = repository.customCoverURL(for: game) { return custom }
-        let banner = repository.artworkURL(named: game.link?.bannerName)
-        let poster = repository.artworkURL(named: game.link?.posterName)
-        // A picked image always shows; otherwise the setting decides which
-        // linked art leads. Linked art beats an image found in the folder.
-        let preferBanner = settings.bannerArt == .screenshot || game.link?.bannerChoice != nil
+    /// A picked image always shows; otherwise the setting decides which
+    /// linked art leads, unless only the other one needn't be blurred.
+    private func prefersBanner(_ game: GameRecord) -> Bool {
+        guard let link = game.link, link.bannerChoice == nil, settings.bannerArt != .screenshot else { return true }
+        return settings.blurImages.blurs(link.posterFileRating) && !settings.blurImages.blurs(link.bannerFileRating)
+    }
+
+    private func findCover(_ game: GameRecord, preferBanner: Bool) -> CoverFile? {
+        if let custom = repository.customCoverURL(for: game) { return .custom(custom) }
+        let banner = repository.artworkURL(named: game.link?.bannerName).map { CoverFile.banner($0) }
+        let poster = repository.artworkURL(named: game.link?.posterName).map { CoverFile.poster($0) }
+        // Linked art beats an image found in the folder.
         return (preferBanner ? banner ?? poster : poster ?? banner)
-            ?? repository.detectedCoverURL(for: game)
+            ?? repository.detectedCoverURL(for: game).map { CoverFile.folder($0) }
     }
 
     /// The package art for the details page, portrait or landscape.
     func posterURL(_ game: GameRecord) -> URL? {
+        posterFile(game)?.url
+    }
+
+    /// The same image with its rating, which decides whether it is blurred.
+    func posterArt(_ game: GameRecord) -> ArtworkFile? {
+        posterFile(game).map { artwork($0, of: game) }
+    }
+
+    private func posterFile(_ game: GameRecord) -> CoverFile? {
         // A linked game shows the service's cover and nothing the player
         // set; the player's covers belong to the library card and banner.
-        if game.link != nil {
-            return repository.artworkURL(named: game.link?.posterName)
-                ?? repository.detectedCoverURL(for: game)
-        }
-        return repository.customCoverURL(for: game) ?? repository.detectedCoverURL(for: game)
+        let own = game.link != nil
+            ? repository.artworkURL(named: game.link?.posterName).map { CoverFile.poster($0) }
+            : repository.customCoverURL(for: game).map { CoverFile.custom($0) }
+        return own ?? repository.detectedCoverURL(for: game).map { CoverFile.folder($0) }
     }
 
     /// The files a game can start from, for its page's startup picker.
@@ -750,7 +804,7 @@ final class AppModel: ObservableObject {
                 }
                 return try repository.setCustomCover(for: id, jpegData: data)
             }.value
-            coverURLs.removeAll()
+            coverFiles.removeAll()
             CoverCache.shared.invalidateAll()
             if let index = games.firstIndex(where: { $0.id == id }) {
                 games[index] = updated
@@ -762,7 +816,7 @@ final class AppModel: ObservableObject {
 
     private func apply(_ snapshot: LibrarySnapshot) {
         // A scan is when art that wasn't found can have arrived.
-        coverURLs = coverURLs.filter { $0.value != nil }
+        coverFiles = coverFiles.filter { $0.value != nil }
         // Nearly every return to the app finds nothing new, and publishing the
         // same games would still sort and draw the whole library again.
         if games != snapshot.active { games = snapshot.active }

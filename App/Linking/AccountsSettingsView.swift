@@ -15,6 +15,13 @@ struct AccountsSettingsView: View {
     /// otherwise, and for anyone who prefers it, a pasted token works too.
     private var bangumiSignInAvailable: Bool { AppModel.bangumiApp != nil }
 
+    /// Apart from the body, which is too long for the compiler with it.
+    private var detailsNote: Text {
+        let blur = Text("Tap a blurred image to show it.")
+        let details = Text("A cover you set yourself is never replaced. Extra ratings, lengths and links come from 鲲 Galgame 论坛 (NextMoe), which also pairs Bangumi and VNDB entries by ID. No account needed; machine-translated Chinese titles are never used.")
+        return blur + Text(verbatim: " ") + details
+    }
+
     var body: some View {
         Form {
             Section {
@@ -64,7 +71,12 @@ struct AccountsSettingsView: View {
                     }
                 }
                 .pickerStyle(.menu)
-                Toggle("Hide Sensitive Images", isOn: $model.settings.hideSensitiveImages)
+                Picker("Blur Images", selection: $model.settings.blurImages) {
+                    ForEach(ImageBlur.allCases, id: \.self) {
+                        Text($0.displayName).tag($0)
+                    }
+                }
+                .pickerStyle(.menu)
                 Toggle(isOn: $model.settings.useNextMoe) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("More Ratings and Lengths")
@@ -76,7 +88,7 @@ struct AccountsSettingsView: View {
             } header: {
                 Text("Game Details")
             } footer: {
-                Text("A cover you set yourself is never replaced. Extra ratings, lengths and links come from 鲲 Galgame 论坛 (NextMoe), which also pairs Bangumi and VNDB entries by ID. No account needed; machine-translated Chinese titles are never used.")
+                detailsNote
             }
 
             Section {
