@@ -17,7 +17,8 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 log = { version = "0.4", features = ["std"] }
-siglus_scene_vm = { path = "../SiglusRuntime/Source/crates/siglus_scene_vm" }
+# `ffi` is its C interface for app hosts.
+siglus_scene_vm = { path = "../SiglusRuntime/Source/crates/siglus_scene_vm", features = ["ffi"] }
 yuris-mobile = { path = "../YurisRuntime/Source/crates/yu-platform/mobile" }
 sena-mobile = { path = "../SoftPALRuntime/Source/crates/sena-mobile" }
 cmvs-mobile = { path = "../CMVSRuntime/Source/crates/cmvs-mobile" }

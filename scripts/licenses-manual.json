@@ -15,7 +15,7 @@
       "repo": "Mikage-Next/OnscripterYuri"
     },
     "sdl2_compat": {
-      "pin": "c14031ee5839174d36bd23ed9c8c7d71b3a19f57",
+      "pin": "d35954d35390b5003607e5b8800a40c0978c85a9",
       "repo": "Mikage-Next/sdl2-compat",
       "note": "pinned by FetchContent in ONSRuntime's src/onsyuri_mikage/CMakeLists.txt, not a submodule"
     },
