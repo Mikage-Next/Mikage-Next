@@ -1716,6 +1716,54 @@
         }
       }
     },
+    "Check for Updates" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートを確認"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查更新"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認中…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查…"
+          }
+        }
+      }
+    },
+    "Checks GitHub once a day, never during a game." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub への確認は 1 日 1 回。プレイ中は確認しません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天向 GitHub 查询一次，游戏中不会查询。"
+          }
+        }
+      }
+    },
     "Chinese Windows, most CHS patches" : {
       "localizations" : {
         "ja" : {
@@ -1908,6 +1956,22 @@
         }
       }
     },
+    "Copied" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コピーしました"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已复制"
+          }
+        }
+      }
+    },
     "Copied from a PC or another device" : {
       "localizations" : {
         "ja" : {
@@ -1940,6 +2004,22 @@
         }
       }
     },
+    "Copy IPA URL" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IPA の URL をコピー"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制安装包 URL"
+          }
+        }
+      }
+    },
     "Copy the Folder" : {
       "localizations" : {
         "ja" : {
@@ -1952,6 +2032,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拷贝文件夹"
+          }
+        }
+      }
+    },
+    "Couldn’t Check" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確認できません"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查"
+          }
+        }
+      }
+    },
+    "Couldn’t reach GitHub. Check your connection, then tap to try again." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub に接続できません。接続を確認して、もう一度タップしてください。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接 GitHub。请检查网络，再轻点重试。"
           }
         }
       }
@@ -2148,6 +2260,22 @@
         }
       }
     },
+    "Go to Release Page" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Release ページを開く"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前往 Release 页面"
+          }
+        }
+      }
+    },
     "I Don’t Have One Yet" : {
       "localizations" : {
         "ja" : {
@@ -2176,6 +2304,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在“文件”App 中，将整个游戏文件夹拷贝到 Mikage › Documents。下次打开 App 时它就会出现。"
+          }
+        }
+      }
+    },
+    "Last checked: %@. Checks GitHub once a day, never during a game." : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の確認：%@。GitHub への確認は 1 日 1 回。プレイ中は確認しません。"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上次检查：%@。每天向 GitHub 查询一次，游戏中不会查询。"
           }
         }
       }
@@ -2256,6 +2400,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "方式"
+          }
+        }
+      }
+    },
+    "Mikage %@ Available" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage %@ が利用可能"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mikage %@ 可更新"
           }
         }
       }
@@ -2692,6 +2852,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "显示全部 %lld 部作品"
+          }
+        }
+      }
+    },
+    "Shows the update" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートを表示します"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示这个更新"
           }
         }
       }
@@ -8273,6 +8449,54 @@
         }
       }
     },
+    "Up to Date" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最新です"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已是最新"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデート"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        }
+      }
+    },
+    "Update Available" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデートがあります"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "有新版本"
+          }
+        }
+      }
+    },
     "Upload" : {
       "localizations" : {
         "ja" : {
@@ -8381,6 +8605,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已解压的内容将被删除。"
+          }
+        }
+      }
+    },
+    "What’s New" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新機能"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新内容"
           }
         }
       }
@@ -10839,6 +11079,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可以跳回本次游玩中最近的 200 句台词。更早的内容只能回看。"
+          }
+        }
+      }
+    },
+    "You have %@" : {
+      "localizations" : {
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前 %@"
           }
         }
       }

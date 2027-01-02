@@ -74,6 +74,7 @@ Experimental means the engine runs the games we have tested, but many games have
 
 **App**
 - Settings has the full open-source license list (every engine runtime, C/C++ libraries, fonts and Rust crates), readable offline. Report an Issue opens a prefilled GitHub issue.
+- Mikage checks for updates at most once a day, or when you ask in Settings › About Mikage. It shows what's new, opens the release page and copies the IPA's URL; signing and installing it is still up to you.
 
 **Languages:** English, 简体中文 and 日本語.
 

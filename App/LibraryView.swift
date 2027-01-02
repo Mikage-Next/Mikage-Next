@@ -11,6 +11,9 @@ struct RootView: View {
     /// Kept here, not on the model: everything that observes the model draws
     /// again when it publishes, the whole library included.
     @State private var tab = 0
+    @ObservedObject private var updates = UpdateChecker.shared
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         tabs
@@ -24,6 +27,7 @@ struct RootView: View {
             }
             .task {
                 await model.refreshLibrary(showErrors: false)
+                await updates.checkIfDue(playing: model.player != nil)
             }
             .onChange(of: scenePhase) { phase in
                 AppDiagnostics.shared.event("app", "scenePhase.changed", ["phase": String(describing: phase)])
@@ -36,8 +40,18 @@ struct RootView: View {
                         await model.refreshLibrary(showErrors: false)
                         await model.syncPending()
                         await model.refreshLinkedGames()
+                        await updates.checkIfDue(playing: model.player != nil)
                     }
                 }
+            }
+            .onChange(of: canShowUpdate) { possible in
+                if !possible { updates.hideCapsule() }
+            }
+            .task(id: canShowUpdate && updates.wantsCapsule) {
+                guard canShowUpdate, updates.wantsCapsule else { return }
+                // Not in the same moment the library appears.
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                if !Task.isCancelled { updates.showCapsule() }
             }
             .sheet(item: $model.matchRequest) { game in
                 MatchView(game: game).acceptsGameDrops().environmentObject(model)
@@ -70,10 +84,23 @@ struct RootView: View {
                         LibraryToastView(toast: toast)
                             .transition(.move(edge: .bottom).combined(with: .opacity))
                     }
+                    if updates.showsCapsule, let release = updates.available {
+                        UpdateCapsule(version: release.version) {
+                            updates.hideCapsule()
+                            tab = 1
+                            updates.showsPage = true
+                        } dismiss: {
+                            updates.hideCapsule()
+                        }
+                        .transition(UpdateCapsule.transition(
+                            reduceMotion: reduceMotion, towardSettings: sizeClass == .compact
+                        ))
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 72)
             }
+            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: updates.showsCapsule)
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: model.toast)
             .animation(.spring(response: 0.4, dampingFraction: 0.85), value: model.newGamesToast)
             .alert("Notice", isPresented: Binding(
@@ -84,6 +111,16 @@ struct RootView: View {
             } message: {
                 Text(model.alert ?? "")
             }
+    }
+
+    /// The update capsule only comes over the library itself, and waits for
+    /// games, sheets and the other notices to be gone.
+    private var canShowUpdate: Bool {
+        tab == 0 && scenePhase != .background
+            && model.player == nil && model.launchTransition == nil
+            && model.newGamesToast == nil && model.toast == nil
+            && model.finishRequest == nil && model.dropReview == nil && !model.isShowingImportSheet
+            && !showingWelcome && welcomeSeen
     }
 
     /// iOS 18 and later get the floating tab bar with a separate search tab,
@@ -102,6 +139,7 @@ struct RootView: View {
                 Tab("Settings", systemImage: "gearshape", value: 1) {
                     SettingsView()
                 }
+                .badge(updates.badge)
                 Tab(value: 2, role: .search) {
                     LibrarySearchView()
                 }
@@ -117,6 +155,7 @@ struct RootView: View {
                     .tag(3)
                 SettingsView()
                     .tabItem { Label("Settings", systemImage: "gearshape.fill") }
+                    .badge(updates.badge)
                     .tag(1)
                 LibrarySearchView()
                     .tabItem { Label("Search", systemImage: "magnifyingglass") }

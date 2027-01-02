@@ -3,6 +3,7 @@ import VNCore
 
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
+    @ObservedObject private var updates = UpdateChecker.shared
     @State private var info: String?
     @State private var showInfo = false
     @AppStorage(AppDiagnostics.preferenceKey) private var diagnosticLogging = false
@@ -16,6 +17,17 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if let release = updates.available {
+                    Section {
+                        NavigationLink {
+                            UpdateView(updates: updates)
+                        } label: {
+                            UpdateAvailableRow(release: release, currentVersion: updates.currentVersion)
+                        }
+                        .accessibilityIdentifier("update-available-link")
+                    }
+                }
+
                 Section("Appearance") {
                     Picker("Appearance", selection: $model.settings.appearance) {
                         ForEach(Appearance.allCases, id: \.self) {
@@ -209,6 +221,9 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(AppBackground())
             .navigationTitle("Settings")
+            .navigationDestination(isPresented: $updates.showsPage) {
+                UpdateView(updates: updates)
+            }
             .task { storageReport = await model.measureStorage() }
         }
         .sheet(isPresented: $showingWelcome) {

@@ -1,9 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// Settings › About Mikage: the app, its version, where its source lives,
-/// and the engine runtimes and libraries it is built from.
+/// Settings › About Mikage: the app, its version, whether there is a newer
+/// one, where its source lives, and the engine runtimes and libraries it is built from.
 struct AboutView: View {
+    @ObservedObject private var updates = UpdateChecker.shared
     @State private var copied = false
 
     private let buildInfo = AppBuildInfo()
@@ -18,6 +19,7 @@ struct AboutView: View {
             }
 
             Section {
+                UpdateCheckRow(updates: updates)
                 Link(destination: AboutCredits.sourceURL) {
                     HStack {
                         SettingLabel("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
@@ -25,7 +27,10 @@ struct AboutView: View {
                         Text(verbatim: "GitHub")
                             .foregroundStyle(.secondary)
                     }
+                    .foregroundStyle(Color.primary)
                 }
+            } footer: {
+                UpdateCheckFooter(updates: updates)
             }
 
             Section {
@@ -137,7 +142,7 @@ struct AboutView: View {
 }
 
 /// The app's mark: a white tile with the accent moon.
-private struct AppMark: View {
+struct AppMark: View {
     var body: some View {
         GeometryReader { proxy in
             let side = proxy.size.width
@@ -152,7 +157,7 @@ private struct AppMark: View {
                         .font(.system(size: side * 0.5, weight: .semibold))
                         .foregroundStyle(Color(FloatingButtonStyle.accent))
                 )
-                .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+                .shadow(color: .black.opacity(0.12), radius: side * 0.11, y: side * 0.045)
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityHidden(true)
