@@ -7,6 +7,8 @@ struct PlayerView: View {
 
     let game: GameRecord
     @State private var elapsed = 0
+    @State private var recorder: PlayRecorder?
+    @State private var ended = false
     @State private var engineStarted = false
     @State private var engineStarting = false
     @State private var engineStopping = false
@@ -32,10 +34,12 @@ struct PlayerView: View {
         .onChange(of: scenePhase) { phase in
             AppDiagnostics.shared.event("player", "scenePhase.changed", ["phase": String(describing: phase)])
             model.krkrSession.setForeground(phase == .active)
+            if phase != .active { recorder?.pause() }
         }
         .onReceive(timer) { _ in
             if scenePhase == .active && engineStarted {
                 elapsed += 1
+                recorder?.count()
             }
         }
     }
@@ -62,7 +66,16 @@ struct PlayerView: View {
                     markFinished = true
                 }
                 model.krkrSession.onFinished = { result in
-                    model.finishedPlaying(game, duration: TimeInterval(elapsed), markFinished: markFinished)
+                    var ending: PlaySession.Ending = markFinished ? .finished : .quit
+                    if case .failure = result { ending = .failed }
+                    model.finishedPlaying(
+                        game,
+                        duration: TimeInterval(elapsed),
+                        markFinished: markFinished,
+                        session: recorder?.end(ending)
+                    )
+                    recorder = nil
+                    ended = true
                     if case .failure(let error) = result {
                         model.alert = error.localizedDescription
                     } else if let warning {
@@ -75,6 +88,10 @@ struct PlayerView: View {
                     in: controller
                 )
                 engineStarted = true
+                // A game can be over before its start returns.
+                if !ended {
+                    recorder = PlayRecorder(store: model.playLog, game: game, title: model.displayTitle(game))
+                }
                 engineStarting = false
             } catch {
                 AppDiagnostics.shared.event("player", "startup.error", ["error": error.localizedDescription])

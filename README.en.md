@@ -61,6 +61,7 @@ Experimental means the engine runs the games we have tested, but many games have
 - Signed in to Bangumi and VNDB, you can sync play status, scores and short reviews. Tokens are kept in the device keychain.
 - Filter by status, played or not, engine, length and developer.
 - Sort by recently played, date added, name or size, and show titles as the Bangumi Chinese name, original name, romaji or folder name.
+- The Activity tab shows how long you played and which game on which day, by week, month, year and over all time. The log of your sessions stays on the device.
 
 **Playing**
 - An in-game menu (floating button or three-finger tap) has save, load, backlog, auto, skip, a screenshot, Mouse mode (the screen becomes a trackpad), performance stats and quit. Actions the engine can't do right now are greyed out.

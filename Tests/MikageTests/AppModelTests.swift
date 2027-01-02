@@ -136,6 +136,143 @@ final class AppModelTests: XCTestCase {
         XCTAssertEqual(try repository.load().first?.launchCount, 2)
     }
 
+    // MARK: Play log
+
+    private func session(of game: GameRecord, seconds: Int, started: Date = Date()) -> PlaySession {
+        PlaySession(
+            gameID: game.id, title: game.title, engine: game.engine, startedAt: started,
+            endedAt: started.addingTimeInterval(TimeInterval(seconds)),
+            stretches: [PlayStretch(start: started, seconds: seconds)]
+        )
+    }
+
+    func testAFinishedSessionGoesIntoTheLogAndTheTotals() throws {
+        try addGame(named: "Example")
+        let model = makeModel()
+        settle { await model.refreshLibrary() }
+        let game = try XCTUnwrap(model.games.first)
+        let played = session(of: game, seconds: 600)
+        model.playLog.saveOpen(played)
+
+        model.finishedPlaying(game, duration: 600, markFinished: false, session: played)
+        model.playLog.waitForWrites()
+
+        let log = model.playLog.load()
+        XCTAssertEqual(log.sessions.map(\.id), [played.id])
+        XCTAssertEqual(log.sessions.first?.screenshots, 0)
+        XCTAssertEqual(log.games[game.id]?.earlierLaunches, 0)
+        // The game moved to Playing by itself, which is a change too.
+        XCTAssertEqual(log.changes.map(\.value), ["playing"])
+        XCTAssertNil(model.playLog.openSession())
+        XCTAssertEqual(model.record(game.id)?.playTime, 600)
+    }
+
+    /// The system can close Mikage in the background without a word.
+    func testASessionCutOffByTheSystemIsCountedOnceAtTheNextLaunch() throws {
+        try addGame(named: "Example")
+        _ = try repository.scan()
+        let game = try XCTUnwrap(repository.load().first)
+        let started = Date(timeIntervalSinceNow: -7200)
+        let cut = session(of: game, seconds: 1800, started: started)
+        PlayLogStore(root: repository.metadataRoot).saveOpen(cut)
+
+        let model = makeModel()
+        XCTAssertEqual(model.record(game.id)?.playTime, 1800)
+        XCTAssertEqual(model.record(game.id)?.launchCount, 1)
+        XCTAssertEqual(
+            try XCTUnwrap(model.record(game.id)?.lastPlayedAt).timeIntervalSince(cut.endedAt), 0, accuracy: 1
+        )
+        XCTAssertEqual(model.playLog.load().sessions.map(\.ending), [.interrupted])
+
+        let again = makeModel()
+        XCTAssertEqual(again.record(game.id)?.playTime, 1800)
+        XCTAssertEqual(again.playLog.load().sessions.count, 1)
+    }
+
+    func testActivityShowsTheLogByDayAndTheLibraryOverAllTime() throws {
+        try addGame(named: "Short")
+        try addGame(named: "Long")
+        let model = makeModel()
+        settle { await model.refreshLibrary() }
+        let short = try XCTUnwrap(model.games.first { $0.folderName == "Short" })
+        let long = try XCTUnwrap(model.games.first { $0.folderName == "Long" })
+        // From before the log.
+        model.recordPlayback(of: long, duration: 7200)
+        // Noon, so that no session runs past midnight.
+        let noon = Calendar.current.startOfDay(for: Date()).addingTimeInterval(12 * 3600)
+        model.finishedPlaying(short, duration: 900, markFinished: false, session: session(of: short, seconds: 900, started: noon))
+
+        var loaded = PlayActivity()
+        settle { loaded = await model.loadPlayActivity() }
+        let calendar = PlayActivity.calendar()
+        let today = PlayDay(noon, calendar: calendar)
+        func content(_ scale: ActivityScale, day: PlayDay? = nil) -> ActivityContent {
+            ActivityContent(
+                model: model, activity: loaded, scale: scale,
+                period: ActivityPeriod(scale, containing: today, calendar: calendar), day: day
+            )
+        }
+
+        let week = content(.week)
+        XCTAssertEqual(week.seconds, 900)
+        XCTAssertEqual(week.cover?.id, short.id)
+        XCTAssertEqual(week.rows.map(\.game.id), [short.id])
+        XCTAssertEqual(week.facts.count, 2)
+        XCTAssertFalse(week.canGoBack)
+        // One day says nothing about active days.
+        XCTAssertEqual(content(.week, day: today).facts.count, 1)
+        XCTAssertNil(content(.week, day: today).rows.first?.fraction)
+
+        let all = content(.all)
+        XCTAssertEqual(all.seconds, 8100)
+        XCTAssertEqual(all.rows.map(\.game.id), [long.id, short.id])
+
+        // Once deleted, a game stays in the days it was played.
+        settle { await model.deleteGame(short) }
+        XCTAssertEqual(content(.week).rows.map(\.title), ["Short"])
+        XCTAssertEqual(content(.week).rows.map(\.opens), [false])
+        XCTAssertEqual(content(.all).rows.map(\.game.id), [long.id])
+        model.playLog.waitForWrites()
+        XCTAssertEqual(model.playLog.load().changes.last?.kind, .removed)
+    }
+
+    func testActivityDrawsEveryScaleAndState() throws {
+        try addGame(named: "Example")
+        let model = makeModel()
+        settle { await model.refreshLibrary() }
+        let game = try XCTUnwrap(model.games.first)
+        let today = PlayDay(Date(), calendar: PlayActivity.calendar())
+
+        drawActivity(model, ActivityView())
+        // Played before there was a log.
+        model.recordPlayback(of: game, duration: 600)
+        drawActivity(model, ActivityView())
+        drawActivity(model, ActivityView(scale: .week))
+        model.finishedPlaying(game, duration: 900, markFinished: false, session: session(of: game, seconds: 900))
+        for scale in ActivityScale.allCases {
+            drawActivity(model, ActivityView(scale: scale))
+            drawActivity(model, ActivityView(scale: scale), size: CGSize(width: 1000, height: 820), sizeClass: .regular)
+        }
+        drawActivity(model, ActivityView(scale: .month, day: today))
+    }
+
+    private func drawActivity(
+        _ model: AppModel, _ view: ActivityView, size: CGSize = CGSize(width: 390, height: 844),
+        sizeClass: UserInterfaceSizeClass = .compact
+    ) {
+        let host = UIHostingController(
+            rootView: view.environmentObject(model).environment(\.horizontalSizeClass, sizeClass)
+        )
+        let window = UIWindow(frame: CGRect(origin: .zero, size: size))
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        // The log is read off the main thread.
+        settle { try? await Task.sleep(nanoseconds: 300_000_000) }
+        host.view.layoutIfNeeded()
+        XCTAssertEqual(host.view.bounds.size, size)
+        window.isHidden = true
+    }
+
     func testRenPyGameLaunchesWithItsEngine() throws {
         try addGame(named: "RenPy Game", engine: .renpy)
         let model = makeModel()

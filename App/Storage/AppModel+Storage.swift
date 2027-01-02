@@ -102,6 +102,7 @@ extension AppModel {
             try await Task.detached(priority: .userInitiated) {
                 try repository.delete(game)
             }.value
+            logRemoval(of: game)
             await refreshLibrary()
             return true
         } catch {

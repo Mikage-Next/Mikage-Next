@@ -845,10 +845,13 @@ extension AppModel {
 
     /// Changes the entry, marks it for every linked service and syncs.
     func updateEntry(_ id: UUID, _ change: (inout ListEntry) -> Void) {
+        var old = ListEntry()
         let updated = updateRecord(id) { record in
+            old = record.listEntry
             change(&record.listEntry)
             record.listEntry.markPending(record.link?.services ?? [])
         }
+        if let updated { logChanges(of: updated, from: old) }
         if updated?.link != nil {
             Task { await sync(id) }
         }
@@ -877,8 +880,15 @@ extension AppModel {
         }
     }
 
-    /// Called when a game returns to the library.
-    func finishedPlaying(_ game: GameRecord, duration: TimeInterval, markFinished: Bool) {
+    /// Called when a game returns to the library. `game` is its record from
+    /// when it was launched.
+    func finishedPlaying(
+        _ game: GameRecord,
+        duration: TimeInterval,
+        markFinished: Bool,
+        session: PlaySession? = nil
+    ) {
+        if let session { log(session, of: game) }
         recordPlayback(of: game, duration: duration)
         if markFinished {
             // Wait for the player to finish dismissing before the sheet.

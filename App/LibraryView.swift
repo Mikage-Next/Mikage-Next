@@ -88,13 +88,16 @@ struct RootView: View {
 
     /// iOS 18 and later get the floating tab bar with a separate search tab,
     /// which becomes a sidebar on iPad. Earlier systems keep a classic tab bar
-    /// with the same three destinations.
+    /// with the same four destinations.
     @ViewBuilder
     private var tabs: some View {
         if #available(iOS 18.0, *) {
             TabView(selection: $tab) {
                 Tab("Library", systemImage: "books.vertical", value: 0) {
                     LibraryView()
+                }
+                Tab("Activity", systemImage: "chart.bar", value: 3) {
+                    ActivityView()
                 }
                 Tab("Settings", systemImage: "gearshape", value: 1) {
                     SettingsView()
@@ -109,6 +112,9 @@ struct RootView: View {
                 LibraryView()
                     .tabItem { Label("Library", systemImage: "books.vertical.fill") }
                     .tag(0)
+                ActivityView()
+                    .tabItem { Label("Activity", systemImage: "chart.bar.fill") }
+                    .tag(3)
                 SettingsView()
                     .tabItem { Label("Settings", systemImage: "gearshape.fill") }
                     .tag(1)
@@ -554,171 +560,27 @@ struct LibraryView: View {
     }
 }
 
-/// The last played game under the pinned header, as one composition built
-/// from its cover:
-/// - the top band (about the status bar plus 70 pt) is the color of the
-///   cover's top edge, fading into
-/// - a full-bleed, pre-blurred copy of the cover behind everything;
-/// - the cover itself, sharp and fitted rather than cropped, starts below
-///   the header text, and its edges are masked into the blur;
-/// - the bottom darkens behind the title, play history and Resume.
+/// The last played game under the pinned header: its cover, play history and
+/// Resume.
 private struct ContinueBanner: View {
     @EnvironmentObject private var model: AppModel
-    @Environment(\.displayScale) private var displayScale
     let game: GameRecord
-    /// Safe-area top (status bar) the banner extends behind.
     let topInset: CGFloat
-    /// Bottom edge of the pinned header, including its fade.
     let headerHeight: CGFloat
     let regular: Bool
-    @ObservedObject private var covers = CoverCache.shared
     @ObservedObject private var revealed = RevealedImages.library
-    @State private var artwork: HeroArtwork?
-
-    private var topColor: UIColor { artwork?.topColor ?? UIColor(white: 0.22, alpha: 1) }
-
-    /// Same total height as before the redesign: about 313 pt on an iPhone 13
-    /// Pro (266 + its 47 pt status bar).
-    private var heroHeight: CGFloat { (regular ? 380 : 266) + topInset }
-
-    /// Decode size for the cover; also the cache key, so it stays fixed.
-    private static let decodeSize = CGSize(width: 600, height: 600)
 
     var body: some View {
-        GeometryReader { proxy in
-            let size = proxy.size
-            ZStack(alignment: .topLeading) {
-                backdrop(size: size)
-                if let artwork {
-                    foreground(artwork, in: size)
-                }
-                // Contrast for the text and Resume at the bottom.
-                LinearGradient(
-                    stops: [
-                        .init(color: .clear, location: 0.5),
-                        .init(color: .black.opacity(0.65), location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .allowsHitTesting(false)
-                info
-                    .frame(width: size.width, height: size.height, alignment: .bottomLeading)
-            }
+        CoverHero(
+            url: model.coverURL(game),
+            concealed: blurKey.map { !revealed.shows($0) } ?? false,
+            launchKey: LaunchSourceFrames.heroKey,
+            topInset: topInset,
+            headerHeight: headerHeight,
+            height: coverHeroHeight(regular: regular, topInset: topInset)
+        ) {
+            info
         }
-        .frame(height: heroHeight)
-        .clipped()
-        // The hero's top color continues above it, so pulling the library
-        // down reveals more of the band instead of the page background.
-        .background(alignment: .top) {
-            Color(uiColor: topColor)
-                .frame(height: 1200)
-                .offset(y: -1200 + 1)
-                .accessibilityHidden(true)
-        }
-        .environment(\.colorScheme, .dark)
-        .task(id: "\(model.coverURL(game)?.path ?? game.id.uuidString)|\(covers.generation)") {
-            await load()
-        }
-    }
-
-    // MARK: Layers
-
-    private func backdrop(size: CGSize) -> some View {
-        let top = Color(uiColor: topColor)
-        // The color band covers the status bar and about 70 pt more.
-        let band = min(1, (topInset + 70) / max(size.height, 1))
-        return ZStack {
-            top
-            if let artwork {
-                Image(uiImage: artwork.blurred)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: size.width, height: size.height)
-                    .clipped()
-                    .opacity(0.9)
-            }
-            LinearGradient(
-                stops: [
-                    .init(color: top, location: 0),
-                    .init(color: top.opacity(0.6), location: band * 0.6),
-                    .init(color: top.opacity(0), location: band)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        }
-        .frame(width: size.width, height: size.height)
-        .accessibilityHidden(true)
-    }
-
-    private func foreground(_ artwork: HeroArtwork, in size: CGSize) -> some View {
-        let frame = Self.foregroundFrame(
-            aspect: artwork.aspectRatio,
-            in: size,
-            preferredTop: max(topInset + 50, headerHeight - 22),
-            minimumTop: topInset + 40
-        )
-        // Portrait covers are narrower than the hero: fade their sides too.
-        let sideStops: [Gradient.Stop] = frame.width >= size.width - 0.5
-            ? [.init(color: .black, location: 0), .init(color: .black, location: 1)]
-            : [
-                .init(color: .clear, location: 0),
-                .init(color: .black, location: 0.12),
-                .init(color: .black, location: 0.88),
-                .init(color: .clear, location: 1)
-            ]
-        // The cover is on the launch stage.
-        let lifted = model.launchTransition?.liftedKey == LaunchSourceFrames.heroKey
-        // A blurred cover leaves only the backdrop, which is one already.
-        let concealed = blurKey.map { !revealed.shows($0) } ?? false
-        return Image(uiImage: artwork.cover)
-            .resizable()
-            .scaledToFit()
-            .frame(width: frame.width, height: frame.height)
-            .opacity(lifted ? 0 : 1)
-            .animation(.easeOut(duration: 0.16), value: lifted)
-            .opacity(concealed ? 0 : 1)
-            // Where Resume lifts the cover from.
-            .background(LaunchSourceReader(key: LaunchSourceFrames.heroKey))
-            // Fade the top into the color band and the bottom into the
-            // darkened info area, so no edge of the cover shows.
-            .mask(
-                LinearGradient(
-                    stops: [
-                        .init(color: .clear, location: 0),
-                        .init(color: .black, location: 0.14),
-                        .init(color: .black, location: 0.62),
-                        .init(color: .clear, location: 1)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-            )
-            .mask(LinearGradient(stops: sideStops, startPoint: .leading, endPoint: .trailing))
-            .offset(x: frame.minX, y: frame.minY)
-            .accessibilityHidden(true)
-    }
-
-    /// Fits the cover in the hero below `preferredTop`. A cover too tall to
-    /// fit there moves up, but never above `minimumTop`, before it is scaled
-    /// down to the remaining height; wide covers span the full width.
-    static func foregroundFrame(
-        aspect: CGFloat,
-        in size: CGSize,
-        preferredTop: CGFloat,
-        minimumTop: CGFloat
-    ) -> CGRect {
-        guard aspect > 0, size.width > 0, size.height > 0 else { return .zero }
-        let fullWidthHeight = size.width / aspect
-        // Room below the header that keeps the whole cover inside the hero.
-        let top = min(preferredTop, max(minimumTop, size.height - fullWidthHeight))
-        let available = size.height - top
-        if fullWidthHeight <= available {
-            return CGRect(x: 0, y: top, width: size.width, height: fullWidthHeight)
-        }
-        let width = available * aspect
-        return CGRect(x: (size.width - width) / 2, y: top, width: width, height: available)
     }
 
     /// What the cover is shown by, if it is one that blurs.
@@ -782,20 +644,187 @@ private struct ContinueBanner: View {
         .padding(.horizontal, regular ? 28 : 20)
         .padding(.bottom, regular ? 26 : 22)
     }
+}
+
+/// A cover under a pinned header, as one composition built from it:
+/// - the top band (about the status bar plus 70 pt) is the color of the
+///   cover's top edge, fading into
+/// - a full-bleed, pre-blurred copy of the cover behind everything;
+/// - the cover itself, sharp and fitted rather than cropped, starts below
+///   the header text, and its edges are masked into the blur;
+/// - the bottom darkens behind `info`.
+struct CoverHero<Info: View>: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.displayScale) private var displayScale
+    let url: URL?
+    /// The cover is blurred now.
+    let concealed: Bool
+    /// Names the cover for the launch animation, when a game starts from it.
+    var launchKey: String?
+    /// Safe-area top (status bar) the hero extends behind.
+    let topInset: CGFloat
+    /// Bottom edge of the pinned header, including its fade.
+    let headerHeight: CGFloat
+    /// Of the whole hero, `topInset` included.
+    let height: CGFloat
+    @ViewBuilder let info: () -> Info
+    @ObservedObject private var covers = CoverCache.shared
+    @State private var artwork: HeroArtwork?
+
+    private var topColor: UIColor { artwork?.topColor ?? UIColor(white: 0.22, alpha: 1) }
+
+    /// Decode size for the cover; also the cache key, so it stays fixed.
+    private var decodeSize: CGSize { CGSize(width: 600, height: 600) }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            ZStack(alignment: .topLeading) {
+                backdrop(size: size)
+                if let artwork {
+                    foreground(artwork, in: size)
+                }
+                // Contrast for the text and buttons at the bottom.
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0.5),
+                        .init(color: .black.opacity(0.65), location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .allowsHitTesting(false)
+                info()
+                    .frame(width: size.width, height: size.height, alignment: .bottomLeading)
+            }
+        }
+        .frame(height: height)
+        .clipped()
+        // The hero's top color continues above it, so pulling the library
+        // down reveals more of the band instead of the page background.
+        .background(alignment: .top) {
+            Color(uiColor: topColor)
+                .frame(height: 1200)
+                .offset(y: -1200 + 1)
+                .accessibilityHidden(true)
+        }
+        .environment(\.colorScheme, .dark)
+        .task(id: "\(url?.path ?? "none")|\(covers.generation)") {
+            await load()
+        }
+    }
+
+    // MARK: Layers
+
+    private func backdrop(size: CGSize) -> some View {
+        let top = Color(uiColor: topColor)
+        // The color band covers the status bar and about 70 pt more.
+        let band = min(1, (topInset + 70) / max(size.height, 1))
+        return ZStack {
+            top
+            if let artwork {
+                Image(uiImage: artwork.blurred)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: size.width, height: size.height)
+                    .clipped()
+                    .opacity(0.9)
+            }
+            LinearGradient(
+                stops: [
+                    .init(color: top, location: 0),
+                    .init(color: top.opacity(0.6), location: band * 0.6),
+                    .init(color: top.opacity(0), location: band)
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        }
+        .frame(width: size.width, height: size.height)
+        .accessibilityHidden(true)
+    }
+
+    private func foreground(_ artwork: HeroArtwork, in size: CGSize) -> some View {
+        let frame = Self.foregroundFrame(
+            aspect: artwork.aspectRatio,
+            in: size,
+            preferredTop: max(topInset + 50, headerHeight - 22),
+            minimumTop: topInset + 40
+        )
+        // Portrait covers are narrower than the hero: fade their sides too.
+        let sideStops: [Gradient.Stop] = frame.width >= size.width - 0.5
+            ? [.init(color: .black, location: 0), .init(color: .black, location: 1)]
+            : [
+                .init(color: .clear, location: 0),
+                .init(color: .black, location: 0.12),
+                .init(color: .black, location: 0.88),
+                .init(color: .clear, location: 1)
+            ]
+        // The cover is on the launch stage.
+        let lifted = launchKey != nil && model.launchTransition?.liftedKey == launchKey
+        return Image(uiImage: artwork.cover)
+            .resizable()
+            .scaledToFit()
+            .frame(width: frame.width, height: frame.height)
+            .opacity(lifted ? 0 : 1)
+            .animation(.easeOut(duration: 0.16), value: lifted)
+            // A blurred cover leaves only the backdrop, which is one already.
+            .opacity(concealed ? 0 : 1)
+            // Where Resume lifts the cover from.
+            .background { if let launchKey { LaunchSourceReader(key: launchKey) } }
+            // Fade the top into the color band and the bottom into the
+            // darkened info area, so no edge of the cover shows.
+            .mask(
+                LinearGradient(
+                    stops: [
+                        .init(color: .clear, location: 0),
+                        .init(color: .black, location: 0.14),
+                        .init(color: .black, location: 0.62),
+                        .init(color: .clear, location: 1)
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .mask(LinearGradient(stops: sideStops, startPoint: .leading, endPoint: .trailing))
+            .offset(x: frame.minX, y: frame.minY)
+            .accessibilityHidden(true)
+    }
+
+    /// Fits the cover in the hero below `preferredTop`. A cover too tall to
+    /// fit there moves up, but never above `minimumTop`, before it is scaled
+    /// down to the remaining height; wide covers span the full width.
+    static func foregroundFrame(
+        aspect: CGFloat,
+        in size: CGSize,
+        preferredTop: CGFloat,
+        minimumTop: CGFloat
+    ) -> CGRect {
+        guard aspect > 0, size.width > 0, size.height > 0 else { return .zero }
+        let fullWidthHeight = size.width / aspect
+        // Room below the header that keeps the whole cover inside the hero.
+        let top = min(preferredTop, max(minimumTop, size.height - fullWidthHeight))
+        let available = size.height - top
+        if fullWidthHeight <= available {
+            return CGRect(x: 0, y: top, width: size.width, height: fullWidthHeight)
+        }
+        let width = available * aspect
+        return CGRect(x: (size.width - width) / 2, y: top, width: width, height: available)
+    }
 
     private func load() async {
-        guard let url = model.coverURL(game) else {
+        guard let url else {
             artwork = nil
             return
         }
         // A cache hit appears without a fade so returning to the tab is calm.
-        if let hit = CoverCache.shared.cachedHeroArtwork(url, size: Self.decodeSize, scale: displayScale) {
+        if let hit = CoverCache.shared.cachedHeroArtwork(url, size: decodeSize, scale: displayScale) {
             artwork = hit
             return
         }
         let processed = await CoverCache.shared.heroArtwork(
             for: url,
-            size: Self.decodeSize,
+            size: decodeSize,
             scale: displayScale
         )
         guard !Task.isCancelled else { return }
@@ -803,7 +832,13 @@ private struct ContinueBanner: View {
     }
 }
 
-private struct HeaderHeightKey: PreferenceKey {
+/// The hero's height on every tab that has one: about 313 pt on an iPhone 13
+/// Pro (266 + its 47 pt status bar).
+func coverHeroHeight(regular: Bool, topInset: CGFloat) -> CGFloat {
+    (regular ? 380 : 266) + topInset
+}
+
+struct HeaderHeightKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = max(value, nextValue())
@@ -813,7 +848,7 @@ private struct HeaderHeightKey: PreferenceKey {
 /// A blur that is full strength under the status bar and fades to nothing at
 /// the bottom of the header, with a dark scrim so white text stays legible
 /// over any cover or card.
-private struct ProgressiveHeaderBlur: View {
+struct ProgressiveHeaderBlur: View {
     var body: some View {
         ZStack {
             Rectangle()

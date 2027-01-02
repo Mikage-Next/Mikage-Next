@@ -140,6 +140,10 @@ final class AppModel: ObservableObject {
 
     private(set) var libraryReadable = true
     let repository: LibraryRepository
+    /// Every session played, for the Activity tab.
+    let playLog: PlayLogStore
+    /// Bumped when the play log grew, so the Activity tab reads it again.
+    @Published var playLogRevision = 0
     /// Games shipped in the app for testing engines, copied into the library
     /// once. Nil for a repository a caller passed in, like tests do.
     let builtInGamesRoot: URL?
@@ -181,7 +185,9 @@ final class AppModel: ObservableObject {
                 AppDiagnostics.shared.event("network", name, fields)
             }
         }
-        self.repository = repository ?? Self.appRepository()
+        let library = repository ?? Self.appRepository()
+        self.repository = library
+        playLog = PlayLogStore(root: library.metadataRoot)
         builtInGamesRoot = repository == nil
             ? Bundle.main.resourceURL?.appendingPathComponent("BuiltInGames", isDirectory: true)
             : nil
@@ -233,6 +239,7 @@ final class AppModel: ObservableObject {
             let records = try self.repository.load()
             games = records.filter { $0.availability != .missing }
             missingGames = records.filter { $0.availability == .missing }
+            recoverInterruptedSession()
         } catch {
             libraryReadable = false
             AppDiagnostics.shared.event("library", "initialization.failed", ["error": error.localizedDescription])
@@ -255,6 +262,7 @@ final class AppModel: ObservableObject {
             missingGames = records.filter { $0.availability == .missing }
             libraryReadable = true
             AppDiagnostics.shared.event("library", "recovery.succeeded")
+            recoverInterruptedSession()
             return true
         } catch {
             AppDiagnostics.shared.event("library", "recovery.failed", ["error": error.localizedDescription])
@@ -576,6 +584,7 @@ final class AppModel: ObservableObject {
             try await Task.detached(priority: .userInitiated) {
                 try repository.forget(game)
             }.value
+            logRemoval(of: game)
             await refreshLibrary()
         } catch {
             alert = error.localizedDescription
