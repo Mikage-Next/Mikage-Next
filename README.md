@@ -13,7 +13,7 @@
 
 <p align="center">简体中文 · <a href="README.en.md">English</a></p>
 
-<p align="center"><a href="#支持的引擎">支持的引擎</a> · <a href="#功能">功能</a> · <a href="docs/GAME-FOLDERS.md">游戏文件夹</a> · <a href="#编译">编译</a> · <a href="#许可证">许可证</a></p>
+<p align="center"><a href="#支持的引擎">支持的引擎</a> · <a href="#功能">功能</a> · <a href="#安装">安装</a> · <a href="docs/GAME-FOLDERS.md">游戏文件夹</a> · <a href="#编译">编译</a> · <a href="#许可证">许可证</a></p>
 
 > [!NOTE]
 > Mikage 不附带任何游戏，请使用你拥有的游戏。许多引擎仍处于试验性运行状态，仍有许多游戏尚未充分验证。
@@ -75,6 +75,16 @@ Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹
 - 设置里有完整的开源许可证列表（各引擎运行时、C/C++ 库、字体和 Rust 依赖），可离线查看。“报告问题”会打开一个预填好的 GitHub issue。
 
 **界面语言：** English、简体中文、日本語。
+
+## 安装
+
+需要 iOS / iPadOS 16 或更高版本。在 SideStore、LiveContainer 或 AltStore 里添加下面的源，就能安装 Mikage；有新版本时，源会跟着更新：
+
+```
+https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/source/apps.json
+```
+
+源只适用于 AltStore Classic，不适用于 AltStore PAL。也可以从 [Releases](https://github.com/Mikage-Next/Mikage-Next/releases) 下载未签名的 IPA，自行签名后安装。
 
 ## 编译
 

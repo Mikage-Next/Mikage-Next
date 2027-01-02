@@ -13,7 +13,7 @@
 
 <p align="center"><a href="README.md">简体中文</a> · English</p>
 
-<p align="center"><a href="#supported-engines">Supported engines</a> · <a href="#features">Features</a> · <a href="docs/GAME-FOLDERS.en.md">Game folders</a> · <a href="#building">Building</a> · <a href="#license">License</a></p>
+<p align="center"><a href="#supported-engines">Supported engines</a> · <a href="#features">Features</a> · <a href="#installing">Installing</a> · <a href="docs/GAME-FOLDERS.en.md">Game folders</a> · <a href="#building">Building</a> · <a href="#license">License</a></p>
 
 > [!NOTE]
 > Mikage ships no games; bring ones you own. Many engines are still experimental, and many games haven't been fully verified yet.
@@ -76,6 +76,16 @@ Experimental means the engine runs the games we have tested, but many games have
 - Settings has the full open-source license list (every engine runtime, C/C++ libraries, fonts and Rust crates), readable offline. Report an Issue opens a prefilled GitHub issue.
 
 **Languages:** English, 简体中文 and 日本語.
+
+## Installing
+
+You need iOS / iPadOS 16 or later. Add this source in SideStore, LiveContainer or AltStore to install Mikage; it is updated with every new version:
+
+```
+https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/source/apps.json
+```
+
+The source is for AltStore Classic, not AltStore PAL. You can also download the unsigned IPA from [Releases](https://github.com/Mikage-Next/Mikage-Next/releases) and sign it yourself.
 
 ## Building
 

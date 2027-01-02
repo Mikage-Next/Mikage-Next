@@ -1,0 +1,45 @@
+name: Update the source
+
+# The source is the file that SideStore, LiveContainer and AltStore add to
+# install Mikage and find its updates. scripts/make-source.py makes it from the
+# published releases and docs/source/source.json. It lives alone on the "source"
+# branch, so a release adds no commit to main.
+on:
+  release:
+    types: [published, edited, unpublished, deleted]
+  push:
+    branches: [main]
+    paths:
+      - docs/source/source.json
+      - scripts/make-source.py
+      - .github/workflows/source.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: source
+
+jobs:
+  source:
+    name: Update the source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Make apps.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/make-source.py --output "${RUNNER_TEMP}/apps.json"
+      - name: Put it on the source branch
+        run: |
+          git switch --orphan source-new
+          cp "${RUNNER_TEMP}/apps.json" apps.json
+          git add apps.json
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet -m 'Update the source'
+          git push --force origin HEAD:refs/heads/source

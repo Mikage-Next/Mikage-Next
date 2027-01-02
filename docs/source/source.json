@@ -1,0 +1,58 @@
+{
+  "name": "Mikage Next",
+  "identifier": "moe.cheney233.mikage.source",
+  "subtitle": "iPhone 和 iPad 上的多引擎视觉小说播放器",
+  "localizedSubtitles": {
+    "zh": "iPhone 和 iPad 上的多引擎视觉小说播放器",
+    "en": "A multi-engine visual novel player for iPhone and iPad"
+  },
+  "description": "Mikage Next 的官方源，由 GitHub Release 自动生成。",
+  "localizedDescriptions": {
+    "zh": "Mikage Next 的官方源，由 GitHub Release 自动生成。",
+    "en": "The official source of Mikage Next, made from its GitHub releases."
+  },
+  "iconURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/source/icon.png",
+  "website": "https://github.com/Mikage-Next/Mikage-Next",
+  "tintColor": "#5E5CE6",
+  "apps": [
+    {
+      "name": "Mikage Next",
+      "bundleIdentifier": "moe.cheney233.mikage",
+      "developerName": "Mikage-Next",
+      "subtitle": "iPhone 和 iPad 上的多引擎视觉小说播放器",
+      "localizedSubtitles": {
+        "zh": "iPhone 和 iPad 上的多引擎视觉小说播放器",
+        "en": "A multi-engine visual novel player for iPhone and iPad"
+      },
+      "localizedDescriptions": {
+        "zh": "Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹或压缩包放进来，Mikage 会识别引擎并尝试运行。\n\n支持 KiriKiri、ONScripter、Ren’Py 8、Artemis、SiglusEngine、FVP、BGI / Ethornell、YU-RIS、CMVS、SoftPAL、Silky Engine、TyranoScript 和 BSXX。多数引擎仍是试验性的。\n\n封面和资料来自 NextMoe、Bangumi 和 VNDB，登录后可以同步游玩状态、评分和短评。\n\nMikage 不附带任何游戏，请使用你拥有的游戏。",
+        "en": "Mikage Next is a visual novel player for iPhone and iPad. Add a game's folder or archive, and Mikage recognizes the engine and tries to run it.\n\nIt supports KiriKiri, ONScripter, Ren’Py 8, Artemis, SiglusEngine, FVP, BGI / Ethornell, YU-RIS, CMVS, SoftPAL, Silky Engine, TyranoScript and BSXX. Most engines are still experimental.\n\nCovers and details come from NextMoe, Bangumi and VNDB. Sign in to sync play status, scores and short reviews.\n\nMikage ships no games: use games you own."
+      },
+      "iconURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/source/icon.png",
+      "tintColor": "#5E5CE6",
+      "category": "games",
+      "screenshots": [
+        {
+          "imageURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/screenshots/library.webp",
+          "width": 1170,
+          "height": 2532
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/screenshots/storage.webp",
+          "width": 1170,
+          "height": 2532
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/screenshots/reading.webp",
+          "width": 2532,
+          "height": 1170
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/screenshots/menu.webp",
+          "width": 2532,
+          "height": 1170
+        }
+      ]
+    }
+  ]
+}
