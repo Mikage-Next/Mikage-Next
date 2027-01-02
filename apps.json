@@ -1,0 +1,107 @@
+{
+  "name": "Mikage Next",
+  "identifier": "moe.cheney233.mikage.source",
+  "subtitle": "iPhone 和 iPad 上的多引擎视觉小说播放器",
+  "localizedSubtitles": {
+    "zh": "iPhone 和 iPad 上的多引擎视觉小说播放器",
+    "en": "A multi-engine visual novel player for iPhone and iPad"
+  },
+  "description": "Mikage Next 的官方源，由 GitHub Release 自动生成。",
+  "localizedDescriptions": {
+    "zh": "Mikage Next 的官方源，由 GitHub Release 自动生成。",
+    "en": "The official source of Mikage Next, made from its GitHub releases."
+  },
+  "iconURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/source/icon.png",
+  "website": "https://github.com/Mikage-Next/Mikage-Next",
+  "tintColor": "#5E5CE6",
+  "apps": [
+    {
+      "name": "Mikage Next",
+      "bundleIdentifier": "moe.cheney233.mikage",
+      "developerName": "Mikage-Next",
+      "subtitle": "iPhone 和 iPad 上的多引擎视觉小说播放器",
+      "localizedSubtitles": {
+        "zh": "iPhone 和 iPad 上的多引擎视觉小说播放器",
+        "en": "A multi-engine visual novel player for iPhone and iPad"
+      },
+      "localizedDescriptions": {
+        "zh": "Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹或压缩包放进来，Mikage 会识别引擎并尝试运行。\n\n支持 KiriKiri、ONScripter、Ren’Py 8、Artemis、SiglusEngine、FVP、BGI / Ethornell、YU-RIS、CMVS、SoftPAL、Silky Engine、TyranoScript 和 BSXX。多数引擎仍是试验性的。\n\n封面和资料来自 NextMoe、Bangumi 和 VNDB，登录后可以同步游玩状态、评分和短评。\n\nMikage 不附带任何游戏，请使用你拥有的游戏。",
+        "en": "Mikage Next is a visual novel player for iPhone and iPad. Add a game's folder or archive, and Mikage recognizes the engine and tries to run it.\n\nIt supports KiriKiri, ONScripter, Ren’Py 8, Artemis, SiglusEngine, FVP, BGI / Ethornell, YU-RIS, CMVS, SoftPAL, Silky Engine, TyranoScript and BSXX. Most engines are still experimental.\n\nCovers and details come from NextMoe, Bangumi and VNDB. Sign in to sync play status, scores and short reviews.\n\nMikage ships no games: use games you own."
+      },
+      "iconURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/source/icon.png",
+      "tintColor": "#5E5CE6",
+      "category": "games",
+      "screenshots": [
+        {
+          "imageURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/screenshots/library.webp",
+          "width": 1170,
+          "height": 2532
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/screenshots/storage.webp",
+          "width": 1170,
+          "height": 2532
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/screenshots/reading.webp",
+          "width": 2532,
+          "height": 1170
+        },
+        {
+          "imageURL": "https://raw.githubusercontent.com/Mikage-Next/Mikage-Next/main/docs/screenshots/menu.webp",
+          "width": 2532,
+          "height": 1170
+        }
+      ],
+      "localizedDescription": "Mikage Next 是 iPhone 和 iPad 上的视觉小说播放器。把游戏文件夹或压缩包放进来，Mikage 会识别引擎并尝试运行。\n\n支持 KiriKiri、ONScripter、Ren’Py 8、Artemis、SiglusEngine、FVP、BGI / Ethornell、YU-RIS、CMVS、SoftPAL、Silky Engine、TyranoScript 和 BSXX。多数引擎仍是试验性的。\n\n封面和资料来自 NextMoe、Bangumi 和 VNDB，登录后可以同步游玩状态、评分和短评。\n\nMikage 不附带任何游戏，请使用你拥有的游戏。\n\n---\n\nMikage Next is a visual novel player for iPhone and iPad. Add a game's folder or archive, and Mikage recognizes the engine and tries to run it.\n\nIt supports KiriKiri, ONScripter, Ren’Py 8, Artemis, SiglusEngine, FVP, BGI / Ethornell, YU-RIS, CMVS, SoftPAL, Silky Engine, TyranoScript and BSXX. Most engines are still experimental.\n\nCovers and details come from NextMoe, Bangumi and VNDB. Sign in to sync play status, scores and short reviews.\n\nMikage ships no games: use games you own.",
+      "versions": [
+        {
+          "version": "0.3.0",
+          "buildVersion": "617",
+          "size": 110983439,
+          "sha256": "fdce7406e47ebff14a0535c8dc1560da69907de0fd196eff18d46eb8942d593a",
+          "minOSVersion": "16.0",
+          "date": "2027-01-02T09:34:53Z",
+          "downloadURL": "https://github.com/Mikage-Next/Mikage-Next/releases/download/v0.3.0/Mikage-0.3.0-unsigned.ipa",
+          "localizedDescription": "新功能\n• 游玩记录：新增标签页，按周、月、年和全部查看玩了多久、哪天玩了哪部作品。周、月、年的数据从更新到这个版本后开始记录，只保存在设备上。\n• 模糊图片：改为按每张图片自己的分级模糊，不再因为作品是 R18 就模糊所有封面。轻点即可显示，可以在「设置 > 账号与同步」中选择。\n• 游戏库筛选：可以按游玩状态、是否玩过、引擎、时长和开发商筛选。\n• 检查更新：有新版本时会提示，并显示更新内容。也可以在「设置 > 关于 Mikage」中手动检查。\n• 安装源：可以在 SideStore、LiveContainer 和 AltStore Classic 中添加 Mikage 的源来安装。\n\n引擎\n• KiriKiri：改进 E-mote 动画的循环、缓动和速度，并支持粒子效果；修复切换游戏后，另一个游戏可能无法启动的问题。\n• Silky Engine：支持更多游戏。\n• BGI / Ethornell：改进对早期版本引擎的支持，图片解码更快。\n• SiglusEngine：修复对话记录、选项、右键菜单和转场的多处问题，减少快进时消息框的闪烁。\n• BSXX：支持 2012 年的早期版本引擎；新存档使用原版的格式，也能够读取原版存档。\n• Ren’Py：修复停止播放影片时可能崩溃的问题。\n• FVP、SoftPAL、YU-RIS 同步了上游的更新。\n\n其他\n• 游戏较多时，游戏库的滚动、搜索和切换标签页更流畅。\n• 重新设计了游戏库菜单，扫描和导入的进度改为显示在标题下方。\n• 新的封面布局，更美观。\n• 杂项修复。\n\n---\n\nNew features\n• Activity: a new tab shows how long you played, and which games on which days, by week, month, year and over all time. Weeks, months and years are recorded from this version on, and the log stays on your device.\n• Blur Images: images are now blurred by their own rating, not because the game is R18. Tap one to show it. Choose Off, Explicit, or Suggestive and Up in Settings > Accounts & Sync.\n• Library filter: narrow the library by status, played or not, engine, length and developer.\n• Update check: the library tells you when there is a new version and what is new in it. You can also check in Settings > About Mikage.\n• Install source: add Mikage's source to SideStore, LiveContainer or AltStore Classic to install it.\n\nEngines\n• KiriKiri: better looping, easing and speed in E-mote animations, and support for their particle effects. Fixed a game sometimes failing to start after another one was played.\n• Silky Engine: support more Silky Engine games.\n• BGI / Ethornell: better support for early versions of the engine, and faster picture decoding.\n• SiglusEngine: many fixes to the backlog, choices, right-click menu and transitions, and less flicker in the message window while skipping.\n• BSXX: support for the early 2012 version of the engine. New saves use each game's original format, so the PC version can read them too.\n• Ren’Py: fixed a possible crash when a movie stops.\n• FVP, SoftPAL and YU-RIS include the latest upstream changes.\n\nOther changes\n• Scrolling, searching and switching tabs are smoother in a large library.\n• The library menu is redesigned, and scanning and import progress now shows under the title.\n• Games started from their details page use the new launch animation too.\n• New covers layout design in library.\n• Misc fixes.",
+          "localizedDescriptions": {
+            "zh": "新功能\n• 游玩记录：新增标签页，按周、月、年和全部查看玩了多久、哪天玩了哪部作品。周、月、年的数据从更新到这个版本后开始记录，只保存在设备上。\n• 模糊图片：改为按每张图片自己的分级模糊，不再因为作品是 R18 就模糊所有封面。轻点即可显示，可以在「设置 > 账号与同步」中选择。\n• 游戏库筛选：可以按游玩状态、是否玩过、引擎、时长和开发商筛选。\n• 检查更新：有新版本时会提示，并显示更新内容。也可以在「设置 > 关于 Mikage」中手动检查。\n• 安装源：可以在 SideStore、LiveContainer 和 AltStore Classic 中添加 Mikage 的源来安装。\n\n引擎\n• KiriKiri：改进 E-mote 动画的循环、缓动和速度，并支持粒子效果；修复切换游戏后，另一个游戏可能无法启动的问题。\n• Silky Engine：支持更多游戏。\n• BGI / Ethornell：改进对早期版本引擎的支持，图片解码更快。\n• SiglusEngine：修复对话记录、选项、右键菜单和转场的多处问题，减少快进时消息框的闪烁。\n• BSXX：支持 2012 年的早期版本引擎；新存档使用原版的格式，也能够读取原版存档。\n• Ren’Py：修复停止播放影片时可能崩溃的问题。\n• FVP、SoftPAL、YU-RIS 同步了上游的更新。\n\n其他\n• 游戏较多时，游戏库的滚动、搜索和切换标签页更流畅。\n• 重新设计了游戏库菜单，扫描和导入的进度改为显示在标题下方。\n• 新的封面布局，更美观。\n• 杂项修复。",
+            "en": "New features\n• Activity: a new tab shows how long you played, and which games on which days, by week, month, year and over all time. Weeks, months and years are recorded from this version on, and the log stays on your device.\n• Blur Images: images are now blurred by their own rating, not because the game is R18. Tap one to show it. Choose Off, Explicit, or Suggestive and Up in Settings > Accounts & Sync.\n• Library filter: narrow the library by status, played or not, engine, length and developer.\n• Update check: the library tells you when there is a new version and what is new in it. You can also check in Settings > About Mikage.\n• Install source: add Mikage's source to SideStore, LiveContainer or AltStore Classic to install it.\n\nEngines\n• KiriKiri: better looping, easing and speed in E-mote animations, and support for their particle effects. Fixed a game sometimes failing to start after another one was played.\n• Silky Engine: support more Silky Engine games.\n• BGI / Ethornell: better support for early versions of the engine, and faster picture decoding.\n• SiglusEngine: many fixes to the backlog, choices, right-click menu and transitions, and less flicker in the message window while skipping.\n• BSXX: support for the early 2012 version of the engine. New saves use each game's original format, so the PC version can read them too.\n• Ren’Py: fixed a possible crash when a movie stops.\n• FVP, SoftPAL and YU-RIS include the latest upstream changes.\n\nOther changes\n• Scrolling, searching and switching tabs are smoother in a large library.\n• The library menu is redesigned, and scanning and import progress now shows under the title.\n• Games started from their details page use the new launch animation too.\n• New covers layout design in library.\n• Misc fixes."
+          }
+        },
+        {
+          "version": "0.2.0",
+          "buildVersion": "2",
+          "size": 109184926,
+          "sha256": "8aefe3623c33f799278b3d0251ea5d396a37d56334f2b8c8f6d7afadf04f1c74",
+          "minOSVersion": "16.0",
+          "date": "2026-12-24T04:47:36Z",
+          "downloadURL": "https://github.com/Mikage-Next/Mikage-Next/releases/download/v0.2.0/Mikage-0.2.0-unsigned.ipa",
+          "localizedDescription": "新功能\n• 超分辨率：较低分辨率的 KiriKiri、CMVS、ONScripter 游戏可以用 Lanczos、Anime4K 或 MetalFX 进行超分放大。MetalFX 需要支持的 Apple 设备。\n• 新的启动和退出动画：新设计的启动与退出动画效果，更流畅自然。\n\n引擎\n• Artemis 现在使用 MikageArt3m1s，支持读取PC 原版的存档。\n• Silky Engine、YU-RIS、SiglusEngine、Artemis 的 E-mote 立绘现在使用新的 MikageMotion 播放。\n• Silky Engine：修复部分游戏中快进按钮无效的问题。\n\n其他\n• 游戏库默认使用瀑布流封面布局，已经保存的设置不受影响。\n\n---\n\n• Super Resolution: enlarge low-resolution KiriKiri, CMVS and ONScripter games with Lanczos, Anime4K or MetalFX for cleaner lines and text. MetalFX needs a supported device.\n• New launch and exit animation: the cover lifts out of the library and opens into the game, and returns to its place when you leave.\n• Artemis games now run on MikageArt3m1s, which reads saves from the original PC engine.\n• E-mote characters in Silky Engine, YU-RIS, SiglusEngine and Artemis games are now played by the new MikageMotion.\n• Silky Engine: the Skip button now works in games where it did nothing.\n• The library uses the Masonry cover layout by default. Saved settings are kept.",
+          "localizedDescriptions": {
+            "zh": "新功能\n• 超分辨率：较低分辨率的 KiriKiri、CMVS、ONScripter 游戏可以用 Lanczos、Anime4K 或 MetalFX 进行超分放大。MetalFX 需要支持的 Apple 设备。\n• 新的启动和退出动画：新设计的启动与退出动画效果，更流畅自然。\n\n引擎\n• Artemis 现在使用 MikageArt3m1s，支持读取PC 原版的存档。\n• Silky Engine、YU-RIS、SiglusEngine、Artemis 的 E-mote 立绘现在使用新的 MikageMotion 播放。\n• Silky Engine：修复部分游戏中快进按钮无效的问题。\n\n其他\n• 游戏库默认使用瀑布流封面布局，已经保存的设置不受影响。",
+            "en": "• Super Resolution: enlarge low-resolution KiriKiri, CMVS and ONScripter games with Lanczos, Anime4K or MetalFX for cleaner lines and text. MetalFX needs a supported device.\n• New launch and exit animation: the cover lifts out of the library and opens into the game, and returns to its place when you leave.\n• Artemis games now run on MikageArt3m1s, which reads saves from the original PC engine.\n• E-mote characters in Silky Engine, YU-RIS, SiglusEngine and Artemis games are now played by the new MikageMotion.\n• Silky Engine: the Skip button now works in games where it did nothing.\n• The library uses the Masonry cover layout by default. Saved settings are kept."
+          }
+        },
+        {
+          "version": "0.1.0",
+          "buildVersion": "1",
+          "size": 117683451,
+          "sha256": "82178c1cb310109a2f851d3ff14751681ef76fe3d40d1f7235736aa797628835",
+          "minOSVersion": "16.0",
+          "date": "2026-12-21T15:07:26Z",
+          "downloadURL": "https://github.com/Mikage-Next/Mikage-Next/releases/download/v0.1.0/Mikage-0.1.0-unsigned.ipa",
+          "localizedDescription": "Mikage 的第一个Release。\n\n---\n\nFirst release of Mikage, a visual novel player for iPhone and iPad. The IPA is unsigned: sign it yourself (AltStore, SideStore, Sideloadly or your own certificate). Requires iOS / iPadOS 16+. Mikage ships no games. Engine status and features are in README.en.md.",
+          "localizedDescriptions": {
+            "zh": "Mikage 的第一个Release。",
+            "en": "First release of Mikage, a visual novel player for iPhone and iPad. The IPA is unsigned: sign it yourself (AltStore, SideStore, Sideloadly or your own certificate). Requires iOS / iPadOS 16+. Mikage ships no games. Engine status and features are in README.en.md."
+          }
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ]
+}
